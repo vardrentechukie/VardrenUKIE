@@ -20,8 +20,10 @@ const merge = (current: ChatMessage[], incoming: ChatMessage[]) => {
  * Client state for messaging. Content only ever comes from the permission-checked API. The live signal just tells this hook
  * "channel X changed", and a slow refresh runs regardless, so a missed signal is repaired within seconds.
  */
-export function useChat(identity: string | undefined, openId: string | undefined) {
+export function useChat(identity: string | undefined, selectedId: string | undefined, openFirst = false) {
   const [channels, setChannels] = React.useState<ChatChannel[] | null>(null);
+  /* On a wide screen the first conversation is shown when none is chosen. It has to be loaded and kept up to date like a chosen one. */
+  const openId = selectedId && (!openFirst || !channels || channels.some((channel) => channel.id === selectedId)) ? selectedId : openFirst ? channels?.[0]?.id : undefined;
   const [messages, setMessages] = React.useState<Record<string, ChatMessage[]>>({});
   const [more, setMore] = React.useState<Record<string, boolean>>({});
   const [pending, setPending] = React.useState<Pending[]>([]);

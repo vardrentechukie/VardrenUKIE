@@ -31,7 +31,7 @@ export function ChatApp({ compact = false, className, initialChannelId, initialI
   const [editing, setEditing] = React.useState<ChatMessage | null>(null);
   const [busy, setBusy] = React.useState(false);
   const canLead = s.can("ops.supervise") || s.can("command");
-  const chat = useChat(identity, selected);
+  const chat = useChat(identity, selected, !compact);
   const { channels, refreshChannels } = chat;
 
   React.useEffect(() => { if (identity) void chatCall<Person[]>("chat.people").then(setPeople).catch(() => setPeople([])); }, [identity]);
