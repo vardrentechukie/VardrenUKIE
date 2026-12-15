@@ -27,3 +27,12 @@ test("runtime failures are classified without leaking the connection string", ()
   assert.doesNotMatch(unknown.reason, /hunter2/);
 });
 test("a diagnosis attached at start-up is reported as is", () => { const diagnosis = { code: "AUTH_SECRET_SHORT", reason: "r", fix: "f" }; assert.deepEqual(describeAuthFailure(Object.assign(new Error("x"), { diagnosis })), diagnosis); });
+import { checkSameProject } from "../src/lib/local-auth/diagnose.ts";
+test("sign-in and data must use the same Supabase project", () => {
+  const db = "postgresql://postgres.evvohjojhiskocopejhv:pw@aws-0-eu-west-2.pooler.supabase.com:5432/postgres";
+  assert.equal(checkSameProject({ SUPABASE_URL: "https://evvohjojhiskocopejhv.supabase.co", DATABASE_URL: db }), null);
+  assert.equal(checkSameProject({ SUPABASE_URL: "https://evvohjojhiskocopejhv.supabase.co/rest/v1", DATABASE_URL: db }).code, "SUPABASE_URL_PATH");
+  assert.equal(checkSameProject({ SUPABASE_URL: "https://otherproject.supabase.co", DATABASE_URL: db }).code, "DB_PROJECT_MISMATCH");
+  const railway = checkSameProject({ SUPABASE_URL: "https://evvohjojhiskocopejhv.supabase.co", DATABASE_URL: "postgresql://postgres:secretpw@postgres.railway.internal:5432/railway" });
+  assert.equal(railway.code, "DB_NOT_SUPABASE"); assert.doesNotMatch(JSON.stringify(railway), /secretpw/);
+});

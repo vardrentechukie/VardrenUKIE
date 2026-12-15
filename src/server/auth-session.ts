@@ -17,7 +17,7 @@ export async function requireLocalUser(headers: Headers) {
 export async function provisionIdentity(user: { id: string; name: string }) {
   const db = database();
   const { error } = await db.from("app_users").upsert({ id: user.id }, { onConflict: "id", ignoreDuplicates: true });
-  if (error) throw new Error("Could not initialize the application identity.");
+  if (error) throw new Error(`Could not initialize the application identity: ${error.message}${/invalid path|api key|jwt|permission/i.test(error.message) ? " (check SUPABASE_URL is exactly https://<project-ref>.supabase.co and SUPABASE_SERVICE_ROLE_KEY is the secret key)" : ""}`);
   const { data: profile, error: lookupError } = await db.from("profiles").select("id").eq("id", user.id).maybeSingle();
   if (lookupError) throw new Error("Could not load the application profile.");
   if (!profile) {
