@@ -116,8 +116,8 @@ export async function createEmployeeAccount(ctx: Context, raw: unknown) {
   await audit(ctx, "Sign-in account created", "employees", person.id);
   const emailed = await sendCredentials(ctx, person, email, password, expiresAt, false, origin);
   await audit(ctx, emailed ? "Sign-in details emailed" : "Sign-in details email failed", "employees", person.id);
-  // If the email did not go, HR gets the temporary password once so they can hand it over privately. It is never stored or logged.
-  return { created: true, linked: true, emailed, email, expiresAt, ...(emailed ? {} : { temporaryPassword: password }) };
+  // If the email did not go, nobody learns the password: HR fixes the email problem and uses Reset password to send a new one.
+  return { created: true, linked: true, emailed, email, expiresAt };
 }
 
 /** "Reset password": a new temporary password for an employee who already has a sign-in. Signs them out everywhere. */
@@ -156,13 +156,13 @@ export async function resetEmployeePassword(ctx: Context, raw: unknown) {
   await audit(ctx, "Temporary password issued", "employees", person.id);
   const emailed = await sendCredentials(ctx, person, user.email, password, expiresAt, true, origin);
   await audit(ctx, emailed ? "Sign-in details emailed" : "Sign-in details email failed", "employees", person.id);
-  return { emailed, email: user.email, expiresAt, ...(emailed ? {} : { temporaryPassword: password }) };
+  return { emailed, email: user.email, expiresAt };
 }
 
 /** First sign-in: replace the temporary password with one the employee chooses. Other sessions are signed out. */
 export async function changeTemporaryPassword(headers: Headers, raw: unknown) {
   const input = z.object({ currentPassword: z.string().min(1).max(128), newPassword: z.string().min(12, "Use at least 12 characters.").max(128) }).parse(raw);
-  const session = await requireLocalUser(headers);
+  const session = await requireLocalUser(headers, { allowTemporaryPassword: true });
   const userId = String(session.user.id);
   const { database: local } = await getLocalAuth();
   if (await countAttempt(local, "temp-password:" + userId, 60_000) > 5) throw new HttpError(429, "Too many attempts. Try again in a minute.");

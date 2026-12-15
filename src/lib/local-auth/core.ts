@@ -1,10 +1,12 @@
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { twoFactor } from "better-auth/plugins";
 import { getMigrations } from "better-auth/db/migration";
 import { Pool, type QueryResultRow } from "pg";
 import { trustedClientIpHeaders } from "./client-ip.ts";
 import { describeAuthFailure } from "./diagnose.ts";
 import { trustedOrigins } from "./origins.ts";
+import { signupReservedForPlatform } from "./platform-admins.ts";
 
 /**
  * Thin async wrapper around the Postgres pool so server code can run the same
@@ -51,6 +53,21 @@ function wrap(runner: Queryable, pool: Pool, inTransaction = false): AuthDatabas
 const privateTables = ["user", "session", "account", "verification", "twoFactor", "rateLimit",
   "vardren_recovery", "vardren_limits", "vardren_devices", "vardren_pins", "vardren_session_locks", "vardren_stepups", "vardren_integration_secrets", "vardren_demo_requests", "vardren_temp_passwords"];
 
+/**
+ * TLS for the auth database. Password hashes and sessions travel on this connection, so the server's certificate should be
+ * verified. Supabase signs its database certificates with its own CA, which is not in Node's default list: paste it
+ * (Supabase > Project Settings > Database > SSL certificate) into DATABASE_CA_CERT and the connection is verified.
+ * Without it the connection is still encrypted but not verified, and a warning is logged at start-up.
+ */
+export function databaseTls(caCert: string | undefined) {
+  const ca = caCert?.trim().replace(/\\n/g, "\n");
+  if (ca) {
+    if (!ca.includes("-----BEGIN CERTIFICATE-----")) throw new Error("DATABASE_CA_CERT must be a PEM certificate (it starts with -----BEGIN CERTIFICATE-----).");
+    return { ca, rejectUnauthorized: true };
+  }
+  return { rejectUnauthorized: false };
+}
+
 export async function createLocalAuth(connectionString: string, secret: string, baseURL: string) {
   if (secret.length < 48) throw new Error(`Local authentication requires a strong, persistent server secret: BETTER_AUTH_SECRET is ${secret.length} characters and needs at least 48.`);
   // Supabase's pooler presents a certificate that is not in Node's default roots.
@@ -62,7 +79,7 @@ export async function createLocalAuth(connectionString: string, secret: string, 
     max: 3,
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 10_000,
-    ssl: local ? false : { rejectUnauthorized: false },
+    ssl: local ? false : databaseTls(process.env.DATABASE_CA_CERT),
   });
   const secure = new URL(baseURL).protocol === "https:";
   const auth = betterAuth({
@@ -89,6 +106,22 @@ export async function createLocalAuth(connectionString: string, secret: string, 
       ipAddress: { ipAddressHeaders: trustedClientIpHeaders() },
     },
     plugins: [twoFactor({ issuer: "Vardren" })],
+    databaseHooks: {
+      user: { create: { async before(user) {
+        // Sign-up does not prove the person owns the address, so a platform administrator's email can never be claimed by a new account.
+        if (signupReservedForPlatform(String(user.email ?? ""))) throw new APIError("FORBIDDEN", { message: "This email address cannot be used to create an account." });
+      } } },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/change-password") return;
+        // Someone on a temporary password from HR changes it through Vardren's own step, which also checks the expiry.
+        const session = await getSessionFromCtx(ctx);
+        if (!session) return;
+        const pending = await pool.query("SELECT 1 FROM vardren_temp_passwords WHERE user_id=$1", [String(session.user.id)]).catch(() => ({ rowCount: 0 }));
+        if (pending.rowCount) throw new APIError("FORBIDDEN", { message: "Choose your own password on the sign-in screen to replace your temporary password." });
+      }),
+    },
     onAPIError: { onError(error) { const found = describeAuthFailure(error); if (!/^(AUTH_UNKNOWN|DB_DUPLICATE)$/.test(found.code)) console.error(`[auth] ${found.code}: ${found.reason} Fix: ${found.fix}`); } },
   });
   // Every cold start used to re-run all migrations and DDL, which made the first sign-in slow.

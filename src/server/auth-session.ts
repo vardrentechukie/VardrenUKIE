@@ -2,15 +2,28 @@ import "server-only";
 import { trustedOrigins } from "@/lib/local-auth/origins";
 import { getLocalAuth } from "@/lib/local-auth/server";
 import { database } from "./database";
+import { temporaryPasswordExpired } from "@/domain/temp-password";
 
 export class HttpError extends Error {
   constructor(public status: number, message: string, public details?: unknown) { super(message); }
 }
 
-export async function requireLocalUser(headers: Headers) {
-  const { auth } = await getLocalAuth();
+/**
+ * The signed-in user. Someone still on a temporary password issued by HR is refused everywhere except the few places that
+ * must work before they choose their own (changing it, the device PIN and the pending-records check), which pass
+ * allowTemporaryPassword.
+ */
+export async function requireLocalUser(headers: Headers, options: { allowTemporaryPassword?: boolean } = {}) {
+  const { auth, database: local } = await getLocalAuth();
   const session = await auth.api.getSession({ headers });
   if (!session) throw new HttpError(401, "Sign in to Vardren.");
+  if (!options.allowTemporaryPassword) {
+    const pending = await local.get<{ expires_at: string | number }>("SELECT expires_at FROM vardren_temp_passwords WHERE user_id=?", [String(session.user.id)]);
+    if (pending) {
+      if (temporaryPasswordExpired(Number(pending.expires_at))) throw new HttpError(403, "Your temporary password has expired. Ask HR to issue a new one.", { code: "TEMP_PASSWORD_EXPIRED" });
+      throw new HttpError(403, "Choose your own password to continue.", { code: "PASSWORD_CHANGE_REQUIRED" });
+    }
+  }
   return session;
 }
 

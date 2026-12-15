@@ -1,5 +1,4 @@
 import "server-only";
-import { requirePermanentPassword } from "./password-gate";
 import { appOrigin, sendTemplate } from "./email";
 import { emailBrandFor } from "./brand";
 import { isCompanyAddress } from "@/domain/tenant-address";
@@ -234,7 +233,6 @@ export async function workspaceAction(headers: Headers, action: string, input: u
     const body = z.object({ name: z.string().trim().min(2).max(120), slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(120) }).parse(input);
     if (!isCompanyAddress(body.slug)) throw new HttpError(400, "That company name is reserved or not a valid web address. Use 2 to 63 letters, numbers and hyphens.");
     const { user } = await requireLocalUser(headers);
-    await requirePermanentPassword(String(user.id));
     await provisionIdentity(user);
     const db = database();
     const { data: existing, error: lookupError } = await db.from("organizations").select("id, created_by").eq("slug", body.slug).maybeSingle();

@@ -63,7 +63,7 @@ export async function isSessionLocked(sessionId: string) {
 }
 
 export async function accessAction(headers: Headers, action: string, input: unknown): Promise<unknown> {
-  const { user, session } = await requireLocalUser(headers);
+  const { user, session } = await requireLocalUser(headers, { allowTemporaryPassword: true });
   const { database } = await getLocalAuth();
   const row = await database.get<PinRow>("SELECT hash,salt,failed,locked_until FROM vardren_pins WHERE user_id=?", [user.id]);
   const sessionId = String(session.id);

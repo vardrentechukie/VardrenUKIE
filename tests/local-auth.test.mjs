@@ -36,6 +36,8 @@ const databaseUrl = process.env.TEST_DATABASE_URL;
 const skip = databaseUrl ? false : "TEST_DATABASE_URL is not set";
 async function fixture() {
   const instance = await createLocalAuth(databaseUrl, randomBytes(48).toString("base64url"), "http://localhost:3017");
+  // Each test signs up afresh; sign-up is limited to 3 an hour per address, so start every test with a clean limit table (test database only).
+  await instance.database.run('DELETE FROM "rateLimit"');
   const call = (path, body, cookie = "", origin = "http://localhost:3017") => instance.auth.handler(new Request("http://localhost:3017/api/auth" + path, {
     method: "POST", headers: { "Content-Type": "application/json", Origin: origin, Cookie: cookie }, body: JSON.stringify(body),
   }));
@@ -109,5 +111,31 @@ test("an enrolled authenticator is required before a session is issued", { skip 
     const verified=await f.call("/two-factor/verify-totp",{code:totp(setup.totpURI)},challengeCookie);
     assert.equal(verified.status,200);
     assert.ok(await session(f.auth,cookies(verified)));
+  } finally { await f.close(); }
+});
+
+test("a platform administrator's email cannot be claimed by signing up", { skip }, async () => {
+  const previous = process.env.PLATFORM_ADMIN_EMAILS;
+  process.env.PLATFORM_ADMIN_EMAILS = "console-owner@example.invalid";
+  const f = await fixture();
+  try {
+    const signup = await f.call("/sign-up/email", { name: "Impostor", email: "console-owner@example.invalid", password });
+    assert.equal(signup.status, 403);
+    assert.equal(await f.database.get('SELECT 1 AS x FROM "user" WHERE email=?', ["console-owner@example.invalid"]), undefined);
+  } finally { if (previous === undefined) delete process.env.PLATFORM_ADMIN_EMAILS; else process.env.PLATFORM_ADMIN_EMAILS = previous; await f.close(); }
+});
+
+test("someone on a temporary password cannot bypass Vardren's change step through Better Auth", { skip }, async () => {
+  const f = await fixture();
+  try {
+    const signup = await f.call("/sign-up/email", { name: "Temp Fixture", email: "temp@example.invalid", password });
+    const cookie = cookies(signup);
+    const user = await f.database.get('SELECT id::text AS id FROM "user" WHERE email=?', ["temp@example.invalid"]);
+    await f.database.run("INSERT INTO vardren_temp_passwords(user_id,organization_id,issued_by,issued_at,expires_at) VALUES(?,?,?,?,?)", [user.id, "org", "hr", Date.now(), Date.now() + 3_600_000]);
+    const changed = await f.call("/change-password", { currentPassword: password, newPassword: password + "-new" }, cookie);
+    assert.equal(changed.status, 403);
+    await f.database.run("DELETE FROM vardren_temp_passwords WHERE user_id=?", [user.id]);
+    const allowed = await f.call("/change-password", { currentPassword: password, newPassword: password + "-new" }, cookie);
+    assert.equal(allowed.status, 200);
   } finally { await f.close(); }
 });

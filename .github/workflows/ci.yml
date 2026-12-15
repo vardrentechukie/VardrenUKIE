@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Type check, lint, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: authtest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # A throwaway database for the Better Auth tests. Never a hosted project.
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/authtest
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint (errors fail the build)
+        run: npx eslint .
+      - name: Security tests (Better Auth hashing, lockout, MFA)
+        run: npm run test:security
+      - name: Document tests
+        run: npm run test:documents
+      - name: Workflow and rule tests
+        run: npm run test:workflows
+      - name: Two-company isolation tests
+        run: npm run test:isolation
+      - name: Production build
+        run: npm run build
+
+  database:
+    name: Migrations from zero and SQL regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+      - name: Start a local database and apply every migration
+        run: supabase db start
+      - name: SQL regression tests
+        env:
+          SQL_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: bash scripts/run-sql-tests.sh
+
+  redaction:
+    name: Media redaction tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - run: npm run setup:redaction
+      - run: npm run test:redaction

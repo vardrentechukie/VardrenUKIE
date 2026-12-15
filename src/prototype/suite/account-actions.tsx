@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { Check, Copy, KeyRound, UserPlus } from "lucide-react";
+import { KeyRound, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Field } from "@/components/ui/field";
@@ -11,9 +11,7 @@ import { suite } from "./client";
 
 /** What the server tells HR about an employee's sign-in (null when the viewer cannot manage accounts). */
 export type AccountInfo = { exists: boolean; email: string | null; mustChangePassword: boolean; temporaryExpired: boolean; temporaryExpiresAt: number | null; roles: RoleId[]; emailReady: boolean };
-type Issued = { emailed: boolean; email?: string; expiresAt?: number; temporaryPassword?: string; linked?: boolean; created?: boolean };
-
-const when = (ms: number) => new Date(ms).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+type Issued = { emailed: boolean; email?: string; expiresAt?: number; linked?: boolean; created?: boolean };
 
 /** Shows the account state on an employee's record. */
 export function AccountBadge({ account, linked }: { account: AccountInfo | null; linked: boolean }) {
@@ -25,7 +23,7 @@ export function AccountBadge({ account, linked }: { account: AccountInfo | null;
 
 /**
  * "Create user account" for an active employee with no sign-in, and "Reset password" for one who has.
- * Vardren generates the temporary password and emails it to the employee; HR only sees it if the email could not be sent.
+ * Vardren generates the temporary password and emails it to the employee. HR never sees it, even when the email fails.
  */
 export function AccountActions({ employee, account, onDone }: { employee: { id: string; name: string; email: string | null; status: string; userId: string | null }; account: AccountInfo | null; onDone: () => void }) {
   const [open, setOpen] = React.useState<"create" | "reset" | null>(null);
@@ -33,7 +31,6 @@ export function AccountActions({ employee, account, onDone }: { employee: { id: 
   const [busy, setBusy] = React.useState(false);
   const [problem, setProblem] = React.useState<string>();
   const [issued, setIssued] = React.useState<Issued | null>(null);
-  const [copied, setCopied] = React.useState(false);
   if (!account || employee.status !== "active") return null;
   const grantable = roles.filter((role) => account.roles.includes(role.id));
   const canCreate = !employee.userId;
@@ -85,21 +82,13 @@ export function AccountActions({ employee, account, onDone }: { employee: { id: 
       </DialogContent>
     </Dialog>
 
-    <Dialog open={!!issued} onOpenChange={() => {}}>
+    <Dialog open={!!issued} onOpenChange={(next) => { if (!next) setIssued(null); }}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>The email could not be sent</DialogTitle>
-          <DialogDescription>Give {employee.name} this temporary password in person or by phone. Do not send it by text or chat. It is shown only once and is not stored anywhere you can see it again.</DialogDescription>
+          <DialogDescription>{employee.name}&apos;s sign-in is ready, but the email with their temporary password to {issued?.email ?? "their address"} did not go, so they cannot sign in yet. For security, the password is not shown here. Check the email address and your email settings, then use Reset password to send a new one.</DialogDescription>
         </DialogHeader>
-        {issued?.temporaryPassword && <div className="grid gap-3">
-          <code className="block break-all rounded-lg border border-border bg-surface-sunken p-4 text-center font-mono text-xl tracking-wide">{issued.temporaryPassword}</code>
-          <dl className="grid gap-1 text-sm">
-            <div className="flex justify-between gap-3"><dt className="text-fg-muted">Sign-in email</dt><dd className="font-medium">{issued.email}</dd></div>
-            {issued.expiresAt && <div className="flex justify-between gap-3"><dt className="text-fg-muted">Expires</dt><dd>{when(issued.expiresAt)}</dd></div>}
-          </dl>
-          <Button variant="secondary" onClick={async () => { try { await navigator.clipboard.writeText(issued.temporaryPassword!); setCopied(true); } catch { setCopied(false); } }}>{copied ? <><Check aria-hidden /> Copied</> : <><Copy aria-hidden /> Copy password</>}</Button>
-        </div>}
-        <DialogFooter><Button onClick={() => { setIssued(null); setCopied(false); }}>Done</Button></DialogFooter>
+        <DialogFooter><Button onClick={() => setIssued(null)}>Done</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   </>;

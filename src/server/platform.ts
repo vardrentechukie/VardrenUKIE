@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { database } from "./database";
 import { HttpError, provisionIdentity, requireLocalUser } from "./auth-session";
+import { isPlatformAdmin, platformAdminEmails, platformAdminUserIds } from "@/lib/local-auth/platform-admins";
 import { requireStepUp } from "./secure-access";
 import { isCompanyAddress } from "@/domain/tenant-address";
 import { plans } from "@/domain/brand";
@@ -10,7 +11,7 @@ import { isSessionLocked } from "./secure-access";
 
 /**
  * Platform Console: the only code that works across companies. It is deliberately narrow.
- *  - Only people whose verified e-mail is in the server setting PLATFORM_ADMIN_EMAILS can use it, and they need an authenticator (two-step sign-in) on.
+ *  - Only accounts listed in PLATFORM_ADMIN_USER_IDS (or, failing that, whose e-mail is in PLATFORM_ADMIN_EMAILS and existed before sign-up was blocked for it) can use it, and they need an authenticator (two-step sign-in) on.
  *  - To everyone else it answers "Not found", so its existence is not advertised.
  *  - It manages companies (create, plan, suspend, restore) and shows usage COUNTS. It never returns a company's records, messages, people or files.
  *  - Every change needs a fresh PIN confirmation and is written to an audit trail that cannot be edited.
@@ -18,12 +19,11 @@ import { isSessionLocked } from "./secure-access";
 type Db = import("./chat").Db;
 export type PlatformAdmin = { id: string; email: string; sessionId: string };
 
-const allowed = () => (process.env.PLATFORM_ADMIN_EMAILS ?? "").split(",").map((item) => item.trim().toLowerCase()).filter(Boolean);
 
 export async function requirePlatformAdmin(headers: Headers): Promise<PlatformAdmin> {
   const session = await requireLocalUser(headers);
   const email = String(session.user.email ?? "").toLowerCase();
-  if (!email || !allowed().includes(email)) throw new HttpError(404, "Not found.");
+  if (!isPlatformAdmin({ id: String(session.user.id), email })) throw new HttpError(404, "Not found.");
   if (await isSessionLocked(String(session.session.id))) throw new HttpError(423, "This device is locked. Enter your PIN.", { code: "DEVICE_LOCKED" });
   if (!session.user.twoFactorEnabled) throw new HttpError(403, "Turn on two-step sign-in before using the Platform Console.", { code: "MFA_ENROLLMENT_REQUIRED" });
   await provisionIdentity(session.user);
@@ -57,7 +57,7 @@ export async function platformAction(headers: Headers, action: string, input: un
       ]);
       if (error || auditError) throw new Error("The overview could not be loaded.");
       // Health is limited to facts about the platform itself: no company data.
-      const health = { databaseMs: Date.now() - started, chatSignalConfigured: (process.env.CHAT_SIGNAL_SECRET ?? "").length >= 32, platformAdmins: allowed().length, serverTime: new Date().toISOString() };
+      const health = { databaseMs: Date.now() - started, chatSignalConfigured: (process.env.CHAT_SIGNAL_SECRET ?? "").length >= 32, platformAdmins: platformAdminUserIds().length || platformAdminEmails().length, serverTime: new Date().toISOString() };
       return { admin: { email: admin.email }, companies: companies ?? [], audit: audit ?? [], support: support ?? [], health };
     }
     case "platform.createCompany": {

@@ -17,12 +17,14 @@ Use Node.js 24. Vardren runs as a Next.js service on Railway or locally. Configu
 | `VARDREN_TRUST_RAILWAY_PROXY` | Set to `1` on Railway so rate limits use each visitor's real IP address. |
 | `BETTER_AUTH_SECRET` | A persistent random secret of **at least 48 characters**, for example `openssl rand -hex 32`. Also encrypts integration credentials, so do not rotate it casually. |
 | `DATABASE_URL` | The Supabase Postgres connection string. For the persistent Railway service, use the IPv4-compatible **session pooler** (port 5432). Server-only. |
+| `DATABASE_CA_CERT` | Recommended. Supabase's SSL certificate (Project Settings > Database > SSL configuration), pasted as PEM text. With it the database connection is verified; without it the connection is encrypted but unverified and a start-up warning is logged. |
 | `SUPABASE_URL` | The private backend project URL. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only. Never give it a `NEXT_PUBLIC_` prefix. |
 | `SUPABASE_PUBLISHABLE_KEY` | The publishable (anon) key. Used only so the browser can upload files over 3.5 MB straight to private storage with a short-lived signed URL. |
 | `VARDREN_TRUST_RAILWAY_PROXY` | Set to `1` when all untrusted traffic comes through Railway’s HTTP proxy. Rate limiting uses Railway’s `X-Real-IP` header. Keep it off for local development or if untrusted callers can reach the service directly. |
 | `CHAT_SIGNAL_SECRET` | Optional server-only secret of at least 32 characters for instant chat updates. |
-| `PLATFORM_ADMIN_EMAILS` | Optional comma-separated list of verified addresses allowed into the platform console. |
+| `PLATFORM_ADMIN_USER_IDS` | Optional comma-separated account IDs allowed into the platform console. When set, it replaces the email list. |
+| `PLATFORM_ADMIN_EMAILS` | Optional comma-separated addresses allowed into the platform console. New accounts can never be created for these addresses, so each must already have an account. Set `VARDREN_ALLOW_PLATFORM_ADMIN_SIGNUP=1` briefly only to create one. |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Optional public key for browser push notifications. Set before the build. |
 | `VAPID_PRIVATE_KEY` | Optional server-only private key for browser push. Keep the existing key pair if push is already in use. |
 | `VAPID_SUBJECT` | Optional contact URI for push, such as `mailto:support@example.com`. |
@@ -87,7 +89,11 @@ Redaction in `api` mode requires a separate Python 3.12+ and FFmpeg worker. The 
 
 ## Checks
 
+CI (`.github/workflows/ci.yml`) runs all of these on every pull request, plus two-company isolation tests, the SQL regression files against a local database built from every migration, and the redaction tests with FFmpeg.
+
 ```bash
+npm run typecheck
+npm test                 # security, documents, workflows and isolation tests
 npm run test:security
 npm run test:redaction
 npx tsc --noEmit

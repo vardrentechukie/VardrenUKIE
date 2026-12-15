@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     verifySameOrigin(request);
     const raw = await readLimitedBody(request, 4 * 1024 * 1024);
     const { action, organizationId, expectedUserId, input } = envelope.parse(JSON.parse(new TextDecoder().decode(raw)));
-    if(expectedUserId&&(await requireLocalUser(request.headers)).user.id!==expectedUserId)throw new HttpError(403,"These pending records belong to another account.");
+    if(expectedUserId&&(await requireLocalUser(request.headers,{allowTemporaryPassword:true})).user.id!==expectedUserId)throw new HttpError(403,"These pending records belong to another account.");
     let result: unknown;
     if (action === "session.recover") {
       const data = z.object({ email: z.email().max(254), code: z.string().min(16).max(100), password: z.string().min(12).max(128) }).parse(input);

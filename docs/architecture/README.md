@@ -39,6 +39,10 @@ Phase 1 changes no user-facing behaviour. It builds the safety net every later p
 
 Details, gates and rollback for every phase are in the [migration plan](05-migration-plan.md).
 
+## Phase 1 progress
+
+Kyle asked for the issues to be fixed first. Done on this branch: CI on every pull request (O-01), lint errors cleared, two-company isolation tests for the suite's server actions and the skipped Better Auth tests now running (S-04), security headers (S-14), verified database TLS once `DATABASE_CA_CERT` is set (S-11), platform console sign-up gap closed (S-05), temporary passwords never shown to HR (S-08), the temporary-password gate on every authenticated endpoint and on Better Auth's own password change (S-09), and a migration for the auth tables created at start-up (S-12). Still open in Phase 1: Kyle runs the drift check (S-18) and the backup runbook (O-04).
+
 ## Decisions Kyle needs to make
 
 1. **Monorepo timing.** Recommended: launch on the current single app, do Phase 1 now, and start the monorepo move (Phase 2) after launch traffic is stable. Moving folders before launch adds risk without user value.

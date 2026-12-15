@@ -11,6 +11,7 @@ export async function register() {
   const authProblem = checkAuthEnv(process.env);
   if (authProblem) console.error(`[startup] ${authProblem.warning ? "Warning" : "Sign-in will not work"}. ${authProblem.code}: ${authProblem.reason} Fix: ${authProblem.fix}`);
   else console.log("[startup] Sign-in configuration looks complete.");
+  if (process.env.DATABASE_URL && !/@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(process.env.DATABASE_URL) && !process.env.DATABASE_CA_CERT) console.warn("[startup] Warning: DATABASE_CA_CERT is not set, so the sign-in database's certificate is not verified. Paste Supabase's SSL certificate (Project Settings > Database) into DATABASE_CA_CERT.");
   const missing = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"].filter((key) => !process.env[key]);
   if (missing.length) { console.error(`[startup] Missing variable(s): ${missing.join(", ")}. Records, uploads and the lone-worker sweep will not work.`); return; }
   if (!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(process.env.SUPABASE_URL!.trim())) console.error("[startup] Warning: SUPABASE_URL should look like https://<project-ref>.supabase.co (Supabase > Project Settings > Data API).");
