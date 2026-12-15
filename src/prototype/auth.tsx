@@ -16,6 +16,7 @@ import { OrganizationSelectionRequired, MfaEnrollmentRequired, type WorkspaceSes
 import { AccountSecurity } from "./account-security";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useVardren, D } from "./store";
+import { loadLaunchChecklist } from "./onboarding/api";
 
 type Step = "org" | "email" | "password" | "mfa" | "device" | "site" | "recover" | "recover-sent" | "recover-update" | "signup" | "signup-sent" | "locked";
 
@@ -63,6 +64,12 @@ export function AuthFlow() {
   const finish = (siteId: string) => {
     s.setSiteId(siteId);
     s.nav.reset("home");
+    // Administrators of a company that has not finished setup go straight to company onboarding.
+    // Everyone else is refused by the server and goes to the workspace as usual.
+    if (dataSource === "api") {
+      void loadLaunchChecklist().then((list) => s.setSurface(list.items.find((item) => item.id === "setup")?.done ? "hub" : "onboarding")).catch(() => s.setSurface("hub"));
+      return;
+    }
     s.setSurface("hub");
   };
 
@@ -187,7 +194,7 @@ export function AuthFlow() {
       if (result.needsEmailConfirmation) { setStep("signup-sent"); return; }
       const signedIn = await services.session.signIn({ email: id, password: pw });
       if ("requiresMfa" in signedIn) { setMfaFactorId("local"); setStep("mfa"); }
-      else { applyLogin(signedIn); s.setAuthenticatedRoleId("org-admin"); setStep("site"); }
+      else { applyLogin(signedIn); s.setAuthenticatedRoleId("org-admin"); if (D.sites.length === 1) finish(D.sites[0].id); else setStep("site"); }
     } catch (error) {
       setErr(error instanceof Error ? error.message : "Could not create the account.");
     } finally { setBusy(false); }

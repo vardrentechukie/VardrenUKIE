@@ -1,4 +1,5 @@
 "use client";
+import { LaunchChecklistCard } from "./onboarding/launch-checklist";
 import * as React from "react";
 import { ArrowRight, LayoutDashboard, LogIn, Radio, ShieldCheck, Smartphone } from "lucide-react";
 import { Wordmark } from "@/components/brand/wordmark";
@@ -37,6 +38,7 @@ export function Launcher({ go }: { go: Go }) {
           <h1 className="text-lg font-semibold">{firstName ? `Welcome, ${firstName}` : "Welcome"}</h1>
           <p className="text-sm text-fg-secondary">{s.role.name} · {s.site.name}</p>
         </div>
+        {dataSource === "api" && s.backendUser && s.can("admin") && <LaunchChecklistCard open={(target) => go(target)} />}
         <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
           {apps.map(({ id, name, body, Icon, run }) => (
             <li key={id}>

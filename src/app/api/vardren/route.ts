@@ -6,6 +6,7 @@ import { evidenceAction } from "@/server/evidence";
 import { issueRecoveryCodes, rotateRecoveryCodes, recoverAccount } from "@/server/recovery";
 import { readLimitedBody } from "@/server/http";
 import { administration } from "@/server/administration";
+import { onboardingAction } from "@/server/onboarding";
 
 const envelope = z.object({ action: z.string().max(100), organizationId: z.uuid().optional(), expectedUserId:z.uuid().optional(), input: z.unknown() });
 
@@ -31,6 +32,9 @@ export async function POST(request: Request) {
     } else if(action.startsWith("admin.")){
       const ctx=await context(request.headers,organizationId);
       result=await administration(ctx,action,input);
+    } else if (action.startsWith("onboarding.")) {
+      const ctx = await context(request.headers, organizationId);
+      result = await onboardingAction(ctx, action, input);
     } else if (action.startsWith("evidence.")) {
       const ctx = await context(request.headers, organizationId);
       result = await evidenceAction(ctx, action, input);

@@ -7,6 +7,7 @@ import type { Capability } from "@/config/roles";
 import { can, audit, type Context } from "./context";
 import { HttpError } from "./auth-session";
 import { dbOf, type Db } from "./chat";
+import { workingTimeRules } from "./company-profile";
 import { readSettings } from "./settings";
 import { fieldAction } from "./field-ops";
 import type { Json } from "@/lib/supabase/database.types";
@@ -346,18 +347,20 @@ export async function shiftConflicts(ctx: Context, employeeId: string, shift: Re
   const lo = new Date(from - 8 * 86_400_000).toISOString().slice(0, 10), hi = new Date(to + 2 * 86_400_000).toISOString().slice(0, 10);
   const { data: rows } = await db.from("suite_records").select("id, data").eq("organization_id", ctx.organization.id).eq("collection", "shifts").eq("employee_id", employeeId).in("status", ["assigned", "confirmed", "completed"]).gte("data->>date", lo).lte("data->>date", hi);
   const others = ((rows ?? []) as { id: string; data: Record<string, unknown> }[]).filter((row) => row.id !== ignoreId);
+  const rules = await workingTimeRules(ctx);
+  const restMs = rules.minRestHours * 3_600_000;
   let rest = false, overlap = false;
   for (const row of others) {
     const [a, b] = span(String(row.data.date), String(row.data.start), String(row.data.end));
     if (a < to && b > from) overlap = true;
-    else if ((a >= to && a - to < 11 * 3_600_000) || (b <= from && from - b < 11 * 3_600_000)) rest = true;
+    else if ((a >= to && a - to < restMs) || (b <= from && from - b < restMs)) rest = true;
   }
   if (overlap) out.push({ rule: "overlap", message: "This person already has a shift that overlaps.", blocking: true });
-  if (rest) out.push({ rule: "rest", message: "Less than 11 hours' rest between shifts.", blocking: false });
+  if (rest) out.push({ rule: "rest", message: `Less than ${rules.minRestHours} hours' rest between shifts.`, blocking: false });
   // Weekly hours (rolling 7 days ending on the shift date).
   const weekStart = from - 6 * 86_400_000;
   const week = others.filter((row) => { const [a] = span(String(row.data.date), String(row.data.start), String(row.data.end)); return a >= weekStart && a <= to; }).reduce((sum, row) => sum + shiftHours(row.data), 0) + shiftHours(shift);
-  if (week > 48) out.push({ rule: "weekly-hours", message: `This takes the person to ${week.toFixed(1)} hours in 7 days, above the 48-hour average limit unless they have opted out.`, blocking: false });
+  if (week > rules.weeklyHoursLimit) out.push({ rule: "weekly-hours", message: `This takes the person to ${week.toFixed(1)} hours in 7 days, above your ${rules.weeklyHoursLimit}-hour limit unless they have opted out.`, blocking: false });
 
   const { data: leave } = await db.from("suite_records").select("data").eq("organization_id", ctx.organization.id).eq("collection", "leave-requests").eq("employee_id", employeeId).eq("status", "approved");
   if ((leave ?? []).some((row: { data: Record<string, unknown> }) => String(row.data.startDate) <= date && String(row.data.endDate ?? row.data.startDate) >= date)) out.push({ rule: "leave", message: "This person has approved leave on that day.", blocking: true });

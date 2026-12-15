@@ -12,6 +12,8 @@ import { VardrenStore, useVardren, type Surface } from "./store";
 import { ChatAlerts } from "./communications/chat-alerts";
 import { MobileApp } from "./mobile/shell";
 import { AuthFlow } from "./auth";
+import { Onboarding } from "./onboarding/onboarding";
+import { onboardingApi } from "./onboarding/api";
 import { ManageApp } from "./manage/manage";
 import { CommandApp } from "./command/command";
 import { PortalApp } from "./portal/portal";
@@ -39,7 +41,7 @@ function Frame() {
   React.useEffect(()=>{const expired=()=>{void persistOperationalWrites().catch(()=>toast({tone:"critical",title:"Pending changes could not be saved",description:"Keep this device open and retry sync after signing in."}));s.prepareWorkspace();s.setBackendIdentity(null);s.setBackendUser(null);s.setSurface("auth");};window.addEventListener("vardren:session-expired",expired);return()=>window.removeEventListener("vardren:session-expired",expired);},[s.prepareWorkspace,s.setBackendIdentity,s.setBackendUser,s.setSurface]);
   const go = (id: Surface | "admin") => {
     if (dataSource === "api" && !s.backendUser && id !== "auth") { s.setSurface("auth"); return; }
-    if (dataSource === "api" && ((id === "manage" && !(s.can("admin") || s.can("ops.supervise") || s.can("command"))) || (id === "admin" && !s.can("admin")) || (id === "command" && !s.can("command")) || (id === "portal" && !s.can("reports") && !s.can("admin")))) {
+    if (dataSource === "api" && ((id === "manage" && !(s.can("admin") || s.can("ops.supervise") || s.can("command"))) || ((id === "admin" || id === "onboarding") && !s.can("admin")) || (id === "command" && !s.can("command")) || (id === "portal" && !s.can("reports") && !s.can("admin")))) {
       toast({ tone: "warning", title: "Access restricted", description: "Your organization has not assigned access to this workspace." }); return;
     }
     if (id === "admin") { s.setSurface("portal"); s.setPortalSection("Administration"); return; }
@@ -54,9 +56,10 @@ function Frame() {
         {dataSource === "api" && s.surface !== "auth" && !s.recordsReady
           ? (s.loadError ? <ErrorState title="Records could not load" body={s.loadError} onRetry={s.retryRecords} /> : <EmptyState title="Loading workspace…" body="Retrieving your organization's records." />)
           : <>
-        {s.surface !== "auth" && <ChatAlerts />}
+        {s.surface !== "auth" && s.surface !== "onboarding" && <ChatAlerts />}
         {s.surface === "hub" && <Launcher go={go} />}
         {s.surface === "auth" && <AuthFlow />}
+        {s.surface === "onboarding" && <Onboarding api={onboardingApi} onDone={() => { s.setSurface("hub"); window.location.reload(); }} onLater={() => s.setSurface("hub")} />}
         {s.surface === "mobile" && <MobileStage />}
         {s.surface === "command" && <CommandApp />}
         {s.surface === "portal" && <PortalApp />}

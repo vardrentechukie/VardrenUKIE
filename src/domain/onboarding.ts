@@ -79,6 +79,7 @@ export const serviceOptions = [
   { id: "medical", label: "First aid and medical cover" },
   { id: "consultancy", label: "Risk and safety consultancy" },
 ] as const;
+export const acsLabel: Record<AcsStatus, string> = { approved: "Approved contractor", "working-towards": "Working towards approval", "not-approved": "Not approved", "not-applicable": "Not applicable (in-house team)" };
 export const headcountBands = ["1-10", "11-50", "51-250", "251-1000", "1000+"];
 export const regionLabels: Record<Jurisdiction, string> = { scotland: "Scotland", england: "England", wales: "Wales", "northern-ireland": "Northern Ireland", ireland: "Ireland" };
 export const vettingStandards = ["BS 7858", "BS 7858 and BPSS", "Garda vetting", "Own screening policy"];

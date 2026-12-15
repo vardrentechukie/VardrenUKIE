@@ -40,7 +40,7 @@ async function rpc<T>(action: string, input: unknown = null, scope?:string, retr
     if(body.details?.code==="STEP_UP_NO_PIN"&&typeof window!=="undefined")window.dispatchEvent(new Event("vardren:set-pin"));
     if(body.details?.code==="DEVICE_LOCKED"&&typeof window!=="undefined")window.dispatchEvent(new Event("vardren:locked"));
     if(response.status===401&&typeof window!=="undefined")window.dispatchEvent(new Event("vardren:session-expired"));
-    throw new Error(body.error ?? "The operation could not be completed.");
+    throw Object.assign(new Error(body.error ?? "The operation could not be completed."), { details: body.details });
   }
   return body.result as T;
 }
