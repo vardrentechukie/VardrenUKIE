@@ -1,6 +1,8 @@
 begin;
 insert into public.app_users(id) values ('2c29392e-f64e-4917-9b04-ae4f0789b580');
 insert into public.organizations(id,name,slug,created_by) values ('2c29392e-f64e-4917-9b04-ae4f0789b581','Retention regression','retention-regression-2c29392e','2c29392e-f64e-4917-9b04-ae4f0789b580');
+-- People can only be recorded against an organisation they belong to (20261214020000_tenant_isolation).
+insert into public.organization_members(organization_id,user_id,role) values ('2c29392e-f64e-4917-9b04-ae4f0789b581','2c29392e-f64e-4917-9b04-ae4f0789b580','admin');
 insert into public.organization_settings(organization_id,settings,updated_by) values ('2c29392e-f64e-4917-9b04-ae4f0789b581','{"retention":{"notebookDays":1},"legalHolds":[{"reference":"NB-TEST"}]}','2c29392e-f64e-4917-9b04-ae4f0789b580');
 insert into public.operational_records(organization_id,record_type,reference,payload,created_by,created_at) values ('2c29392e-f64e-4917-9b04-ae4f0789b581','notebook','NB-TEST','{}','2c29392e-f64e-4917-9b04-ae4f0789b580',now()-interval '2 days');
 select public.run_retention_reviews();
