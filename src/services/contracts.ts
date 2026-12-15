@@ -98,7 +98,7 @@ export interface VardrenServices {
   push: { subscribe(subscription: { endpoint: string; keys: { p256dh: string; auth: string } }): Promise<void>; unsubscribe(endpoint: string): Promise<void> };
   references: { allocate(type: string, siteId?: string): Promise<string>; link(from: string, to: string, relation?: string): Promise<void>; links(reference: string): Promise<{ from_reference: string; to_reference: string; relation: string }[]> };
   statements: {
-    issueApproval(reference: string): Promise<{ url: string; expires: string }>;
+    issueApproval(reference: string, recipient?: { email?: string; name?: string }): Promise<{ url: string; expires: string; emailed?: boolean }>;
     approvalStatus(reference: string): Promise<Record<string, unknown>>;
   };
   session: SessionService;

@@ -13,7 +13,7 @@ import type { App, AppGroup, NavItem } from "@/config/suite/types";
 import { suite, useLoad, type SuiteApps } from "./client";
 import { DirectoryProvider } from "./directory";
 import { CollectionView, Page, Panel } from "./collection-view";
-import { ComplianceMatrix, Employees, LabourCosts, MyProfile, PayrollReview, Pipeline, Roster, Sites, Tiles, type Go } from "./views";
+import { ComplianceMatrix, Employees, LabourCosts, MyProfile, PayrollReview, Pipeline, Roster, Sites, Tiles, Timesheets, type Go } from "./views";
 
 export type LegacyRenderer = (section: string, tab?: string) => React.ReactNode;
 type Place = { app: string | null; nav: string };
@@ -143,6 +143,7 @@ function ViewSwitch({ app, view, title, renderLegacy, inApp }: { app: App; view:
     case "pipeline": return <Pipeline />;
     case "sites": return <Sites go={inApp} />;
     case "labour-costs": return <LabourCosts />;
+    case "timesheets": return <Timesheets />;
     case "payroll-review": return <PayrollReview />;
     case "my-profile": return <MyProfile />;
     case "reporting": return <Tiles app="hr" go={inApp} title="HR reporting" sub="Headcount, onboarding, leave and absence at a glance." />;

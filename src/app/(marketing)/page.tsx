@@ -6,7 +6,7 @@ import { ConsoleMock, OfflineMock, PhoneMock } from "@/components/marketing/visu
 
 export const metadata: Metadata = {
   title: "Operational software for UK security companies",
-  description: "Vardren gives security companies one secure platform for incidents, the daily occurrence book, officer notebooks, intelligence and tracked communications. One officer. One device. One platform.",
+  description: "Vardren gives security companies one secure platform for incidents, the daily occurrence book, officer notebooks, intelligence and tracked communications. Your workforce. Your operations. One platform.",
 };
 
 const problems = [
@@ -54,13 +54,13 @@ export default function Home() {
         <Container className="relative grid items-center gap-14 py-20 sm:py-28 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <Eyebrow tone="dark">Operational software for security companies</Eyebrow>
-            <Heading as="h1" tone="dark" className="mt-5">Security. Connected.</Heading>
+            <Heading as="h1" tone="dark" className="mt-5">Your workforce. Your operations. One platform.</Heading>
             <Lead tone="dark" className="mt-6 max-w-xl">Vardren gives your officers, supervisors and control room one secure platform for incidents, the occurrence book, notebooks, intelligence and tracked communications. Captured once, on the officer’s device, and ready when the client or the police ask for it.</Lead>
             <div className="mt-9 flex flex-wrap gap-3">
               <ButtonLink href="/contact" arrow>Request a demo</ButtonLink>
               <ButtonLink href="/platform" variant="secondaryDark">Explore the platform</ButtonLink>
             </div>
-            <p className="mt-6 text-sm text-slate-400">One officer. One device. One platform.</p>
+            <p className="mt-6 text-sm text-slate-400">Rostering, HR, compliance, frontline operations and command and control. For security providers and in-house teams across the UK and Ireland.</p>
           </div>
           <div className="relative flex flex-col items-center gap-6 lg:items-end">
             <ConsoleMock />

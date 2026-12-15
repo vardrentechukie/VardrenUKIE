@@ -26,3 +26,23 @@ export async function pushUrgentMessage(ctx:Context,kind:string){
 }
 
 export async function notifyOrganization(...args:Parameters<typeof deliver>){try{await deliver(...args);}catch(error){console.error("In-app notification delivery failed",error instanceof Error?error.message:"Unknown error");}}
+
+/**
+ * Alerts the organisation's controllers and supervisors directly, with an in-app notification and push.
+ * Used for officer safety events (overdue lone-worker timers, requests for a colleague). Works with or without a signed-in context.
+ * The notification never carries record content: it names the event and the record reference.
+ */
+export async function notifyLeads(db:unknown,organizationId:string,input:{title:string;reference:string;urgent:boolean;exceptUserId?:string}){
+ try{
+  const loose=db as {from(table:string):any};// eslint-disable-line @typescript-eslint/no-explicit-any
+  const {data,error}=await loose.from("organization_members").select("user_id,role").eq("organization_id",organizationId).eq("disabled",false);
+  if(error)throw new Error("Could not load notification recipients.");
+  const ids:string[]=((data??[]) as {user_id:string;role:string}[]).filter((member)=>["admin","supervisor","controller"].includes(member.role)&&member.user_id!==input.exceptUserId).map((member)=>member.user_id);
+  if(!ids.length)return 0;
+  const at=new Date().toISOString();
+  const {error:writeError}=await loose.from("operational_records").insert(ids.map((userId)=>{const id=crypto.randomUUID();return {organization_id:organizationId,record_type:"notifications",reference:id,created_by:userId,payload:{id,at,title:input.title,body:`${input.reference} requires attention. Open Command to review it.`,tone:input.urgent?"critical":"info",read:false,reference:input.reference}};}));
+  if(writeError)throw new Error("Could not save in-app notifications.");
+  await sendPush(db,organizationId,ids,input.title,input.urgent);
+  return ids.length;
+ }catch(error){console.error("Lead notification failed",error instanceof Error?error.message:"Unknown error");return 0;}
+}

@@ -1,4 +1,5 @@
 "use client";
+import { downloadRecordPdf, recordText } from "../documents/record-pdf";
 import * as React from "react";
 import { useOperationalWriteStatus } from "../operational-collection";
 import {
@@ -435,7 +436,27 @@ export function Eprf() {
               <div className="flex items-center gap-2 rounded-md bg-success-subtle p-3 text-sm"><Lock className="size-4" /> {r.state === "finalised" ? "Finalised and locked" : "Locked · awaiting clinical review"}</div>
               {r.state === "awaiting-review" && s.can("medical.review") && <Button onClick={() => { setR((x) => ({ ...x, state: "finalised" })); s.setMedical((xs) => xs.map((x) => (x.ref === ref ? { ...x, documentation: "finalised" } : x))); s.log("Clinical review completed", ref); toast({ tone: "success", title: "Review completed" }); }}><ShieldCheck /> Complete clinical review</Button>}
               <Button variant="secondary" onClick={() => setAmendOpen(true)}><PenLine /> Add amendment</Button>
-              <Button variant="secondary" onClick={() => { s.log("Exported (PDF)", ref, "Hospital handover copy"); toast({ title: "Export prepared", description: "Prototype: a watermarked PDF would be generated and the export audited." }); }}><FileDown /> Export PDF for receiving clinician</Button>
+              <Button variant="secondary" onClick={async () => {
+                try {
+                  const obs = r.obs.map((o) => `${o.at ? new Date(o.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "--:--"}  RR ${o.rr || "-"}  SpO2 ${o.spo2 || "-"}  HR ${o.hr || "-"}  BP ${o.sys || "-"}/${o.dia || "-"}  Temp ${o.temp || "-"}  GCS ${[o.e, o.v, o.m].every(Boolean) ? Number(o.e) + Number(o.v) + Number(o.m) : "-"}  AVPU ${o.avpu || "-"}  Pain ${o.pain || "-"}`).join("\n");
+                  const content = recordText([
+                    { heading: "Times", rows: [["Call", r.times.call], ["Arrival", r.times.arrival], ["Patient contact", r.times.contact], ["Departure", r.times.departure]] },
+                    { heading: "Patient", rows: [["Name", r.patient.unknown ? "Unknown" : r.patient.name], ["Date of birth", r.patient.dob], ["Age", r.patient.age], ["Sex", r.patient.sex], ["Next of kin", r.patient.nok], ["GP", r.patient.gp]] },
+                    { heading: "Presentation", rows: [["Presenting complaint", r.complaint], ["Circumstances", r.circumstances], ["Signs and symptoms", r.sample.signs], ["Allergies", r.sample.nkda ? "No known drug allergies" : r.sample.allergies], ["Medication", r.sample.meds], ["Past history", r.sample.past], ["Last oral intake", r.sample.lastIntake], ["Events", r.sample.events]] },
+                    { heading: "Primary survey", rows: (["a", "b", "c", "d", "e"] as const).map((k) => [k.toUpperCase(), [r.abcde[k].finding, r.abcde[k].notes].filter(Boolean).join(". ")]) },
+                    { heading: "Observations", rows: [["Recorded", obs ? `\n${obs}` : ""]] },
+                    { heading: "Treatment", rows: [["Interventions", r.interventions.join(", ")], ["Medicines", r.meds.map((m) => `${m.drug} ${m.dose} ${m.route} at ${m.at} by ${m.by}`).join("; ")]] },
+                    { heading: "Consent", rows: [["Type", r.consent.type], ["Capacity notes", r.consent.capacityNotes], ["Refused care", r.consent.refused ? "Yes" : ""]] },
+                    { heading: "Ambulance", rows: [["Requested", r.ambulance.requested], ["Reference", r.ambulance.ref], ["Category", r.ambulance.category], ["Arrived", r.ambulance.arrived], ["Departed", r.ambulance.departed], ["Destination", r.ambulance.destination], ["Crew", r.ambulance.crew]] },
+                    { heading: `Handover (${r.handoverFormat})`, rows: [["Handed to", r.handoverTo], ["Handover", r.handoverText]] },
+                    { heading: "Outcome", rows: [["Outcome", r.outcome], ["Notes", r.outcomeNotes], ["Signed by clinician", r.clinicianSig ? `${r.clinicianSig.by} at ${r.clinicianSig.at}` : ""]] },
+                    { heading: "Amendments", rows: r.amendments.map((a) => [`${a.at} ${a.by}`, `${a.text} (reason: ${a.reason})`]) },
+                  ]);
+                  await downloadRecordPdf({ title: "Patient report: receiving clinician copy", reference: ref, status: r.state === "finalised" ? "Finalised" : "Awaiting clinical review", exportedBy: D.me.name, content, organizationName: D.ORG.name, logoUrl: s.preferences?.branding.logo, accent: s.preferences?.branding.accent });
+                  s.log("Exported (PDF)", ref, "Hospital handover copy");
+                  toast({ tone: "success", title: "PDF downloaded", description: "Hand it only to the receiving clinician. The export is recorded." });
+                } catch (error) { toast({ tone: "critical", title: "PDF could not be created", description: error instanceof Error ? error.message : "Try again." }); }
+              }}><FileDown /> Export PDF for receiving clinician</Button>
             </>}
           </>}
         </fieldset>

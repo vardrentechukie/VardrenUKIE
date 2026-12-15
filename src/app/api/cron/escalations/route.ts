@@ -1,4 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
+import { database } from "@/server/database";
+import { sweepLoneWorkers } from "@/server/field-ops";
 
 function authorised(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -10,8 +12,10 @@ function authorised(request: Request) {
 
 async function handle(request: Request) {
   if (!authorised(request)) return Response.json({ error: "Not authorised." }, { status: 401 });
-  // Retired: messaging no longer has acknowledgements, so there is nothing to escalate.
-  return Response.json({ retired: true });
+  // Message acknowledgements were retired; this endpoint now escalates overdue lone-worker timers.
+  // The app server also runs this sweep every minute (see instrumentation.ts); an external scheduler is an optional backup.
+  try { return Response.json({ loneWorkerAlerts: await sweepLoneWorkers(database()) }); }
+  catch (error) { console.error("Lone-worker sweep failed", error instanceof Error ? error.message : "Unknown error"); return Response.json({ error: "The sweep could not run." }, { status: 500 }); }
 }
 export const GET = handle;
 export const POST = handle;

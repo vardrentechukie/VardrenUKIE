@@ -6,6 +6,7 @@
  * page-by-page read-back with initials, then signatures and witness care. Enter once:
  * everything known from the incident, shift and notebook is filled in for the officer.
  */
+import { downloadRecordPdf, recordText } from "../documents/record-pdf";
 import * as React from "react";
 import {
   Check, ChevronLeft, FileSignature, UserRound, PenLine, Paperclip, BookOpenCheck, Lock, NotebookPen, Eye, Plus,
@@ -112,7 +113,7 @@ export function StatementFlow({ kind, incidentRef, partyId, taskId, continuation
   const [vps, setVps] = React.useState(saved?.vps ?? false);
   const [declinedReason, setDeclinedReason] = React.useState(saved?.declinedReason ?? "");
   const [care, setCare] = React.useState(saved?.care ?? { court: "", avoid: "", share: "", contact: "Phone", support: "" });
-  const [done, setDone] = React.useState<{ state: "submitted" | "queued" | "awaiting-approval" | "returned"; url?: string } | null>(null);
+  const [done, setDone] = React.useState<{ state: "submitted" | "queued" | "awaiting-approval" | "returned"; url?: string; emailed?: boolean } | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const [sheet, setSheet] = React.useState<null | "advokate" | "notebook" | "exhibit" | "person">(null);
   const setW = (person: Party) => {setWitness(person);setInitials({});setWitnessSig(null);setOfficerSig(null);setAgreed(false);};
@@ -206,9 +207,10 @@ export function StatementFlow({ kind, incidentRef, partyId, taskId, continuation
         values: { text, exhibits, witness: w, officerSignature: officerSig, declarationAccepted: declAck, care, appropriateAdult: adult, jurisdiction: J.id, continuationOf },
         state: "awaiting-approval", incidentRef, note: "A private approval link is being prepared. No email is sent." }, ...items.filter((item) => item.ref !== ref)]);
       await s.flushWrites();
-      const approval = await services.statements.issueApproval(ref);
-      s.log("Witness approval link prepared", ref);
-      setDone({ state: "awaiting-approval", url: approval.url });
+      const approval = await services.statements.issueApproval(ref, email.trim() ? { email: email.trim(), name: fullName } : undefined);
+      s.log(approval.emailed ? "Witness approval link emailed" : "Witness approval link prepared", ref);
+      if (approval.emailed) toast({ tone: "success", title: "Approval link emailed", description: `${fullName} can review and sign from the email.` });
+      setDone({ state: "awaiting-approval", url: approval.url, emailed: approval.emailed });
       return;
     }
     if (remote) {
@@ -263,11 +265,23 @@ export function StatementFlow({ kind, incidentRef, partyId, taskId, continuation
         <p className="text-lg font-semibold">{done.state === "awaiting-approval" ? dataSource === "api" ? "Witness approval link ready" : "Sent to the witness for approval" : done.state === "returned" ? "Witness requested correction" : done.state === "submitted" ? "Statement submitted" : "Statement saved on this device"}</p>
         <Ref className="text-base">{ref}</Ref>
         <p className="text-sm text-fg-secondary">{pages.length} page{pages.length > 1 ? "s" : ""} · {exhibits.length} exhibit{exhibits.length === 1 ? "" : "s"} · locked{inc && <> · linked to <Ref>{inc.ref}</Ref></>}</p>
-        <p className="text-xs text-fg-muted">{done.state === "awaiting-approval" ? dataSource === "api" ? `Share the private link with ${fullName}. They can review and sign, or request a correction. No email has been sent.` : `${fullName} has been sent a secure link with reference ${ref}. They can sign or reject it.` : done.state === "queued" ? "It will submit when you reconnect. It has not been received yet." : "Any correction must be made as a further statement. The original is never changed."}</p>
+        <p className="text-xs text-fg-muted">{done.state === "awaiting-approval" ? dataSource === "api" ? (done.emailed ? `The private link has been emailed to ${email.trim()}. ${fullName} can review and sign, or request a correction.` : `Share the private link with ${fullName}. They can review and sign, or request a correction. No email has been sent.`) : `${fullName} has been sent a secure link with reference ${ref}. They can sign or reject it.` : done.state === "queued" ? "It will submit when you reconnect. It has not been received yet." : "Any correction must be made as a further statement. The original is never changed."}</p>
       </div>
       {done.url && <Field label="Private witness approval link"><Input readOnly value={done.url} onFocus={(event) => event.target.select()} /></Field>}
       {done.url && <Button variant="secondary" onClick={async () => { try { await navigator.clipboard.writeText(done.url!); toast({ title: "Approval link copied" }); } catch { toast({ title: "Select and copy the link above" }); } }}>Copy approval link</Button>}
-      <Button variant="secondary" onClick={() => toast({ title: "Copy prepared", description: "Prototype: a watermarked PDF copy would be produced for the witness or police." })}><Printer /> Print or share a copy</Button>
+      <Button variant="secondary" onClick={async () => {
+        try {
+          // A shareable copy leaves out the witness's address, phone and date of birth. The full record stays in Vardren.
+          const content = recordText([
+            { heading: "Statement of", rows: [["Name", fullName], ["Occupation", w.occupation], ["Role", w.role], ["Interpreter", interpreter], ["Taken by telephone", remote ? "Yes" : ""], ["Incident", inc?.ref]] },
+            { heading: J.declarationTitle, rows: [["Declaration", DECLARATION]] },
+          ]) + `\n\nACCOUNT\n${text}` + (exhibits.length ? `\n\n${J.exhibitTerm.toUpperCase()}S\n${exhibits.map((x) => `${x.label}  ${x.title}${x.ref ? ` (${x.ref})` : ""}`).join("\n")}` : "");
+          const status = done.state === "submitted" ? "Signed copy" : done.state === "awaiting-approval" ? "Copy: awaiting witness signature" : done.state === "returned" ? "Copy: correction requested" : "Copy";
+          await downloadRecordPdf({ title: `Statement of ${fullName}`, reference: ref, status, exportedBy: D.me.name, content, organizationName: D.ORG.name, logoUrl: s.preferences?.branding.logo, accent: s.preferences?.branding.accent });
+          s.log("Statement copy exported (PDF)", ref);
+          toast({ tone: "success", title: "Statement copy downloaded" });
+        } catch (error) { toast({ tone: "critical", title: "Copy not created", description: error instanceof Error ? error.message : "Try again." }); }
+      }}><Printer /> Print or share a copy</Button>
       {done.state !== "awaiting-approval" && <Button variant="secondary" onClick={() => { onExit(); s.nav.push("app", { appId: kind === "witness" ? "witness-statement" : "officer-statement", mode: "new", incident: incidentRef ?? "", party: w.id, cont: ref }); }}><FilePlus2 /> Add a continuation statement</Button>}
       <Button variant="secondary" onClick={() => { onExit(); s.nav.push("shift"); }}>Open shift folder</Button>
       {inc && <Button variant="secondary" onClick={() => { onExit(); s.nav.push("incident", { id: inc.id }); }}>Open {inc.ref}</Button>}

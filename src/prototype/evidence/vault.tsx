@@ -6,6 +6,7 @@
  * working copies. Sharing with police is a time-limited secure link. Every view, change and
  * share is added to the item's chain of custody.
  */
+import { downloadRecordPdf, recordText } from "../documents/record-pdf";
 import * as React from "react";
 import { loadRemoteVideo } from "./remote-video";
 import { RedactionDialog } from "./redaction-dialog";
@@ -298,7 +299,17 @@ export function EvidenceItem() {
           </TabsContent>
           <TabsContent value="custody" className="grid gap-3">
             <Timeline items={[...e.custody].reverse().map((c, i) => ({ id: String(i), at: c.at, title: c.action, author: c.who, icon: History }))} />
-            <Button variant="secondary" onClick={() => { s.custody(e.ref, "Chain of custody report exported (PDF)"); toast({ title: "Custody report", description: `Prototype: a PDF of every action on ${e.ref} would download.` }); }}><Download /> Export custody report</Button>
+            <Button variant="secondary" onClick={async () => {
+              try {
+                const content = recordText([
+                  { heading: "Item", rows: [["Title", e.title], ["Type", e.kind], ["Copy", e.copy === "original" ? "Protected original" : "Working copy"], ["Incident", e.incident || "Not tagged"], ["Origin", e.origin], ["Recorded on", e.recordedOn], ["Device", e.device], ["Owner", e.owner], ["Size", e.size], ["Duration", e.duration], ["Retention", e.retention], ["Disclosure", e.disclosure]] },
+                  { heading: "Integrity", rows: [["SHA-256", e.hash ?? "Not hashed yet"]] },
+                ]) + "\n\nCHAIN OF CUSTODY\n" + e.custody.map((c, i) => `${i + 1}. ${new Date(c.at).toLocaleString("en-GB")}  ${c.who}  ${c.action}`).join("\n");
+                await downloadRecordPdf({ title: `Chain of custody: ${e.title}`, reference: e.ref, status: e.status ?? "Stored", exportedBy: D.me.name, content, organizationName: D.ORG.name, logoUrl: s.preferences?.branding.logo, accent: s.preferences?.branding.accent });
+                s.custody(e.ref, "Chain of custody report exported (PDF)");
+                toast({ tone: "success", title: "Custody report downloaded" });
+              } catch (error) { toast({ tone: "critical", title: "Custody report not created", description: error instanceof Error ? error.message : "Try again." }); }
+            }}><Download /> Export custody report</Button>
           </TabsContent>
           <TabsContent value="sharing" className="grid gap-2">
             {e.copy === "working" && <label className="flex items-start gap-2 rounded-md border border-border p-3 text-sm"><input type="checkbox" checked={reviewed} onChange={(event)=>setReviewed(event.target.checked)}/>I reviewed this complete working copy and confirmed that it is ready for disclosure.</label>}

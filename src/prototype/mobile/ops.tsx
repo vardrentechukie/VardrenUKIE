@@ -24,6 +24,7 @@ import { Messaging } from "../chat/messaging";
 import { SignaturePad } from "../forms/widgets";
 import { useVardren, D, nextRef } from "../store";
 import { Body, ScreenHeader, SectionTitle, Group, KV, ListRow, Chips } from "./kit";
+import { LivePatrols, LiveSafety } from "./field";
 
 const nowIso = () => new Date().toISOString();
 
@@ -156,7 +157,9 @@ export function Handover() {
 }
 
 /* ---------- Patrols ---------- */
-export function Patrols() {
+export function Patrols() { return dataSource === "api" ? <LivePatrols /> : <DemoPatrols />; }
+
+function DemoPatrols() {
   const s = useVardren();
   const [active, setActive] = React.useState<string | null>(null);
   const [issueFor, setIssueFor] = React.useState<string | null>(null);
@@ -287,19 +290,21 @@ export function Safety() {
       <ScreenHeader title="Officer safety" subtitle="Lone working, welfare and emergency assistance" />
       <Body>
         <EmergencyAssist send={async()=>{if(!s.online)throw new Error("offline");return services.emergency.raiseAlert({officerId:D.me.id,siteId:s.siteId});}}/>
+        {dataSource === "api" ? <LiveSafety /> : <>
         <SectionTitle>Lone worker timer</SectionTitle>
         {timer ? (
           <div className="grid gap-3 rounded-lg border border-border bg-surface p-4">
-            <div className="flex items-center gap-3"><Timer className="size-8 text-primary" /><div><p className="font-mono text-2xl font-semibold tabular">{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</p><p className="text-xs text-fg-muted">{dataSource === "api" ? "until your local check-in reminder" : `until ${s.terms.control.toLowerCase()} is alerted`}</p></div></div>
+            <div className="flex items-center gap-3"><Timer className="size-8 text-primary" /><div><p className="font-mono text-2xl font-semibold tabular">{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</p><p className="text-xs text-fg-muted">{`until ${s.terms.control.toLowerCase()} is alerted`}</p></div></div>
             <div className="grid grid-cols-2 gap-2"><Button onClick={() => { setTimer(null); toast({ tone: "success", title: "Checked in", description: "Timer stopped. Your check-in is recorded." }); }}><Check /> I&apos;m safe</Button><Button variant="secondary" onClick={() => setTimer((t) => (t ?? Date.now()) + 15 * 60000)}>Extend 15 min</Button></div>
           </div>
         ) : (
           <div className="grid grid-cols-3 gap-2">{[15, 30, 60].map((m) => <Button key={m} variant="secondary" onClick={() => start(m)}>{m} min</Button>)}</div>
         )}
+        </>}
         <SectionTitle>Welfare</SectionTitle>
         <Group>
           <ListRow icon={HeartHandshake} title="Welfare check-in" meta="Let your supervisor know how you are" onClick={() => s.nav.push("app", { appId: "welfare-check", mode: "new" })} />
-          <ListRow icon={Users} title="Request a colleague" meta="Ask for a second officer to attend" onClick={() => toast({ title: "Request sent", description: `${s.terms.control} has been asked to send a colleague.` })} />
+          {dataSource !== "api" && <ListRow icon={Users} title="Request a colleague" meta="Ask for a second officer to attend" onClick={() => toast({ title: "Request sent", description: `${s.terms.control} has been asked to send a colleague.` })} />}
         </Group>
         <p className="text-xs text-fg-muted">{dataSource === "api" ? "Emergency assistance records an alert in Vardren. It does not call emergency services. Use your radio or call 999 if there is immediate danger." : "Prototype: Emergency Assist sends a simulated alert only."}</p>
       </Body>

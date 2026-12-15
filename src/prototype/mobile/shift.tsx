@@ -13,6 +13,7 @@ import { Ref, Timestamp } from "@/components/ui/ref";
 import { SyncBadge } from "@/components/ui/status";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
+import { dataSource } from "@/services";
 import { useVardren, D, type Submission } from "../store";
 import { Body, ScreenHeader, SectionTitle } from "./kit";
 import { EvidenceCard, useUntaggedBwv, TagDialog } from "../evidence/vault";
@@ -66,7 +67,7 @@ export function ShiftFolder() {
           <Button size="sm" variant="secondary" onClick={() => setHandover(d)}><ArrowRightLeft /> Hand over</Button>
         </div>
       )}
-      {d.state === "awaiting-approval" && <div className="pl-11"><Button size="sm" variant="ghost" onClick={() => witnessResponds(d)}>Prototype: witness signs the link</Button></div>}
+      {d.state === "awaiting-approval" && dataSource === "mock" && <div className="pl-11"><Button size="sm" variant="ghost" onClick={() => witnessResponds(d)}>Prototype: witness signs the link</Button></div>}
     </li>
   );
 

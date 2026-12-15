@@ -1,4 +1,5 @@
 import "server-only";
+import { appOrigin, sendLinkEmail } from "./email";
 import { isCompanyAddress } from "@/domain/tenant-address";
 import {notifyOrganization,pushUrgentMessage} from "./notifications";
 import { chatAction } from "./chat";
@@ -518,7 +519,8 @@ export async function workspaceAction(headers: Headers, action: string, input: u
       await audit(ctx,"Handover accepted","handover",reference);return null;
     }
     case "statements.issueApproval": {
-      const reference = z.string().min(2).max(160).parse(input);
+      const request = z.union([z.string().min(2).max(160).transform((reference) => ({ reference, email: undefined as string | undefined, name: undefined as string | undefined })), z.object({ reference: z.string().min(2).max(160), email: z.email().max(254).optional(), name: z.string().trim().max(160).optional() })]).parse(input);
+      const reference = request.reference;
       const { data: submission, error: lookup } = await ctx.db.from("operational_records").select("created_by").eq("organization_id",ctx.organization.id).eq("record_type","submissions").eq("reference",reference).single();
       check(lookup);
       if (!submission || (submission.created_by !== ctx.user.id && !can(ctx,"ops.supervise"))) throw new HttpError(403,"This statement is restricted.");
@@ -526,7 +528,11 @@ export async function workspaceAction(headers: Headers, action: string, input: u
       const { createHash } = await import("node:crypto");
       const expires = new Date(Date.now()+ctx.settings.approvals.witnessExpiryDays*864e5).toISOString();
       const { error } = await ctx.db.rpc("issue_statement_approval",{p_organization_id:ctx.organization.id,p_reference:reference,p_actor:ctx.user.id,p_token_hash:createHash("sha256").update(token).digest("hex"),p_expires_at:expires});
-      check(error); return { token, expires };
+      check(error);
+      const origin = appOrigin();
+      const emailed = request.email && origin ? await sendLinkEmail({ to: request.email, subject: `Please review your statement (${reference})`, intro: `${request.name ? `${request.name}, you` : "You"} gave a statement to ${ctx.organization.name}. Please read it carefully. If it is accurate, sign it. If anything is wrong, request a correction.`, action: "Review your statement", url: `${origin}/statement/approve#${token}`, footer: `This private link expires on ${new Date(expires).toLocaleDateString("en-GB", { dateStyle: "long" })}. Do not forward it.`, organizationName: ctx.organization.name }) : false;
+      if (emailed) await audit(ctx, "Witness approval link emailed", "submissions", reference);
+      return { token, expires, emailed };
     }
     case "statements.approvalStatus": {
       const reference = z.string().min(2).max(160).parse(input);

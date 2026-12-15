@@ -401,6 +401,19 @@ export const collections: Collection[] = [
     note: "Controller entries are not edited after the event. A correction is a new entry.",
     fields: [pick("category", "Category", ["Decision", "Instruction given", "Resource change", "Contact made", "Note"], true), text("summary", "Summary", true), long("decision", "Decision and reasoning")] },
 
+  { id: "lone-worker", app: "command", label: "Lone worker check", plural: "Lone worker checks", prefix: "LWC", sensitivity: "standard", read: ["command", "ops.supervise"], write: ["command"], self: true, employee: "required", site: "optional",
+    statuses: st([["active", "Timer running", "info"], ["safe", "Checked in safe", "success"], ["overdue", "Overdue", "critical"], ["resolved", "Resolved", "success"]]), initial: "active", locked: ["safe", "resolved"],
+    transitions: [tr(["active", "overdue"], "resolved", "Resolve", ["command", "ops.supervise"], true)],
+    title: ["location"], columns: ["location", "startedAt", "dueAt", "checkedInAt"],
+    note: "Officers start and stop these timers from the mobile app. An overdue timer alerts control and supervisors; Vardren does not call emergency services.",
+    fields: [text("location", "Where the officer is working"), when("startedAt", "Started"), when("dueAt", "Check-in due"), when("checkedInAt", "Checked in"), when("alertedAt", "Control alerted"), long("outcome", "Outcome")] },
+
+  { id: "assistance-requests", app: "command", label: "Assistance request", plural: "Assistance requests", prefix: "AQR", sensitivity: "standard", read: ["command", "ops.supervise"], write: ["command"], self: true, employee: "required", site: "optional",
+    statuses: st([["requested", "Requested", "warning"], ["assigned", "Colleague assigned", "info"], ["closed", "Closed", "success"]]), initial: "requested", locked: ["closed"],
+    transitions: [tr("requested", "assigned", "Assign colleague", ["command", "ops.supervise"]), tr(["requested", "assigned"], "closed", "Close", ["command", "ops.supervise"], true)],
+    title: ["reason"], columns: ["reason", "location", "requestedAt", "assignedTo"],
+    fields: [text("reason", "Why a colleague is needed", true), text("location", "Location"), when("requestedAt", "Requested"), person("assignedTo", "Colleague sent"), long("notes", "Notes")] },
+
   { id: "escalations", app: "command", label: "Escalation", plural: "Escalations", prefix: "ESC", sensitivity: "standard", read: ["command"], write: ["command"], site: "optional",
     statuses: st([["raised", "Raised", "warning"], ["acknowledged", "Acknowledged", "info"], ["resolved", "Resolved", "success"]]), initial: "raised",
     transitions: [tr("raised", "acknowledged", "Acknowledge", ["command"]), tr(["raised", "acknowledged"], "resolved", "Resolve", ["command"], true)],

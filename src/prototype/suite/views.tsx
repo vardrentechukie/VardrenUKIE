@@ -331,3 +331,35 @@ export function PayrollReview() {
     </Page>
   );
 }
+
+/** Timesheets, with generation from clocked attendance for a pay period. */
+export function Timesheets() {
+  const [from, setFrom] = React.useState(() => isoDay(monday(new Date(Date.now() - 7 * 86_400_000))));
+  const [to, setTo] = React.useState(() => isoDay(new Date(Date.parse(isoDay(monday(new Date(Date.now() - 7 * 86_400_000)))) + 6 * 86_400_000)));
+  const [busy, setBusy] = React.useState(false);
+  const [version, setVersion] = React.useState(0);
+  const generate = async () => {
+    setBusy(true);
+    try {
+      const out = await suite<{ created: string[]; skipped: number; incomplete: number }>("timesheets.generate", { periodStart: from, periodEnd: to });
+      const extra = [out.skipped ? `${out.skipped} already had a timesheet for this period` : "", out.incomplete ? `${out.incomplete} attendance record${out.incomplete === 1 ? " was" : "s were"} incomplete and left out` : ""].filter(Boolean).join(". ");
+      toast({ tone: out.created.length ? "success" : "info", title: out.created.length ? `${out.created.length} timesheet${out.created.length === 1 ? "" : "s"} created` : "No new timesheets", description: extra || (out.created.length ? "They are submitted and ready to approve." : "No completed attendance was found in this period.") });
+      setVersion((value) => value + 1);
+    } catch (caught) { toast({ tone: "critical", title: "Timesheets not created", description: caught instanceof Error ? caught.message : undefined }); } finally { setBusy(false); }
+  };
+  return (
+    <div className="grid">
+      <div className="mx-auto w-full max-w-[1600px] px-3 pt-3 sm:px-5 lg:px-8">
+        <Panel title="Create timesheets from attendance">
+          <p className="text-sm text-fg-secondary">Totals each person&apos;s completed clock-ins for the period, less breaks. Hours above their contracted hours are shown as overtime. People who already have a timesheet for the period are skipped.</p>
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label="Period start" htmlFor="ts-from" required><Input id="ts-from" type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></Field>
+            <Field label="Period end" htmlFor="ts-to" required><Input id="ts-to" type="date" value={to} onChange={(event) => setTo(event.target.value)} /></Field>
+            <Button loading={busy} disabled={!from || !to || to < from} onClick={generate}>Create timesheets</Button>
+          </div>
+        </Panel>
+      </div>
+      <CollectionView key={version} collection="timesheets" title="Timesheets" />
+    </div>
+  );
+}

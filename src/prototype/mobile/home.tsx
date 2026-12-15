@@ -24,6 +24,7 @@ import { useChatUnread } from "../chat/use-unread";
 import { useVardren, D } from "../store";
 import { EndShiftDialog } from "./shift";
 import { Body, SectionTitle, Group, ListRow, ScreenHeader, Chips, KV } from "./kit";
+import { ClockCard } from "./field";
 
 /* ================= HOME ================= */
 export function Home() {
@@ -120,6 +121,8 @@ export function Home() {
           ))}
         </Group>
       </section>
+
+      {dataSource === "api" && <section className="grid gap-2"><SectionTitle>Time and attendance</SectionTitle><ClockCard /></section>}
 
       <section className="grid gap-2">
         <SectionTitle>Officer safety</SectionTitle>

@@ -13,8 +13,8 @@ export function SiteFooter() {
       <Container className="grid gap-10 py-14 md:grid-cols-[1.5fr_1fr_1fr]">
         <div className="max-w-sm">
           <Wordmark tone="reverse" height={28} />
-          <p className="mt-4 font-brand text-lg font-extrabold text-white">Security. Connected.</p>
-          <p className="mt-2 text-sm leading-relaxed text-slate-400">Operational software for UK security companies. One officer. One device. One platform.</p>
+          <p className="mt-4 font-brand text-lg font-extrabold text-white">Your workforce. Your operations. One platform.</p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-400">Security workforce and operations software for the UK and Ireland.</p>
         </div>
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>

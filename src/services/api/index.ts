@@ -150,9 +150,9 @@ export const apiServices: VardrenServices = {
   references: { allocate: (type, siteId) => rpc("references.allocate",{type,siteId}), async link(from,to,relation="related"){await rpc("links.add",{from,to,relation});}, links: (reference) => rpc("links.list",{reference}) },
   statements: {
     approvalStatus: (reference) => rpc("statements.approvalStatus", reference),
-    async issueApproval(reference) {
-      const result = await rpc<{ token: string; expires: string }>("statements.issueApproval", reference);
-      return { url: new URL("/statement/approve#" + result.token, window.location.origin).toString(), expires: result.expires };
+    async issueApproval(reference, recipient) {
+      const result = await rpc<{ token: string; expires: string; emailed?: boolean }>("statements.issueApproval", recipient?.email ? { reference, email: recipient.email, name: recipient.name } : reference);
+      return { url: new URL("/statement/approve#" + result.token, window.location.origin).toString(), expires: result.expires, emailed: result.emailed };
     },
   },
   evidence: {

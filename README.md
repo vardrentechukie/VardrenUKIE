@@ -1,6 +1,8 @@
 # Vardren
 
-**Security. Connected.** One officer. One device. One platform.
+**Your workforce. Your operations. One platform.**
+
+Security workforce and operations management for security providers and in-house security teams across the UK and Ireland.
 
 Vardren retains the existing Mobile, Command and portal design while using an application-owned authentication server and a private Supabase database/file backend.
 
@@ -22,6 +24,10 @@ Use Node.js 24. Vardren runs as a Next.js service on Railway or locally. Configu
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Optional public key for browser push notifications. Set before the build. |
 | `VAPID_PRIVATE_KEY` | Optional server-only private key for browser push. Keep the existing key pair if push is already in use. |
 | `VAPID_SUBJECT` | Optional contact URI for push, such as `mailto:support@example.com`. |
+| `RESEND_API_KEY` | Optional. Sends invitation and witness approval emails through Resend. Without it, staff copy and share the private link. |
+| `EMAIL_FROM` | Required with `RESEND_API_KEY`: a sender on a domain verified in Resend, for example `Vardren <no-reply@vardren.example.com>`. |
+| `EMAIL_REPLY_TO` | Optional reply-to address for those emails. |
+| `CRON_SECRET` | Optional secret (32+ characters) for `/api/cron/escalations`, a backup lone-worker sweep for an external scheduler. The app server already runs the sweep every minute. |
 
 ```bash
 npm ci
@@ -71,7 +77,7 @@ Deleting browser site data also deletes unsynced records and their encryption ke
 
 The officer prepares a private link for a saved witness statement. The witness can read the frozen statement, sign it or request corrections. Tokens expire after seven days; only their hashes are stored. Responses are committed atomically with the statement state and audit record, and a token cannot be reused to submit another response.
 
-Links are generated for the current app origin. To share with someone on another device, run the app at an origin reachable by that person and configure `BETTER_AUTH_URL` accordingly. No approval emails are sent, as requested. There is no Supabase Auth callback to configure.
+Links are generated for the current app origin. To share with someone on another device, run the app at an origin reachable by that person and configure `BETTER_AUTH_URL` accordingly. If `RESEND_API_KEY` and `EMAIL_FROM` are set and the officer enters the witness's email, the link is also emailed. Otherwise no email is sent. There is no Supabase Auth callback to configure.
 
 ## Media redaction
 
@@ -89,7 +95,14 @@ npm run build
 
 `tests/security-access.sql` verifies the database’s local-auth boundary without creating user data.
 
-Other prototype features, including device management, external police/ambulance integrations and some PDF export flows, remain outside these completed integrations. Vardren does not call emergency services. The lone-worker timer is a local reminder rather than an automatic control-room escalation service.
+Device management (MDM wipe) and external police or ambulance integrations remain outside these completed integrations. Vardren does not call emergency services.
+
+### Frontline workflows
+
+- **Clocking in and out.** Officers clock in and out from the mobile home screen. Each clock-in creates a server-timestamped attendance record with the method and, if the officer allows it, their location. Managers create submitted timesheets for a period from completed attendance under Workforce → Timesheets; hours above contracted hours show as overtime. Approved timesheets flow into the payroll export.
+- **Patrols.** Officers start a patrol from a route set up in Patrols & Response and record each checkpoint by scanning its QR code with the camera, tapping an NFC tag (Android Chrome), or typing the printed code. A tag that cannot be scanned can be recorded manually with a reason. Finishing with missed checkpoints requires a reason and is flagged for supervisors.
+- **Lone working.** Lone-worker timers run on the server. When a timer passes its due time without a check-in, the app server marks it overdue within a minute and alerts controllers and supervisors in the app and by push, even if the officer's phone is off. Requests for a colleague create an assistance request in Command and alert control.
+- **Exports.** Evidence chain-of-custody reports, statement copies and patient report handover copies download as branded PDFs and the export is recorded.
 
 ## Structure
 

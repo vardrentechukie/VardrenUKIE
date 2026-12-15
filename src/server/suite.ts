@@ -8,6 +8,7 @@ import { can, audit, type Context } from "./context";
 import { HttpError } from "./auth-session";
 import { dbOf, type Db } from "./chat";
 import { readSettings } from "./settings";
+import { fieldAction } from "./field-ops";
 import type { Json } from "@/lib/supabase/database.types";
 
 /**
@@ -45,7 +46,7 @@ export const appVisible = (ctx: Context, appId: string, entitled: Set<string>) =
   return !app.needs.length || anyCap(ctx, app.needs);
 };
 
-async function myEmployee(ctx: Context): Promise<EmployeeRow | null> {
+export async function myEmployee(ctx: Context): Promise<EmployeeRow | null> {
   const { data } = await dbOf(ctx).from("employees").select("*").eq("organization_id", ctx.organization.id).eq("user_id", ctx.user.id).maybeSingle();
   return (data as EmployeeRow | null) ?? null;
 }
@@ -106,7 +107,7 @@ const createInput = z.object({ collection: z.string().max(60), data: z.record(z.
 const updateInput = z.object({ id: uuid, version: z.number().int().min(1), data: z.record(z.string(), z.unknown()), employeeId: uuid.nullish(), siteId: uuid.nullish() });
 const transitionInput = z.object({ id: uuid, to: z.string().max(40), version: z.number().int().min(1).optional(), note: z.string().trim().max(2000).optional() });
 
-async function loadRow(ctx: Context, id: string): Promise<RecordRow> {
+export async function loadRow(ctx: Context, id: string): Promise<RecordRow> {
   const { data } = await dbOf(ctx).from("suite_records").select("*").eq("organization_id", ctx.organization.id).eq("id", id).maybeSingle();
   if (!data) throw new HttpError(404, "Not found.");
   return data as RecordRow;
@@ -128,6 +129,36 @@ async function snapshot(ctx: Context, row: RecordRow, note?: string) {
   const { error } = await dbOf(ctx).from("suite_record_history").insert({ organization_id: ctx.organization.id, record_id: row.id, version: row.version, status: row.status, data: row.data, changed_by: ctx.user.id, note: note ?? null });
   fail(error);
 }
+
+/**
+ * Server-owned record writes for workflows that have their own permission checks (clocking, patrol scans, generated timesheets).
+ * Callers must have already decided the caller may make this change.
+ */
+export async function insertRecord(ctx: Context, collectionId: string, input: { employeeId: string | null; siteId: string | null; data: Record<string, unknown>; status?: string; note?: string }) {
+  const col = collectionById(collectionId);
+  if (!col) throw new HttpError(500, "Unknown collection.");
+  const db = dbOf(ctx);
+  const { data: reference, error: referenceError } = await db.rpc("suite_next_reference", { p_organization_id: ctx.organization.id, p_collection: col.id, p_prefix: col.prefix });
+  fail(referenceError);
+  const { data: row, error } = await db.from("suite_records").insert({ organization_id: ctx.organization.id, collection: col.id, reference, status: input.status ?? col.initial, sensitivity: col.sensitivity, employee_id: input.employeeId, site_id: input.siteId, owner_id: ctx.user.id, created_by: ctx.user.id, data: input.data as Json }).select("*").single();
+  fail(error);
+  await snapshot(ctx, row as RecordRow, input.note ?? "Created");
+  await audit(ctx, `${col.label} created`, `suite:${col.id}`, String(reference));
+  return row as RecordRow;
+}
+
+/** Optimistically update a record's data and/or status, keeping history. Fails if someone else changed it first. */
+export async function patchRecord(ctx: Context, row: RecordRow, change: { data?: Record<string, unknown>; status?: string; note: string }) {
+  const col = collectionById(row.collection);
+  if (!col) throw new HttpError(500, "Unknown collection.");
+  const { data: next, error } = await dbOf(ctx).from("suite_records").update({ data: (change.data ?? row.data) as Json, status: change.status ?? row.status, version: row.version + 1, updated_at: new Date().toISOString() }).eq("organization_id", ctx.organization.id).eq("id", row.id).eq("version", row.version).select("*").single();
+  fail(error, "Someone else changed this record. Reload it and try again.");
+  await snapshot(ctx, next as RecordRow, change.note);
+  await audit(ctx, `${col.label}: ${change.note}`, `suite:${col.id}`, row.reference);
+  return next as RecordRow;
+}
+
+export const recordPayload = (row: RecordRow) => { const col = collectionById(row.collection); return col ? payload(col, row) : row; };
 
 async function list(ctx: Context, raw: unknown) {
   const input = listInput.parse(raw);
@@ -886,7 +917,7 @@ export async function suiteAction(ctx: Context, action: string, input: unknown):
     case "compliance.matrix": return matrix(ctx);
     case "recruitment.hire": return hire(ctx, input);
     case "payroll.export": return exportPayroll(ctx, input);
-    default: throw new HttpError(404, "Unknown action.");
+    default: { const handled = await fieldAction(ctx, action, input); if (handled !== undefined) return handled; throw new HttpError(404, "Unknown action."); }
   }
 }
 export type { Db };
