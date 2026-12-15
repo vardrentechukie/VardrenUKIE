@@ -33,6 +33,7 @@ export function PinKeypad({ onComplete, busy, error, disabled, tone = "default",
     window.addEventListener("keydown", listen);
     return () => window.removeEventListener("keydown", listen);
   }, [push]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- clears the PIN when the server reports a wrong PIN
   React.useEffect(() => { if (error) { setDigits(""); setShake((n) => n + 1); try { navigator.vibrate?.([30, 40, 30]); } catch { /* not supported */ } } }, [error]);
   return (
     <div className="flex flex-col items-center gap-6">

@@ -83,6 +83,7 @@ export function Conversation({ channel, thread, backButton, className, onBack, d
     setFlash(id);
     window.setTimeout(() => setFlash((current) => (current === id ? null : current)), 1600);
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- keeps the scroll position and search highlight in step with the message list
   React.useEffect(() => { if (matches.length) jump(matches[Math.min(hit, matches.length - 1)]); }, [matches.join("|"), hit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toBottom = React.useCallback((smooth = false) => { const node = scroller.current; if (node) node.scrollTo({ top: node.scrollHeight, behavior: smooth ? "smooth" : "auto" }); stick.current = true; setAway(0); setScrolledUp(false); }, []);
@@ -91,8 +92,10 @@ export function Conversation({ channel, thread, backButton, className, onBack, d
     const newest = items.at(-1);
     if (!newest || newest.id === seenId.current) return;
     seenId.current = newest.id;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- keeps the scroll position and search highlight in step with the message list
     if (stick.current || isSender(newest, D.me)) toBottom(); else if (!isSender(newest, D.me)) setAway((count) => count + 1);
   }, [lastId, items, toBottom]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- keeps the scroll position and search highlight in step with the message list
   React.useEffect(() => { toBottom(); }, [channel.id, toBottom]);
   const onScroll = () => { const node = scroller.current; if (!node) return; const near = node.scrollHeight - node.scrollTop - node.clientHeight < 120; stick.current = near; setScrolledUp(!near); if (near) setAway(0); };
 

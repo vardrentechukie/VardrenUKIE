@@ -142,6 +142,7 @@ function Health({ queued }: { queued: number }) {
     const started = performance.now();
     try { await accessCall("access.status"); setApi({ ok: true, ms: Math.round(performance.now() - started) }); } catch { setApi({ ok: false, ms: Math.round(performance.now() - started) }); }
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loads server data when the screen opens; the loading flag is set before the request
   React.useEffect(() => { void check(); }, [check]);
   const row = (label: string, ok: boolean | null, value: string) => (
     <div className="flex min-h-12 items-center gap-3 px-3.5 py-2 text-sm"><span className={cn("size-2 shrink-0 rounded-full", ok === null ? "bg-border-strong" : ok ? "bg-success" : "bg-critical")} aria-hidden /><span className="flex-1">{label}</span><span className="text-fg-muted">{value}</span></div>

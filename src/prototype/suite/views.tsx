@@ -115,6 +115,7 @@ export function EmployeeProfile({ id, onClose, onChanged }: { id: string; onClos
   const [busy, setBusy] = React.useState(false);
   const [problem, setProblem] = React.useState<string>();
   const [secret, setSecret] = React.useState<Record<string, unknown> | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- shows private details once the server returns them
   React.useEffect(() => { if (data?.private) setSecret(data.private); }, [data]);
   const activate = async () => {
     setBusy(true); setProblem(undefined);
@@ -261,6 +262,7 @@ function AssignDrawer({ shift, data, onClose, onDone }: { shift: Shift; data: Ro
   const [busy, setBusy] = React.useState(false);
   const [problem, setProblem] = React.useState<string>();
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears conflicts when no person is chosen
     if (!choice) { setConflicts([]); return; }
     let live = true;
     suite<typeof conflicts>("workforce.conflicts", { employeeId: choice, data: shift as unknown as Record<string, unknown>, siteId: shift.siteId, shiftId: shift.id }).then((list) => { if (live) setConflicts(list); }).catch(() => undefined);

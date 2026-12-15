@@ -24,6 +24,7 @@ export function Composer({ channel, replyTo, editing, identity, people, canLead,
   const [uploading, setUploading] = React.useState(false);
   const input = React.useRef<HTMLTextAreaElement>(null);
   const files = React.useRef<HTMLInputElement>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- switching channel or edit target restores that conversation's draft
   React.useEffect(() => { setText(editing?.body ?? readDraft(channel.id)); setMentions([]); setShareToClient(false); setPriority("normal"); }, [channel.id, editing?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   React.useEffect(() => { if (!editing) writeDraft(channel.id, text); }, [text, channel.id, editing]);
   React.useEffect(() => { if (replyTo || editing) input.current?.focus(); }, [replyTo, editing]);

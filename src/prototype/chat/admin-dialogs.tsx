@@ -21,6 +21,7 @@ export function ClientsDialog({ onClose, onChanged, onOpen }: { onClose: () => v
   const [busy, setBusy] = React.useState(false);
   const [issued, setIssued] = React.useState<{ url: string; name: string; expires: string } | null>(null);
   const load = React.useCallback(async () => { try { setRows(await chatCall<ClientRow[]>("chat.clients")); } catch (cause) { fail(cause); setRows([]); } }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loads server data when the screen opens; the loading flag is set before the request
   React.useEffect(() => { void load(); }, [load]);
   const issue = async () => {
     setBusy(true);

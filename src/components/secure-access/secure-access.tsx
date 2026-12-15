@@ -35,12 +35,13 @@ export function SecureAccess({ identity, organisation, onUnlocked, onSignOut, on
   const [setup, setSetup] = React.useState<null | "enter" | "confirm">(null);
   const [first, setFirst] = React.useState("");
   const [forgot, setForgot] = React.useState(false);
-  const lastActive = React.useRef(Date.now());
+  const lastActive = React.useRef(0);
   const [stepUp, setStepUp] = React.useState<StepUpRequest | null>(null);
 
   const refresh = React.useCallback(async () => {
     try { const next = await accessCall<Status>("access.status"); setStatus(next); if (next.locked) setLocked(true); } catch { /* signed out or offline: nothing to lock */ }
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loads server data when the screen opens; the loading flag is set before the request
   React.useEffect(() => { void refresh(); }, [refresh]);
 
   const lockNow = React.useCallback(async () => {
@@ -61,6 +62,7 @@ export function SecureAccess({ identity, organisation, onUnlocked, onSignOut, on
   // Idle auto-lock, only for people who have a PIN (otherwise the normal session idle limit applies).
   React.useEffect(() => {
     if (!status?.hasPin || locked) return;
+    lastActive.current = Date.now();
     const touch = () => { lastActive.current = Date.now(); };
     const events = ["pointerdown", "keydown", "touchstart"] as const;
     events.forEach((name) => window.addEventListener(name, touch, { passive: true }));

@@ -8,6 +8,7 @@ import { groupLabels } from "@/config/suite/apps";
 import type { App, AppGroup } from "@/config/suite/types";
 import { suite, useLoad, type SuiteApps } from "./client";
 import { iconFor } from "./icons";
+import { useNow } from "@/lib/use-now";
 
 type Overview = {
   from: string; to: string; viewingAll: boolean;
@@ -30,11 +31,12 @@ function barStyle(item: { kind: string; label: string; status: string }) {
 }
 
 export function AbsenceTimeline({ data, onOpen }: { data: SuiteApps; onOpen?: () => void }) {
+  const now = useNow();
   const [start, setStart] = React.useState(() => mondayOf(Date.now()));
   const span = 21;
   const { data: overview, error, loading } = useLoad<Overview>(() => suite("home.overview", { from: iso(start), days: span }), String(start));
   const days = Array.from({ length: span }, (_, i) => start + i * DAY);
-  const today = iso(Date.now());
+  const today = iso(now);
   const col = (date: string, clampTo: "start" | "end") => { const index = Math.round((Date.parse(date) - start) / DAY); return Math.min(span, Math.max(0, index)) + (clampTo === "end" ? 1 : 0) + 1; };
   const rows = overview?.absences ?? [];
   return (

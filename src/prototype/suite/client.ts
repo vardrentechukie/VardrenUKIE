@@ -38,6 +38,7 @@ export function useLoad<T>(load: () => Promise<T>, key: string) {
   const [tick, setTick] = React.useState(0);
   React.useEffect(() => {
     let live = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads server data when the screen opens; the loading flag is set before the request
     setState((current) => ({ ...current, loading: true, error: undefined }));
     load().then((data) => { if (live) setState({ data, loading: false }); }).catch((error: Error) => { if (live) setState({ error: error.message, loading: false }); });
     return () => { live = false; };

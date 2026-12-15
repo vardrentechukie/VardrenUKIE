@@ -14,6 +14,7 @@ export function SavedViews<T extends Record<string, string>>({ storageKey, curre
   const [naming, setNaming] = React.useState(false);
   const [name, setName] = React.useState("");
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads saved views from localStorage after hydration so server and client render the same
     try { const raw = JSON.parse(window.localStorage.getItem(storageKey) ?? "[]"); setViews(Array.isArray(raw) ? raw.filter((v) => v && typeof v.name === "string" && v.state) : []); } catch { setViews([]); }
   }, [storageKey]);
   const persist = (next: SavedView<T>[]) => { setViews(next); try { window.localStorage.setItem(storageKey, JSON.stringify(next.slice(0, 12))); } catch { /* storage can be unavailable */ } };

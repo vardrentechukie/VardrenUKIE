@@ -35,6 +35,7 @@ export function IntelDialog({ open, onOpenChange, onCreated }: { open: boolean; 
   const [touched, setTouched] = React.useState(false);
   const autoApprove = s.can("intel.approve");
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the form each time the dialog opens
   React.useEffect(() => { if (open) { setExpires(inDays(30)); setDistribution(s.site.name); setSourceName(""); setTouched(false); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const errors = {
     title: title.trim().length < 4 ? "Give the report a short, clear title." : "",

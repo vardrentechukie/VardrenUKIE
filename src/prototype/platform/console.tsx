@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { plans } from "@/domain/brand";
 import { isCompanyAddress } from "@/domain/tenant-address";
 import { accessCall } from "@/services/api";
+import { useNow } from "@/lib/use-now";
 
 type Company = { id: string; name: string; slug: string; created_at: string; suspended_at: string | null; suspended_reason: string | null; plan: string; members: number; active_members: number; sites: number; incidents: number; messages: number; last_activity: string | null };
 type AuditRow = { id: string; at: string; actor_email: string; action: string; organization_name: string | null; detail: Record<string, unknown> };
@@ -28,6 +29,7 @@ const ago = (iso: string | null) => { if (!iso) return "No activity"; const s = 
 const planTone = { standard: "neutral", professional: "info", enterprise: "success" } as const;
 
 export function PlatformConsole() {
+  const now = useNow();
   const [data, setData] = React.useState<Overview | null>(null);
   const [state, setState] = React.useState<"loading" | "ready" | "signin" | "denied" | "mfa" | "error">("loading");
   const [view, setView] = React.useState<"companies" | "support" | "health" | "audit">("companies");
@@ -46,6 +48,7 @@ export function PlatformConsole() {
       if (error instanceof ApiError) setState(error.status === 401 ? "signin" : error.code === "MFA_ENROLLMENT_REQUIRED" ? "mfa" : error.status === 404 ? "denied" : "error"); else setState("error");
     }
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loads server data when the screen opens; the loading flag is set before the request
   React.useEffect(() => { void load(); }, [load]);
 
   /** Run a change. If a fresh PIN is needed, ask for it once and run the same change again. */
@@ -69,7 +72,7 @@ export function PlatformConsole() {
 
   const list = data.companies.filter((item) => !query || `${item.name} ${item.slug}`.toLowerCase().includes(query.toLowerCase()));
   const suspendedCount = data.companies.filter((item) => item.suspended_at).length;
-  const nav = [{ id: "companies", label: "Companies", icon: Building2, count: data.companies.length }, { id: "support", label: "Support access", icon: LifeBuoy, count: data.support.filter((row) => !row.revoked_at && (row.session_until ? Date.parse(row.session_until) > Date.now() : Date.parse(row.redeem_before) > Date.now())).length },
+  const nav = [{ id: "companies", label: "Companies", icon: Building2, count: data.companies.length }, { id: "support", label: "Support access", icon: LifeBuoy, count: data.support.filter((row) => !row.revoked_at && (row.session_until ? Date.parse(row.session_until) > now : Date.parse(row.redeem_before) > now)).length },
     { id: "health", label: "Platform health", icon: Activity }, { id: "audit", label: "Audit trail", icon: ScrollText, count: data.audit.length }] as const;
 
   return (
@@ -117,7 +120,7 @@ export function PlatformConsole() {
         </>}
 
         {view === "support" && <div className="overflow-hidden rounded-xl border border-border bg-surface"><ul className="divide-y divide-border">
-          {data.support.map((row) => { const company = data.companies.find((item) => item.id === row.organization_id); const live = row.session_until ? Date.parse(row.session_until) > Date.now() : Date.parse(row.redeem_before) > Date.now(); const status = row.revoked_at ? "Revoked" : row.redeemed_at ? (live ? "In session" : "Ended") : (live ? "Waiting to be used" : "Expired");
+          {data.support.map((row) => { const company = data.companies.find((item) => item.id === row.organization_id); const live = row.session_until ? Date.parse(row.session_until) > now : Date.parse(row.redeem_before) > now; const status = row.revoked_at ? "Revoked" : row.redeemed_at ? (live ? "In session" : "Ended") : (live ? "Waiting to be used" : "Expired");
             return <li key={row.id} className="flex flex-wrap items-center gap-3 px-4 py-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{company?.name ?? "Company"} <span className="font-normal text-fg-muted">· {row.session_minutes} min session{row.note ? ` · ${row.note}` : ""}</span></p>
               <p className="text-xs text-fg-muted">Created {ago(row.created_at)}{row.session_until && row.redeemed_at ? ` · ends ${new Date(row.session_until).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : ""}</p></div>
               <Badge tone={status === "In session" ? "warning" : status === "Waiting to be used" ? "info" : "neutral"}>{status}</Badge>
@@ -205,10 +208,11 @@ function CreateDialog({ open, onOpenChange, onCreate }: { open: boolean; onOpenC
 }
 function SupportDialog({ company, onClose, onCreate }: { company: Company | null; onClose: () => void; onCreate: (minutes: number, note: string) => void }) {
   const [minutes, setMinutes] = React.useState(60); const [note, setNote] = React.useState("");
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the dialog's fields when it closes
   React.useEffect(() => { if (!company) { setMinutes(60); setNote(""); } }, [company]);
   return (
     <Dialog open={!!company} onOpenChange={(open) => { if (!open) onClose(); }}><DialogContent>
-      <DialogHeader><DialogTitle>Support access to {company?.name}</DialogTitle><DialogDescription>Creates a one-time code. Whoever redeems it gets full administrator rights in this company until the time runs out. The company's own administrators can see them and everything they do.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Support access to {company?.name}</DialogTitle><DialogDescription>Creates a one-time code. Whoever redeems it gets full administrator rights in this company until the time runs out. The company&apos;s own administrators can see them and everything they do.</DialogDescription></DialogHeader>
       <label className="grid gap-1 text-sm font-medium">Session length<select value={minutes} onChange={(event) => setMinutes(Number(event.target.value))} className="h-10 rounded-md border border-border bg-surface-raised px-2 text-sm sm:h-8">{[15, 30, 60, 120, 240].map((m) => <option key={m} value={m}>{m} minutes</option>)}</select></label>
       <label className="grid gap-1 text-sm font-medium">What is it for? <span className="font-normal text-fg-muted">(optional, recorded)</span><Input value={note} onChange={(event) => setNote(event.target.value)} maxLength={200} placeholder="Ticket 1432, fixing site access" /></label>
       <DialogFooter><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={() => onCreate(minutes, note.trim())}>Create code</Button></DialogFooter>
@@ -217,6 +221,7 @@ function SupportDialog({ company, onClose, onCreate }: { company: Company | null
 }
 function SuspendDialog({ company, onClose, onConfirm }: { company: Company | null; onClose: () => void; onConfirm: (reason: string) => void }) {
   const [reason, setReason] = React.useState("");
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the dialog's fields when it closes
   React.useEffect(() => { if (!company) setReason(""); }, [company]);
   return (
     <Dialog open={!!company} onOpenChange={(open) => { if (!open) onClose(); }}><DialogContent>
@@ -228,6 +233,7 @@ function SuspendDialog({ company, onClose, onConfirm }: { company: Company | nul
 }
 function PinDialog({ open, onCancel, onConfirmed }: { open: boolean; onCancel: () => void; onConfirmed: () => void }) {
   const [pin, setPin] = React.useState(""); const [error, setError] = React.useState(""); const [busy, setBusy] = React.useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the dialog's fields when it closes
   React.useEffect(() => { if (!open) { setPin(""); setError(""); } }, [open]);
   const submit = async () => { setBusy(true); setError(""); try { await accessCall("access.stepUp", { pin }); onConfirmed(); } catch (e) { setError(e instanceof Error ? e.message : "That PIN was not accepted."); } finally { setBusy(false); } };
   return (

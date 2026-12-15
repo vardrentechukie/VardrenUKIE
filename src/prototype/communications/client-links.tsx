@@ -8,11 +8,13 @@ import { services, dataSource } from "@/services";
 import type { ClientLinkSummary } from "@/services/contracts";
 import type { Channel } from "@/services/mock/data/ops";
 import { useVardren } from "../store";
+import { useNow } from "@/lib/use-now";
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" });
 
 /** Supervisors give a client a private page for this channel. Only updates they choose to share appear on it. */
 export function ClientLinks({ channel }: { channel: Channel }) {
+  const now = useNow();
   const s = useVardren();
   const [links, setLinks] = React.useState<ClientLinkSummary[]>([]);
   const [label, setLabel] = React.useState("");
@@ -37,7 +39,7 @@ export function ClientLinks({ channel }: { channel: Channel }) {
     try { await services.communications.revokeClientLink(link.id); s.log("Client link revoked", channel.name, link.label); await load(); toast({ tone: "success", title: "Link revoked", description: "The client page stops working straight away." }); }
     catch (error) { toast({ tone: "critical", title: "Not revoked", description: error instanceof Error ? error.message : "Try again." }); }
   };
-  const active = links.filter((link) => !link.revoked && Date.parse(link.expires) > Date.now());
+  const active = links.filter((link) => !link.revoked && Date.parse(link.expires) > now);
 
   return (
     <section className="grid gap-2">

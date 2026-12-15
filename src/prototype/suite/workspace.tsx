@@ -48,6 +48,7 @@ export function SuiteWorkspace({ renderLegacy, openMobile, chrome }: { renderLeg
   const [place, setPlace] = React.useState<Place>({ app: null, nav: "" });
   const [sheet, setSheet] = React.useState(false);
   const [search, setSearch] = React.useState<{ open: boolean; q: string }>({ open: false, q: "" });
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the current place from the URL after hydration and on back/forward
   React.useEffect(() => { setPlace(readPlace()); const onPop = () => setPlace(readPlace()); window.addEventListener("popstate", onPop); return () => window.removeEventListener("popstate", onPop); }, []);
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearch({ open: true, q: "" }); } };
@@ -171,8 +172,10 @@ function SuiteSearch({ open, initial, onOpenChange, data, go }: { open: boolean;
   const [q, setQ] = React.useState(initial);
   const [hits, setHits] = React.useState<Hit[]>([]);
   const [busy, setBusy] = React.useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- search box starts from the given text each time it opens
   React.useEffect(() => { if (open) setQ(initial); }, [open, initial]);
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears results when the search is closed or too short
     if (!open || q.trim().length < 2) { setHits([]); return; }
     let live = true; setBusy(true);
     const timer = setTimeout(() => { suite<Hit[]>("suite.search", { q: q.trim() }).then((list) => { if (live) setHits(list); }).catch(() => { if (live) setHits([]); }).finally(() => { if (live) setBusy(false); }); }, 220);

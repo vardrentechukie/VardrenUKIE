@@ -73,6 +73,7 @@ export function BrandExperience() {
       setConfig(brandConfigSchema.parse((result.draft ?? result.published)?.config ?? defaultBrand)); setDirty(false);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Brand settings could not be loaded."); }
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loads server data when the screen opens; the loading flag is set before the request
   React.useEffect(() => { void load(); }, [load]);
   const set = (change: (value: BrandConfig) => BrandConfig) => { setConfig((value) => change(structuredClone(value))); setDirty(true); };
   const run = async (task: () => Promise<void>, failure: string) => { setBusy(true); try { await task(); } catch (cause) { toast({ tone: "critical", title: failure, description: cause instanceof Error ? cause.message : "Retry." }); } finally { setBusy(false); } };
@@ -281,6 +282,7 @@ function ReferenceDesigner({ data, entitled, onChanged }: { data: Admin; entitle
   const [length, setLength] = React.useState(active?.sequence_length ?? 6);
   const [orgCode, setOrgCode] = React.useState(active?.org_code ?? "");
   const [busy, setBusy] = React.useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loads the selected reference format into the editor
   React.useEffect(() => { setTemplate(active?.template ?? defaultTemplate); setLength(active?.sequence_length ?? 6); setOrgCode(active?.org_code ?? ""); }, [active?.id]);
   const problem = referenceTemplateProblem(template);
   const example = problem ? "" : previewReference(template, length, { type: type === "*" ? "INC" : type, org: orgCode || "ACME", site: "HQ", year: new Date().getFullYear(), sequence: 142 });

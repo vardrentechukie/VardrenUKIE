@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { suite, useLoad } from "./client";
 import { Page } from "./collection-view";
+import { useNow } from "@/lib/use-now";
 
 /** One thing on a calendar. Dates are plain YYYY-MM-DD so there is no time-zone drift. */
 export type CalEvent = { id: string; kind: "shift" | "leave" | "training" | "open"; title: string; sub?: string; shiftKind?: string; start: string; end: string; status?: string; who?: string; raw?: unknown };
@@ -55,9 +56,10 @@ export function MonthNav({ month, onChange }: { month: number; onChange: (month:
  * Large screens show the chips; phones show dots and the chosen day's list underneath.
  */
 export function MonthGrid({ month, events, selected, onSelect, onPick, maxChips = 3 }: { month: number; events: CalEvent[]; selected?: string; onSelect?: (day: string) => void; onPick?: (event: CalEvent) => void; maxChips?: number }) {
+  const now = useNow();
   const first = mondayOf(month);
   const weeks = Math.ceil(((Date.UTC(new Date(month).getUTCFullYear(), new Date(month).getUTCMonth() + 1, 0) - first) / DAY + 1) / 7);
-  const today = isoDay(Date.now());
+  const today = isoDay(now);
   const byDay = React.useMemo(() => {
     const map = new Map<string, CalEvent[]>();
     for (const event of events) for (let t = Date.parse(event.start); t <= Date.parse(event.end); t += DAY) { const key = isoDay(t); map.set(key, [...(map.get(key) ?? []), event]); }
@@ -107,12 +109,13 @@ export function DayAgenda({ day, events, onPick }: { day: string; events: CalEve
 
 /** "My shifts": the person's own month, with leave and training on the same calendar. */
 export function MyCalendar() {
+  const now = useNow();
   const [month, setMonth] = React.useState(() => monthStart(Date.now()));
   const [selected, setSelected] = React.useState(() => isoDay(Date.now()));
   const from = isoDay(mondayOf(month));
   const { data, error, loading } = useLoad<{ events: (Omit<CalEvent, "who"> & { collection: string })[]; linked: boolean }>(() => suite("calendar.mine", { from, days: 42 }), from);
   const events = (data?.events ?? []) as CalEvent[];
-  const next = events.filter((event) => event.kind === "shift" && event.start >= isoDay(Date.now())).sort((a, b) => a.start.localeCompare(b.start))[0];
+  const next = events.filter((event) => event.kind === "shift" && event.start >= isoDay(now)).sort((a, b) => a.start.localeCompare(b.start))[0];
   return (
     <Page title="My calendar" sub="Your shifts, leave and training in one place." actions={<MonthNav month={month} onChange={(value) => { setMonth(value); setSelected(isoDay(value)); }} />}>
       {error ? <p className="text-sm text-fg-muted">{error}</p> : data && !data.linked ? <p className="soft-card p-4 text-sm text-fg-secondary">Your account is not linked to an employee record yet, so there is nothing to show. Ask HR to link it.</p> : (

@@ -154,6 +154,7 @@ function Incidents() {
   const [catF, setCatF] = React.useState("");
   const [hidden, setHidden] = React.useState<string[]>([]);
   const [saved, setSaved] = React.useState<{ name: string; q: string; view: "all" | "open" | "review" | "closed"; urgentOnly: boolean; siteF: string; catF: string; hidden: string[] }[]>([]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- reads saved views from localStorage after hydration so server and client render the same
   React.useEffect(() => { try { const raw = JSON.parse(window.localStorage.getItem("vardren.incident-views") ?? "[]"); if (Array.isArray(raw)) setSaved(raw); } catch { /* views are a convenience */ } }, []);
   const persistViews = (next: typeof saved) => { setSaved(next); try { window.localStorage.setItem("vardren.incident-views", JSON.stringify(next.slice(0, 12))); } catch { /* storage unavailable */ } };
   const categories = [...new Set(s.incidents.map((i) => i.category))].sort();

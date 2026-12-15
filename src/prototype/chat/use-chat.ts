@@ -30,7 +30,7 @@ export function useChat(identity: string | undefined, selectedId: string | undef
   const [live, setLive] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const openRef = React.useRef(openId);
-  openRef.current = openId;
+  React.useLayoutEffect(() => { openRef.current = openId; }, [openId]);
   const lastSeq = React.useRef<Record<string, number>>({});
   const busy = React.useRef(new Set<string>());
 
@@ -42,12 +42,15 @@ export function useChat(identity: string | undefined, selectedId: string | undef
     if (busy.current.has(channelId)) return;
     busy.current.add(channelId);
     try {
-      const after = lastSeq.current[channelId];
-      const page = await chatCall<Page>("chat.since", after === undefined ? { channelId, limit: 50 } : { channelId, afterSeq: after, limit: 100 });
-      if (after === undefined) setMore((current) => ({ ...current, [channelId]: page.hasMore }));
-      if (page.messages.length || after === undefined) setMessages((current) => ({ ...current, [channelId]: merge(current[channelId] ?? [], page.messages) }));
-      lastSeq.current[channelId] = Math.max(after ?? 0, page.messages.at(-1)?.seq ?? 0);
-      if (page.hasMore && after !== undefined) { busy.current.delete(channelId); await pull(channelId); }
+      // Keep reading pages until the channel is caught up (one request at a time per channel).
+      for (;;) {
+        const after = lastSeq.current[channelId];
+        const page = await chatCall<Page>("chat.since", after === undefined ? { channelId, limit: 50 } : { channelId, afterSeq: after, limit: 100 });
+        if (after === undefined) setMore((current) => ({ ...current, [channelId]: page.hasMore }));
+        if (page.messages.length || after === undefined) setMessages((current) => ({ ...current, [channelId]: merge(current[channelId] ?? [], page.messages) }));
+        lastSeq.current[channelId] = Math.max(after ?? 0, page.messages.at(-1)?.seq ?? 0);
+        if (!(page.hasMore && after !== undefined)) break;
+      }
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Messages could not be loaded."); }
     finally { busy.current.delete(channelId); }
   }, []);
@@ -82,6 +85,7 @@ export function useChat(identity: string | undefined, selectedId: string | undef
   React.useEffect(() => {
     if (!identity) return;
     const stored = load(identity).map((item) => ({ ...item, state: "sending" as const }));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restores unsent messages from device storage after hydration
     setPending(stored);
     for (const item of stored) void deliver(item);
   }, [identity]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -92,6 +96,7 @@ export function useChat(identity: string | undefined, selectedId: string | undef
     return () => window.removeEventListener("online", resend);
   }, [pending, deliver]);
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- drops pending messages once the server has confirmed them
     setPending((current) => current.filter((item) => !(item.serverId && (messages[item.channelId] ?? []).some((message) => message.id === item.serverId))));
   }, [messages]);
 
@@ -133,6 +138,7 @@ export function useChat(identity: string | undefined, selectedId: string | undef
   /* Regular refresh: slow when the live signal is working, quick when it is not. */
   React.useEffect(() => {
     if (!identity) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads server data when the screen opens; the loading flag is set before the request
     void refreshChannels();
     const every = live ? 60_000 : 12_000;
     const timer = window.setInterval(() => { if (document.hidden) return; void refreshChannels(); if (openRef.current) void reload(openRef.current); }, every);

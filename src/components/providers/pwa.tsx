@@ -20,6 +20,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser install state after hydration so server and client render the same
     setInstalled(standalone);
     setIos(/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone);
     const before = (e: Event) => { e.preventDefault(); setEvent(e as InstallEvent); };

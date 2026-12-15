@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import Link from "next/link";
 import { LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +28,7 @@ export function SupportEntry() {
         <Input aria-label="Support code" autoComplete="off" autoFocus placeholder="XXXX-XXXX-XXXX-XXXX" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} onKeyDown={(event) => { if (event.key === "Enter" && code.length >= 16) void submit(); }} className="font-mono tracking-wider" />
         {error && <p role="alert" className="text-sm text-critical-text">{error}</p>}
         <Button loading={busy} disabled={code.replace(/[^A-Z0-9]/g, "").length !== 16} onClick={() => void submit()}>Start support session</Button>
-        <a href="/prototype" className="text-center text-xs text-fg-muted underline">Not signed in? Sign in first</a>
+        <Link href="/prototype" className="text-center text-xs text-fg-muted underline">Not signed in? Sign in first</Link>
       </div>
     </div>
   );
