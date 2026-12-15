@@ -28,7 +28,10 @@ export type AcsStatus = "approved" | "working-towards" | "not-approved" | "not-a
 export type Address = { line1: string; line2: string; town: string; county: string; postcode: string };
 export type Person = { name: string; role: string; email: string; phone: string };
 export type ShiftPattern = { name: string; kind: "Day" | "Night" | "Early" | "Late" | "Other"; start: string; end: string; days: string[] };
-export type OnboardingSite = { id?: string; name: string; code: string; client: string; address: string; postcode: string; jurisdiction: Jurisdiction };
+/** Site jurisdictions are the legal frameworks the app's reports support. */
+export type SiteJurisdiction = "scotland" | "england" | "wales" | "northern-ireland";
+export const siteJurisdictions: SiteJurisdiction[] = ["scotland", "england", "wales", "northern-ireland"];
+export type OnboardingSite = { id?: string; name: string; code: string; client: string; address: string; postcode: string; jurisdiction: SiteJurisdiction };
 export type OnboardingInvite = { email: string; roleId: string; siteCodes: string[] };
 
 export type OnboardingProfile = {
@@ -174,7 +177,7 @@ export function seedProfile(seed: { organizationName: string; userName: string; 
   const profile = emptyProfile();
   profile.company.tradingName = seed.organizationName;
   profile.contacts.primary = { name: seed.userName, role: "Managing director", email: seed.email, phone: "" };
-  profile.sites.sites = seed.sites.map((site) => ({ id: site.id, name: site.name, code: site.code, client: "", address: site.address ?? "", postcode: "", jurisdiction: (["scotland", "england", "wales", "northern-ireland", "ireland"].includes(String(site.jurisdiction)) ? site.jurisdiction : "scotland") as Jurisdiction }));
+  profile.sites.sites = seed.sites.map((site) => ({ id: site.id, name: site.name, code: site.code, client: "", address: site.address ?? "", postcode: "", jurisdiction: (siteJurisdictions.includes(site.jurisdiction as SiteJurisdiction) ? site.jurisdiction : "scotland") as SiteJurisdiction }));
   return profile;
 }
 
@@ -272,8 +275,8 @@ export function validateOnboardingStep(step: OnboardingStep, profile: Onboarding
       pushIf(e, `sites.sites.${index}.name`, trim(site.name).length < 2 && "Enter the site name.");
       pushIf(e, `sites.sites.${index}.code`, !/^[A-Z0-9-]{2,12}$/.test(codes[index]) ? "Use 2 to 12 capital letters, numbers or hyphens." : codes.indexOf(codes[index]) !== index && "Each site needs its own code.");
       pushIf(e, `sites.sites.${index}.client`, trim(site.client) && !clientNames.includes(trim(site.client).toLowerCase()) && "Choose a client from your list.");
-      pushIf(e, `sites.sites.${index}.jurisdiction`, !(site.jurisdiction in regionLabels) && "Choose the jurisdiction.");
-      pushIf(e, `sites.sites.${index}.postcode`, trim(site.postcode) && postcodeProblem(site.jurisdiction === "ireland" ? "IE" : "GB", site.postcode));
+      pushIf(e, `sites.sites.${index}.jurisdiction`, !siteJurisdictions.includes(site.jurisdiction) && "Choose the jurisdiction.");
+      pushIf(e, `sites.sites.${index}.postcode`, trim(site.postcode) && postcodeProblem("GB", site.postcode) && (profile.company.country !== "IE" || postcodeProblem("IE", site.postcode)) ? (profile.company.country === "IE" ? "Enter a valid postcode or Eircode." : "Enter a valid UK postcode, for example G1 2FF.") : null);
     });
   }
   if (step === "operations") {
