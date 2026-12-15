@@ -76,6 +76,13 @@ Service → **Variables** → **Raw Editor**, then paste and fill in.
 
 ## If something goes wrong
 
+Open **Deployments → View Logs** and search for `[startup]` and `[auth]`. Each line names the variable, the problem and the fix, and never prints a secret. For example:
+
+- `[startup] Sign-in configuration looks complete.` means the three sign-in variables are in place.
+- `AUTH_SECRET_SHORT`: `BETTER_AUTH_SECRET` is under 48 characters. Generate a new one with `openssl rand -hex 32`.
+- `DB_PASSWORD_PLACEHOLDER`, `DB_URL_INVALID`, `DB_PASSWORD_WRONG`, `DB_POOLER_USER`, `DB_DIRECT_IPV6`: fix `DATABASE_URL` as the line says. A password with `@ # / ? :` must be URL-encoded, or reset to letters and numbers.
+- `Lone-worker sweep failed: Invalid API key` (or `permission denied`): `SUPABASE_SERVICE_ROLE_KEY` is wrong or is the publishable key.
+
 - **"Authentication is not configured"** in the logs: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` or `DATABASE_URL` is missing.
 - **Sign-in fails or loops:** `BETTER_AUTH_URL` does not exactly match the address in the browser (check `https`, `www` and the trailing slash).
 - **Database connection errors:** use the session pooler URI (port 5432) and check the password in it.

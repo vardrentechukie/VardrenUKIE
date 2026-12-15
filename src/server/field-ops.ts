@@ -257,7 +257,8 @@ export async function sweepLoneWorkers(db: unknown, organizationId?: string) {
   let query = loose.from("suite_records").select("*").eq("collection", "lone-worker").eq("status", "active").lte("data->>dueAt", nowIso()).limit(200);
   if (organizationId) query = query.eq("organization_id", organizationId);
   const { data, error } = await query;
-  if (error) throw new Error("Lone-worker timers could not be checked.");
+  // Supabase's message (for example "Invalid API key" or "permission denied") is safe to log and says what to fix.
+  if (error) throw new Error(`Lone-worker timers could not be checked: ${error.message ?? "unknown database error"}${/api key|jwt|permission denied|row-level/i.test(error.message ?? "") ? ". Check SUPABASE_SERVICE_ROLE_KEY is the secret (service_role) key, not the publishable key." : ""}`);
   let alerted = 0;
   for (const row of (data ?? []) as RecordRow[]) {
     const at = nowIso();

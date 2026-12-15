@@ -76,6 +76,10 @@ async function finishSignIn(email: string, organizationId?: string): Promise<Wor
   return rpc<WorkspaceSession>("session.bootstrap");
 }
 
+/** Better Auth returns no message when the server itself fails; say so plainly instead of a bare "failed". */
+const authErrorMessage = (error: { message?: string; status?: number }, fallback: string) =>
+  error.message || (error.status && error.status >= 500 ? `${fallback} The server could not complete the request (error ${error.status}). Please try again shortly; if it keeps happening, your administrator can check the server logs.` : fallback);
+
 export const apiServices: VardrenServices = {
   admin:{
     get:()=>rpc("admin.get"),
@@ -87,7 +91,7 @@ export const apiServices: VardrenServices = {
     rotateRecoveryCodes: (password) => rpc("session.rotateRecoveryCodes",{password}),
     async signIn({ email, password, organizationId,rememberMe=false }) {
       const { data, error } = await authClient.signIn.email({ email: email.trim(), password, rememberMe });
-      if (error) throw new Error(error.message ?? "Sign-in failed.");
+      if (error) throw new Error(authErrorMessage(error, "Sign-in failed."));
       if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) return { requiresMfa: true };
       return finishSignIn(email, organizationId);
     },
@@ -98,7 +102,7 @@ export const apiServices: VardrenServices = {
     },
     async signUp({ email, password, fullName }) {
       const { error } = await authClient.signUp.email({ email: email.trim(), password, name: fullName.trim() });
-      if (error) throw new Error(error.message ?? "Account setup failed.");
+      if (error) throw new Error(authErrorMessage(error, "Account setup failed."));
       try {
         const recoveryCodes = await rpc<string[]>("session.recoveryCodes");
         return { needsEmailConfirmation: false, recoveryCodes };
