@@ -52,3 +52,22 @@ export function describeAuthFailure(error: unknown): AuthDiagnosis {
 }
 
 export const userFacingAuthError = "Sign-in is not available right now because the server is not set up correctly. Your administrator can find the reason in the server logs.";
+
+/**
+ * Sign-in accounts live in DATABASE_URL and everything else goes through SUPABASE_URL. They must be the same Supabase project,
+ * otherwise accounts are created in one database and the company in another.
+ */
+export function checkSameProject(env: Env): AuthDiagnosis | null {
+  const raw = env.SUPABASE_URL?.trim();
+  if (!raw) return null;
+  let api: URL;
+  try { api = new URL(raw); } catch { return { code: "SUPABASE_URL_INVALID", reason: "SUPABASE_URL is not a web address.", fix: "Use https://<project-ref>.supabase.co from Supabase > Project Settings > Data API." }; }
+  if (api.pathname !== "/" || api.search) return { code: "SUPABASE_URL_PATH", reason: `SUPABASE_URL has "${api.pathname}" on the end.`, fix: "Use only https://<project-ref>.supabase.co, with nothing after .co." };
+  const ref = /^([a-z0-9]+)\.supabase\.co$/.exec(api.hostname)?.[1];
+  let db: URL;
+  try { db = new URL(env.DATABASE_URL?.trim() ?? ""); } catch { return null; }
+  const dbRef = /^postgres\.([a-z0-9]+)$/.exec(decodeURIComponent(db.username))?.[1] ?? /^db\.([a-z0-9]+)\.supabase\.co$/.exec(db.hostname)?.[1] ?? null;
+  if (!/supabase\.(co|com)$/.test(db.hostname)) return { code: "DB_NOT_SUPABASE", reason: `DATABASE_URL points at ${db.hostname}, not your Supabase project. Accounts would be created in a different database from your company data.`, fix: "Set DATABASE_URL to the Session pooler URI of the same Supabase project as SUPABASE_URL (and remove any Railway Postgres reference)." };
+  if (ref && dbRef && ref !== dbRef) return { code: "DB_PROJECT_MISMATCH", reason: `DATABASE_URL is Supabase project ${dbRef} but SUPABASE_URL is project ${ref}.`, fix: "Use the Session pooler URI and API URL from the same Supabase project." };
+  return null;
+}

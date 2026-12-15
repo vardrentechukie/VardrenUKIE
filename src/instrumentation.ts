@@ -5,7 +5,9 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   // Check the sign-in configuration at start-up so a bad variable shows in the deploy logs straight away, not at the first signup.
-  const { checkAuthEnv } = await import("./lib/local-auth/diagnose");
+  const { checkAuthEnv, checkSameProject } = await import("./lib/local-auth/diagnose");
+  const projectProblem = checkSameProject(process.env);
+  if (projectProblem) console.error(`[startup] Database settings disagree. ${projectProblem.code}: ${projectProblem.reason} Fix: ${projectProblem.fix}`);
   const authProblem = checkAuthEnv(process.env);
   if (authProblem) console.error(`[startup] ${authProblem.warning ? "Warning" : "Sign-in will not work"}. ${authProblem.code}: ${authProblem.reason} Fix: ${authProblem.fix}`);
   else console.log("[startup] Sign-in configuration looks complete.");

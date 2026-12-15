@@ -1,4 +1,5 @@
 import "server-only";
+import { trustedOrigins } from "@/lib/local-auth/origins";
 import { getLocalAuth } from "@/lib/local-auth/server";
 import { database } from "./database";
 
@@ -16,7 +17,7 @@ export async function requireLocalUser(headers: Headers) {
 export async function provisionIdentity(user: { id: string; name: string }) {
   const db = database();
   const { error } = await db.from("app_users").upsert({ id: user.id }, { onConflict: "id", ignoreDuplicates: true });
-  if (error) throw new Error("Could not initialize the application identity.");
+  if (error) throw new Error(`Could not initialize the application identity: ${error.message}${/invalid path|api key|jwt|permission/i.test(error.message) ? " (check SUPABASE_URL is exactly https://<project-ref>.supabase.co and SUPABASE_SERVICE_ROLE_KEY is the secret key)" : ""}`);
   const { data: profile, error: lookupError } = await db.from("profiles").select("id").eq("id", user.id).maybeSingle();
   if (lookupError) throw new Error("Could not load the application profile.");
   if (!profile) {
@@ -26,9 +27,9 @@ export async function provisionIdentity(user: { id: string; name: string }) {
 }
 
 export function verifySameOrigin(request: Request) {
-  const expected = new URL(process.env.BETTER_AUTH_URL ?? request.url).origin;
+  const allowed = process.env.BETTER_AUTH_URL ? trustedOrigins(process.env.BETTER_AUTH_URL, process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "") : [new URL(request.url).origin];
   const origin = request.headers.get("origin");
-  if (origin !== expected || request.headers.get("sec-fetch-site") === "cross-site") {
+  if (!origin || !allowed.includes(origin) || request.headers.get("sec-fetch-site") === "cross-site") {
     throw new HttpError(403, "This request must come from the Vardren application.");
   }
 }

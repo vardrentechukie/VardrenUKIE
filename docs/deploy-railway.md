@@ -64,7 +64,8 @@ Service → **Variables** → **Raw Editor**, then paste and fill in.
 
 1. Service → **Settings → Networking → Generate Domain**. You get an address like `vardren-production.up.railway.app`.
 2. Set `BETTER_AUTH_URL` to that address (with `https://`) and redeploy.
-3. For your own domain: **Networking → Custom Domain**, enter it (for example `app.vardren.co.uk`), and add the DNS record Railway shows at your domain registrar. Once Railway shows it as active, change `BETTER_AUTH_URL` to the custom domain and redeploy. Sign-in cookies, invitation links, witness links and the sitemap all use this value.
+3. For your own domain: **Networking → Custom Domain**, enter it (for example `app.vardren.co.uk`), and add the DNS record Railway shows at your domain registrar. Once Railway shows it as active, change `BETTER_AUTH_URL` to the custom domain and redeploy. Sign-in cookies, invitation links, witness links and the sitemap all use this value. The `www` and bare versions of the domain both work. To keep the Railway address working too, add it to `BETTER_AUTH_TRUSTED_ORIGINS` (comma-separated).
+4. Set `VARDREN_TRUST_RAILWAY_PROXY` to `1` so sign-in rate limits use each visitor's IP address.
 
 ## 5. Deploy and check
 
@@ -84,6 +85,7 @@ Open **Deployments → View Logs** and search for `[startup]` and `[auth]`. Each
 - `Lone-worker sweep failed: Invalid API key` (or `permission denied`): `SUPABASE_SERVICE_ROLE_KEY` is wrong or is the publishable key.
 
 - **"Authentication is not configured"** in the logs: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` or `DATABASE_URL` is missing.
-- **Sign-in fails or loops:** `BETTER_AUTH_URL` does not exactly match the address in the browser (check `https`, `www` and the trailing slash).
+- **"Invalid origin"** or sign-in loops: the address in the browser is not `BETTER_AUTH_URL` (or its www/bare twin). Change `BETTER_AUTH_URL`, or add the address to `BETTER_AUTH_TRUSTED_ORIGINS`.
+- **`Invalid path specified in request URL`** from the lone-worker sweep: `SUPABASE_URL` has a path on the end. It must be exactly `https://<project-ref>.supabase.co`.
 - **Database connection errors:** use the session pooler URI (port 5432) and check the password in it.
 - **Push not arriving:** the VAPID public key was added after the build. Redeploy.
