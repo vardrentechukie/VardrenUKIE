@@ -4,6 +4,7 @@ import { getMigrations } from "better-auth/db/migration";
 import { Pool, type QueryResultRow } from "pg";
 import { trustedClientIpHeaders } from "./client-ip.ts";
 import { describeAuthFailure } from "./diagnose.ts";
+import { trustedOrigins } from "./origins.ts";
 
 /**
  * Thin async wrapper around the Postgres pool so server code can run the same
@@ -69,7 +70,7 @@ export async function createLocalAuth(connectionString: string, secret: string, 
     baseURL,
     secret,
     database: pool,
-    trustedOrigins: [new URL(baseURL).origin],
+    trustedOrigins: trustedOrigins(baseURL, process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? ""),
     emailAndPassword: { enabled: true, minPasswordLength: 12, maxPasswordLength: 128, revokeSessionsOnPasswordReset: true },
     session: { expiresIn: 8 * 60 * 60, disableSessionRefresh: true, freshAge: 15 * 60, cookieCache: { enabled: false } },
     rateLimit: {

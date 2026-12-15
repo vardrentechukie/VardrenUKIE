@@ -12,7 +12,9 @@ Use Node.js 24. Vardren runs as a Next.js service on Railway or locally. Configu
 
 | Variable | Purpose |
 | --- | --- |
-| `BETTER_AUTH_URL` | The app's exact public origin, for example `https://vardren.example.com` or `http://localhost:3018`. |
+| `BETTER_AUTH_URL` | The app's exact public origin, for example `https://vardren.example.com` or `http://localhost:3018`. Its `www` or bare-domain twin is trusted automatically. |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | Optional. Extra addresses allowed to sign in, separated by commas, for example the `*.up.railway.app` domain. |
+| `VARDREN_TRUST_RAILWAY_PROXY` | Set to `1` on Railway so rate limits use each visitor's real IP address. |
 | `BETTER_AUTH_SECRET` | A persistent random secret of **at least 48 characters**, for example `openssl rand -hex 32`. Also encrypts integration credentials, so do not rotate it casually. |
 | `DATABASE_URL` | The Supabase Postgres connection string. For the persistent Railway service, use the IPv4-compatible **session pooler** (port 5432). Server-only. |
 | `SUPABASE_URL` | The private backend project URL. |

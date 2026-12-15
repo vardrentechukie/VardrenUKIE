@@ -1,3 +1,4 @@
+import { trustedOrigins } from "@/lib/local-auth/origins";
 import { z } from "zod";
 import { createHash } from "node:crypto";
 import { getLocalAuth } from "@/lib/local-auth/server";
@@ -20,8 +21,8 @@ export async function POST(request: Request) {
   const headers = { "Cache-Control": "no-store" };
   try {
     const origin = request.headers.get("origin");
-    const expected = new URL(process.env.BETTER_AUTH_URL ?? request.url).origin;
-    if (origin !== expected) throw new HttpError(403, "This request must come from the Vardren website.");
+    const allowed = process.env.BETTER_AUTH_URL ? trustedOrigins(process.env.BETTER_AUTH_URL, process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "") : [new URL(request.url).origin];
+    if (!origin || !allowed.includes(origin)) throw new HttpError(403, "This request must come from the Vardren website.");
     const body = schema.parse(JSON.parse(new TextDecoder().decode(await readLimitedBody(request, 20_000))));
     if (body.website) return Response.json({ ok: true }, { headers }); // silently drop bots
     const { database } = await getLocalAuth();
