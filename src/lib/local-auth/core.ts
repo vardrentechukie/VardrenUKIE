@@ -49,7 +49,7 @@ function wrap(runner: Queryable, pool: Pool, inTransaction = false): AuthDatabas
 
 /** Tables created by Better Auth plus Vardren's own server-only tables. */
 const privateTables = ["user", "session", "account", "verification", "twoFactor", "rateLimit",
-  "vardren_recovery", "vardren_limits", "vardren_devices", "vardren_pins", "vardren_session_locks", "vardren_stepups", "vardren_integration_secrets", "vardren_demo_requests"];
+  "vardren_recovery", "vardren_limits", "vardren_devices", "vardren_pins", "vardren_session_locks", "vardren_stepups", "vardren_integration_secrets", "vardren_demo_requests", "vardren_temp_passwords"];
 
 export async function createLocalAuth(connectionString: string, secret: string, baseURL: string) {
   if (secret.length < 48) throw new Error(`Local authentication requires a strong, persistent server secret: BETTER_AUTH_SECRET is ${secret.length} characters and needs at least 48.`);
@@ -123,6 +123,10 @@ export async function createLocalAuth(connectionString: string, secret: string, 
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(), created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       name TEXT NOT NULL, email TEXT NOT NULL, company TEXT NOT NULL, role TEXT, company_size TEXT,
       message TEXT, status TEXT NOT NULL DEFAULT 'new')`);
+    // A row here means the person signed in with a temporary password issued by HR and must choose their own before using the app.
+    await database.run(`CREATE TABLE IF NOT EXISTS vardren_temp_passwords (
+      user_id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, issued_by TEXT NOT NULL,
+      issued_at BIGINT NOT NULL, expires_at BIGINT NOT NULL)`);
     // These tables hold password hashes and sessions: keep them away from the
     // public Supabase API roles. The server connects as a role that bypasses RLS.
     await database.run(`DO $$ DECLARE t text; BEGIN

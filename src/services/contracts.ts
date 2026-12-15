@@ -29,6 +29,8 @@ export interface SessionService {
   resetPassword(email: string, recovery?: { code: string; password: string }): Promise<void>;
   updatePassword(password: string): Promise<void>;
   rotateRecoveryCodes(password: string): Promise<string[]>;
+  /** First sign-in with a temporary password issued by HR: replace it with the person's own. */
+  changeTemporaryPassword(input: { currentPassword: string; newPassword: string }): Promise<void>;
 }
 
 export class OrganizationSelectionRequired extends Error {
@@ -41,6 +43,14 @@ export class SyncConflictError extends Error {
   constructor(public collection: string, public reference: string, public remote: unknown) {
     super("This record changed on the server. Compare both versions in Sync.");
   }
+}
+/** The person signed in with a temporary password from HR and must choose their own before anything else. */
+export class PasswordChangeRequired extends Error {
+  constructor(){super("Choose your own password to continue.");}
+}
+/** The temporary password from HR has run out. HR must issue a new one. */
+export class TemporaryPasswordExpired extends Error {
+  constructor(message="Your temporary password has expired. Ask HR to issue a new one."){super(message);}
 }
 export class MfaEnrollmentRequired extends Error {
   constructor(){super("Set up an authenticator before opening this organization.");}

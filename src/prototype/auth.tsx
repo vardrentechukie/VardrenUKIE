@@ -13,13 +13,13 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { roles } from "@/config/roles";
 import { services, dataSource } from "@/services";
-import { OrganizationSelectionRequired, MfaEnrollmentRequired, type WorkspaceSession } from "@/services/contracts";
+import { OrganizationSelectionRequired, MfaEnrollmentRequired, PasswordChangeRequired, TemporaryPasswordExpired, type WorkspaceSession } from "@/services/contracts";
 import { AccountSecurity } from "./account-security";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useVardren, D } from "./store";
 import { loadLaunchChecklist } from "./onboarding/api";
 
-type Step = "org" | "email" | "password" | "mfa" | "device" | "site" | "recover" | "recover-sent" | "recover-update" | "signup" | "signup-sent" | "locked";
+type Step = "org" | "email" | "password" | "mfa" | "device" | "site" | "recover" | "recover-sent" | "recover-update" | "signup" | "signup-sent" | "locked" | "change-password";
 
 export function AuthFlow() {
   const loginBrand = useBrand();
@@ -56,6 +56,7 @@ export function AuthFlow() {
   const [firstSite, setFirstSite] = React.useState("");
   const [firstSiteCode, setFirstSiteCode] = React.useState("");
   const [newPassword, setNewPassword] = React.useState("");
+  const [tempPassword, setTempPassword] = React.useState("");
   const [newPasswordAgain, setNewPasswordAgain] = React.useState("");
   const [siteName, setSiteName] = React.useState("");
   const [siteCode, setSiteCode] = React.useState("");
@@ -124,6 +125,8 @@ export function AuthFlow() {
       else { applyLogin(result); setStep("site"); }
     } catch (error) {
       if(error instanceof MfaEnrollmentRequired){setStep("device");return;}
+      if(error instanceof PasswordChangeRequired){setTempPassword(pw);setNewPassword("");setNewPasswordAgain("");setStep("change-password");return;}
+      if(error instanceof TemporaryPasswordExpired){await services.session.signOut().catch(()=>undefined);setPw("");}
       if (error instanceof OrganizationSelectionRequired) {
         setAvailableOrganizations(error.organizations);
         setOrg(error.organizations[0]?.id ?? "");
@@ -146,10 +149,29 @@ export function AuthFlow() {
       setStep("site");
     } catch (error) {
       if (error instanceof OrganizationSelectionRequired) { setAvailableOrganizations(error.organizations); setOrg(error.organizations[0]?.id ?? ""); setStep("org"); }
+      else if (error instanceof PasswordChangeRequired) { setTempPassword(pw); setStep("change-password"); }
       else setErr(error instanceof Error ? error.message : "Verification failed.");
     } finally {
       setBusy(false);
     }
+  };
+  // First sign-in with a temporary password from HR: the person must choose their own before the workspace opens.
+  const replaceTemporaryPassword = async () => {
+    if (!tempPassword) { setErr("Enter the temporary password from your email."); return; }
+    if (newPassword.length < 12) { setErr("Use at least 12 characters."); return; }
+    if (newPassword !== newPasswordAgain) { setErr("The new passwords do not match."); return; }
+    setBusy(true); setErr(null);
+    try {
+      await services.session.changeTemporaryPassword({ currentPassword: tempPassword, newPassword });
+      setTempPassword(""); setPw(""); setNewPassword(""); setNewPasswordAgain("");
+      applyLogin(await services.session.currentWorkspace());
+      setStep("site");
+    } catch (error) {
+      if (error instanceof MfaEnrollmentRequired) setStep("device");
+      else if (error instanceof OrganizationSelectionRequired) { setAvailableOrganizations(error.organizations); setOrg(error.organizations[0]?.id ?? ""); setStep("org"); }
+      else if (error instanceof TemporaryPasswordExpired) { await services.session.signOut().catch(() => undefined); setStep("email"); setErr(error.message); }
+      else setErr(error instanceof Error ? error.message : "Could not change your password.");
+    } finally { setBusy(false); }
   };
   const applyLogin = (result: LoginResult) => {
     s.prepareWorkspace();
@@ -185,6 +207,8 @@ export function AuthFlow() {
       if(!active||authInteraction.current)return;
       if(error instanceof OrganizationSelectionRequired){setAvailableOrganizations(error.organizations);setOrg(error.organizations[0]?.id??"");setStep("org");}
       else if(error instanceof MfaEnrollmentRequired)setStep("device");
+      else if(error instanceof PasswordChangeRequired)setStep("change-password");
+      else if(error instanceof TemporaryPasswordExpired){setErr(error.message);void services.session.signOut().catch(()=>undefined);}
     }).finally(()=>{if(active)setChecking(false);});
     return()=>{active=false;};
   // Restore once when the sign-in screen mounts; explicit user input takes precedence.
@@ -408,6 +432,18 @@ export function AuthFlow() {
             {err && <Notice>{err}</Notice>}
             <Button type="submit" size="lg" block loading={busy} disabled={!newPassword || newPassword !== newPasswordAgain}>Update password</Button>
           </StepPanel>}
+          {step === "change-password" && <StepPanel key="change-password" onSubmit={(event) => { event.preventDefault(); void replaceTemporaryPassword(); }}>
+            <Head Icon={Lock} eyebrow="First sign-in" title="Choose your own password" body="You signed in with a temporary password from HR. Choose a password only you know before you continue. Other devices will be signed out." />
+            <input type="email" value={id} autoComplete="username" readOnly hidden />
+            <Field label="Temporary password" htmlFor="temp-password" required hint="From your sign-in email"><PasswordInput id="temp-password" value={tempPassword} onChange={(value) => { setTempPassword(value); setErr(null); }} autoComplete="current-password" shown={showPassword} onToggle={() => setShowPassword((value) => !value)} /></Field>
+            <Field label="New password" htmlFor="new-password" required><PasswordInput id="new-password" autoFocus value={newPassword} onChange={(value) => { setNewPassword(value); setErr(null); }} autoComplete="new-password" shown={showPassword} onToggle={() => setShowPassword((value) => !value)} /></Field>
+            <Field label="Confirm new password" htmlFor="new-password-again" required><PasswordInput id="new-password-again" value={newPasswordAgain} onChange={(value) => { setNewPasswordAgain(value); setErr(null); }} autoComplete="new-password" shown={showPassword} onToggle={() => setShowPassword((value) => !value)} /></Field>
+            <PasswordStrength checks={passwordChecks(newPassword, newPasswordAgain)} />
+            {err && <Notice>{err}</Notice>}
+            <Button type="submit" size="lg" block loading={busy} disabled={!tempPassword || !newPassword || newPassword !== newPasswordAgain}>Save password and continue</Button>
+            <button type="button" className="text-center text-sm text-fg-muted underline-offset-2 hover:underline" onClick={async () => { await services.session.signOut().catch(() => undefined); setErr(null); setPw(""); setTempPassword(""); setStep("email"); }}>Sign out</button>
+          </StepPanel>}
+
           {step === "locked" && <StepPanel key="locked">
             <Head Icon={Lock} title="Account temporarily locked" body="Too many unsuccessful attempts. Try again in 15 minutes, or contact your supervisor or administrator to unlock it." />
             <Button variant="secondary" size="lg" block onClick={() => setStep("email")}>Back</Button>

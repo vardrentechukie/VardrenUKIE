@@ -8,6 +8,7 @@ export const samples: { [K in TemplateId]: TemplateData<K> } = {
   accountReady: { name: "Sam Taylor", url: `${U}/workplace` },
   passwordChanged: { name: "Sam Taylor", when: "2026-12-15T09:30:00Z", url: `${U}/profile` },
   newDevice: { name: "Sam Taylor", device: "Chrome on Windows", when: "2026-12-15T09:30:00Z", url: `${U}/profile` },
+  accountCredentials: { name: "Sam Taylor", email: "sam.taylor@example.com", password: "Kd7m-Qx4p-Hn9w-Tr2c", url: `${U}/`, expires: soon },
   recoveryCode: { name: "Sam Taylor", code: "482 913", minutes: 15 },
   statementReview: { name: "Alex Morgan", reference: "STM-000142", url: "https://app.vardren.example/statement/approve#sample", expires: soon },
   statementSigned: { reference: "STM-000142", signer: "Alex Morgan", url: `${U}/operations/statements` },

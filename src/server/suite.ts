@@ -13,6 +13,7 @@ import { appOrigin, emailConfigured, sendTemplate } from "./email";
 import { emailBrandFor } from "./brand";
 import type { TemplateData, TemplateId } from "./email-templates";
 import { fieldAction } from "./field-ops";
+import { accountStatus, createEmployeeAccount, resetEmployeePassword } from "./employee-accounts";
 import type { Json } from "@/lib/supabase/database.types";
 
 /**
@@ -486,7 +487,7 @@ async function employeeGet(ctx: Context, raw: unknown) {
     privateData = (priv?.data as Record<string, unknown> | undefined) ?? {};
     if (!own) await audit(ctx, "Employee sensitive details viewed", "employees", id);
   }
-  return { ...directory(row), private: privateData, canEdit: can(ctx, "hr.manage"), canEditSensitive: can(ctx, "hr.sensitive"), isMe: own };
+  return { ...directory(row), private: privateData, canEdit: can(ctx, "hr.manage"), canEditSensitive: can(ctx, "hr.sensitive"), isMe: own, account: own ? null : await accountStatus(ctx, row.user_id) };
 }
 
 async function nextEmployeeNumber(ctx: Context) {
@@ -1029,6 +1030,8 @@ export async function suiteAction(ctx: Context, action: string, input: unknown):
     case "employees.private": return employeePrivateSet(ctx, input);
     case "employees.activate": return employeeActivate(ctx, input);
     case "employees.link": return linkUser(ctx, input);
+    case "employees.createAccount": return createEmployeeAccount(ctx, input);
+    case "employees.resetPassword": return resetEmployeePassword(ctx, input);
     case "employees.onboarding": { const { id } = z.object({ id: uuid }).parse(input); if (!can(ctx, "hr.manage")) throw new HttpError(403, "Your account does not have permission to start onboarding."); await assertEmployee(ctx, id); return startOnboarding(ctx, id); }
     case "workforce.roster": return roster(ctx, input);
     case "workforce.assign": return assign(ctx, input);

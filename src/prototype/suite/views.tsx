@@ -16,6 +16,7 @@ import { suite, SuiteError, useLoad, type EmployeeLite, type Row } from "./clien
 import { CollectionView, Page, Panel, RecordDrawer as RecordDrawerLazy } from "./collection-view";
 import { useDirectory } from "./directory";
 import { FieldInput } from "./fields";
+import { AccountActions, AccountBadge, type AccountInfo } from "./account-actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Legend, MonthGrid, MonthNav, DayAgenda, chipStyle, mondayOf, shiftLegend, type CalEvent } from "./calendar";
 
@@ -102,7 +103,7 @@ function EmployeeForm({ existing, onClose, onSaved, people }: { existing?: Emplo
   );
 }
 
-type Profile = EmployeeLite & { private: Record<string, unknown> | null; canEdit: boolean; canEditSensitive: boolean; isMe: boolean };
+type Profile = EmployeeLite & { private: Record<string, unknown> | null; canEdit: boolean; canEditSensitive: boolean; isMe: boolean; account: AccountInfo | null };
 const privateFields = [{ key: "dateOfBirth", label: "Date of birth", type: "date" }, { key: "address", label: "Home address", type: "text" }, { key: "emergencyContact", label: "Emergency contact (name and number)", type: "text" }, { key: "niNumber", label: "National Insurance number", type: "text" }, { key: "payNotes", label: "Pay notes", type: "text" }] as const;
 const profileTabs = [["details", "Details"], ["contracts", "Contracts"], ["leave-requests", "Leave"], ["absences", "Absence"], ["licences", "SIA licence"], ["vetting", "Vetting"], ["right-to-work", "Right to work"], ["qualifications", "Qualifications"], ["training-records", "Training"], ["performance-reviews", "Performance"], ["onboarding-tasks", "Onboarding"]] as const;
 
@@ -133,9 +134,10 @@ export function EmployeeProfile({ id, onClose, onChanged }: { id: string; onClos
           {error && <p role="alert" className="text-sm text-critical-text">{error}</p>}
           {!data && !error && <p className="text-sm text-fg-muted">Loading…</p>}
           {data && tab === "details" && <>
-            <div className="flex flex-wrap items-center gap-2"><Badge tone={statusTone[data.status as keyof typeof statusTone] ?? "neutral"}>{data.status}</Badge>{data.canEdit && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>Edit</Button>}{data.canEdit && data.status !== "active" && data.status !== "leaver" && <Button size="sm" loading={busy} onClick={activate}>Activate</Button>}</div>
+            <div className="flex flex-wrap items-center gap-2"><Badge tone={statusTone[data.status as keyof typeof statusTone] ?? "neutral"}>{data.status}</Badge>{data.canEdit && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>Edit</Button>}{data.canEdit && data.status !== "active" && data.status !== "leaver" && <Button size="sm" loading={busy} onClick={activate}>Activate</Button>}<AccountBadge account={data.account} linked={!!data.userId} />{data.canEdit && <AccountActions employee={data} account={data.account} onDone={() => { reload(); onChanged(); }} />}</div>
+            {data.canEdit && data.status !== "active" && data.status !== "leaver" && !data.userId && <p className="text-xs text-fg-muted">Once this employee is activated you can create their sign-in account here.</p>}
             {problem && <p role="alert" className="rounded-md bg-warning-subtle p-3 text-sm text-warning-text">{problem}</p>}
-            <dl className="grid gap-3 sm:grid-cols-2">{([["Email", data.email], ["Phone", data.phone], ["Department", data.department], ["Contract", data.employmentType], ["Hours per week", data.contractedHours], ["Starts", data.startDate], ["Line manager", people.employees.find((person) => person.id === data.lineManagerId)?.name], ["Authorised sites", data.siteIds.length ? data.siteIds.map((siteId) => people.sites.find((site) => site.id === siteId)?.name ?? "—").join(", ") : "All sites"], ["Linked sign-in", data.userId ? "Yes" : "Not linked"]] as [string, unknown][]).map(([label, value]) => <div key={label}><dt className="text-xs font-medium text-fg-muted">{label}</dt><dd className="text-sm">{value === null || value === undefined || value === "" ? "—" : String(value)}</dd></div>)}</dl>
+            <dl className="grid gap-3 sm:grid-cols-2">{([["Email", data.email], ["Phone", data.phone], ["Department", data.department], ["Contract", data.employmentType], ["Hours per week", data.contractedHours], ["Starts", data.startDate], ["Line manager", people.employees.find((person) => person.id === data.lineManagerId)?.name], ["Authorised sites", data.siteIds.length ? data.siteIds.map((siteId) => people.sites.find((site) => site.id === siteId)?.name ?? "—").join(", ") : "All sites"], ["Linked sign-in", data.userId ? (data.account?.email ?? "Yes") : "Not linked"]] as [string, unknown][]).map(([label, value]) => <div key={label}><dt className="text-xs font-medium text-fg-muted">{label}</dt><dd className="text-sm">{value === null || value === undefined || value === "" ? "—" : String(value)}</dd></div>)}</dl>
             {secret !== null ? <Panel title="Sensitive details" action={<span className="text-xs text-fg-muted">Restricted · access is logged</span>}>
               <div className="grid gap-3">{privateFields.map((field) => <FieldInput key={field.key} field={{ key: field.key, label: field.label, type: field.type }} value={secret?.[field.key] ?? ""} onChange={(value) => setSecret((current) => ({ ...(current ?? {}), [field.key]: value ?? "" }))} employees={[]} sites={[]} />)}</div>
               {data.canEditSensitive && <div><Button size="sm" loading={busy} onClick={savePrivate}>Save sensitive details</Button></div>}

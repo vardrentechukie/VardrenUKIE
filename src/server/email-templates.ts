@@ -34,6 +34,8 @@ type Spec = {
   tone?: Tone;
   /** Shown instead of a button, for things like one-time codes. */
   code?: string;
+  /** Smaller, tighter code text for long values such as a temporary password. */
+  codeCompact?: boolean;
 };
 
 const PRIMARY = "#635BDF";
@@ -71,7 +73,7 @@ export function render(spec: Spec, brand: Brand): Rendered {
         .join("")}</tbody></table>`
     : "";
   const code = spec.code
-    ? `<p style="margin:6px 0 22px;text-align:center"><span style="display:inline-block;background:#f5f6fa;border-radius:14px;padding:14px 26px;font:700 28px/1.2 'Courier New',monospace;letter-spacing:.28em;color:${INK}">${escapeHtml(spec.code)}</span></p>`
+    ? `<p style="margin:6px 0 22px;text-align:center"><span style="display:inline-block;background:#f5f6fa;border-radius:14px;padding:14px 26px;font:700 ${spec.codeCompact ? "20px" : "28px"}/1.2 'Courier New',monospace;letter-spacing:${spec.codeCompact ? ".06em" : ".28em"};word-break:break-all;color:${INK}">${escapeHtml(spec.code)}</span></p>`
     : "";
   const button = spec.cta
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tbody><tr><td style="border-radius:999px;background:${accent}"><a href="${escapeHtml(safeUrl(spec.cta.url))}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:${accent};color:#ffffff;font-size:15px;font-weight:700;text-decoration:none">${escapeHtml(spec.cta.label)}</a></td></tr></tbody></table>
@@ -120,6 +122,11 @@ export const templates = {
   accountReady: (d: { name?: string | null; url: string }): Spec => ({
     subject: "Your Vardren account is ready", preheader: "Sign in to see your shifts, leave and tasks.", title: "Your account is ready",
     body: [hello(d.name), "Your employee record is now linked to your Vardren account. You can see your shifts, request leave, book training and complete your tasks in one place."], cta: { label: "Open Vardren", url: url(d.url) }, tone: "success" }),
+  accountCredentials: (d: { name?: string | null; email: string; password: string; url: string; expires: string | number; reset?: boolean }): Spec => ({
+    subject: d.reset ? "Your new Vardren temporary password" : "Your Vardren sign-in details", preheader: "Sign in, then choose your own password.", title: d.reset ? "Your password has been reset" : "Your account has been created",
+    body: [hello(d.name), d.reset ? "Your HR team has issued you a new temporary password for Vardren." : "Your HR team has created your Vardren account. You can use it to see your shifts, request leave and complete your tasks.", "Sign in with the email address and temporary password below. You will be asked to choose your own password straight away."],
+    details: [["Sign-in email", d.email]], code: d.password, codeCompact: true, cta: { label: "Sign in to Vardren", url: url(d.url) },
+    note: [`This temporary password works until ${longDate(d.expires)}. After that, ask HR to issue a new one.`, "Do not share it or forward this email. Nobody from your company or Vardren will ask you for it."], tone: "warning" }),
   passwordChanged: (d: { name?: string | null; when: string | number; url: string }): Spec => ({
     subject: "Your Vardren password was changed", preheader: "If this was not you, secure your account now.", title: "Password changed",
     body: [hello(d.name), `The password for your Vardren account was changed on ${longDate(d.when)}.`, "If you made this change, you do not need to do anything. If you did not, reset your password straight away and tell your administrator."],

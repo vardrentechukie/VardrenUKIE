@@ -9,6 +9,7 @@ import { roles, type RoleId } from "@/config/roles";
 import { readSettings } from "./settings";
 import { getLocalAuth } from "@/lib/local-auth/server";
 import { isSessionLocked } from "./secure-access";
+import { requirePermanentPassword } from "./password-gate";
 
 const defaults: Record<string, string[]> = {
   officer: ["ops.core", "security.ops", "safety"],
@@ -19,6 +20,7 @@ const defaults: Record<string, string[]> = {
 
 export async function organizations(headers: Headers) {
   const { user } = await requireLocalUser(headers);
+  await requirePermanentPassword(String(user.id));
   await provisionIdentity(user);
   const db = database();
   const { data: allMembers, error } = await db.from("organization_members").select("organization_id, support_until").eq("user_id", user.id).eq("disabled",false);

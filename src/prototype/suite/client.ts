@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { requestStepUp } from "@/lib/step-up";
 import type { App, Collection, Tone } from "@/config/suite/types";
 
 const selectionKey = "vardren.selected-organization";
@@ -11,12 +12,15 @@ export class SuiteError extends Error {
 }
 
 /** One call to the suite API for the company the person is signed in to. */
-export async function suite<T>(action: string, input: unknown = null): Promise<T> {
+export async function suite<T>(action: string, input: unknown = null, retried = false): Promise<T> {
   const organizationId = typeof window === "undefined" ? undefined : sessionStorage.getItem(selectionKey) ?? undefined;
   const response = await fetch("/api/suite", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, organizationId, input }) });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (body.details?.code === "DEVICE_LOCKED" && typeof window !== "undefined") window.dispatchEvent(new Event("vardren:locked"));
+    // Sensitive HR actions (creating a sign-in, resetting a password) ask for the PIN first, as administration does.
+    if (body.details?.code === "STEP_UP_REQUIRED" && !retried && typeof window !== "undefined") { await requestStepUp(); return suite<T>(action, input, true); }
+    if (body.details?.code === "STEP_UP_NO_PIN" && typeof window !== "undefined") window.dispatchEvent(new Event("vardren:set-pin"));
     if (response.status === 401 && typeof window !== "undefined") window.dispatchEvent(new Event("vardren:session-expired"));
     throw new SuiteError(body.error ?? "That could not be completed.", response.status, body.details);
   }

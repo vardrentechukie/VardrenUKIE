@@ -1,6 +1,6 @@
 import type { VardrenServices, WorkspaceSession } from "../contracts";
 import { requestStepUp } from "@/lib/step-up";
-import { OrganizationSelectionRequired, SyncConflictError, MfaEnrollmentRequired } from "../contracts";
+import { OrganizationSelectionRequired, SyncConflictError, MfaEnrollmentRequired, PasswordChangeRequired, TemporaryPasswordExpired } from "../contracts";
 import { authClient } from "@/lib/local-auth/client";
 import { clearSignedInBrand } from "@/lib/brand-store";
 import { companyFromLocation } from "@/domain/tenant-address";
@@ -36,6 +36,8 @@ async function rpc<T>(action: string, input: unknown = null, scope?:string, retr
     if (body.details?.code === "ORGANIZATION_REQUIRED") throw new OrganizationSelectionRequired(body.details.organizations);
     if (body.details?.code === "SYNC_CONFLICT") throw new SyncConflictError(body.details.collection,body.details.reference,body.details.remote);
     if(body.details?.code==="MFA_ENROLLMENT_REQUIRED")throw new MfaEnrollmentRequired();
+    if(body.details?.code==="PASSWORD_CHANGE_REQUIRED")throw new PasswordChangeRequired();
+    if(body.details?.code==="TEMP_PASSWORD_EXPIRED")throw new TemporaryPasswordExpired(body.error);
     if(body.details?.code==="STEP_UP_REQUIRED"&&!retried&&typeof window!=="undefined"){await requestStepUp();return rpc<T>(action,input,scope,true);}
     if(body.details?.code==="STEP_UP_NO_PIN"&&typeof window!=="undefined")window.dispatchEvent(new Event("vardren:set-pin"));
     if(body.details?.code==="DEVICE_LOCKED"&&typeof window!=="undefined")window.dispatchEvent(new Event("vardren:locked"));
@@ -89,6 +91,7 @@ export const apiServices: VardrenServices = {
   },
   session: {
     rotateRecoveryCodes: (password) => rpc("session.rotateRecoveryCodes",{password}),
+    async changeTemporaryPassword(input) { await rpc("session.changeTemporaryPassword", input); },
     async signIn({ email, password, organizationId,rememberMe=false }) {
       const { data, error } = await authClient.signIn.email({ email: email.trim(), password, rememberMe });
       if (error) throw new Error(authErrorMessage(error, "Sign-in failed."));

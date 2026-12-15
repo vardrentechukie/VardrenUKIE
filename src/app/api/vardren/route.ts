@@ -7,6 +7,7 @@ import { issueRecoveryCodes, rotateRecoveryCodes, recoverAccount } from "@/serve
 import { readLimitedBody } from "@/server/http";
 import { administration } from "@/server/administration";
 import { onboardingAction } from "@/server/onboarding";
+import { changeTemporaryPassword } from "@/server/employee-accounts";
 
 const envelope = z.object({ action: z.string().max(100), organizationId: z.uuid().optional(), expectedUserId:z.uuid().optional(), input: z.unknown() });
 
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
       const data = z.object({ email: z.email().max(254), code: z.string().min(16).max(100), password: z.string().min(12).max(128) }).parse(input);
       await recoverAccount(data.email, data.code, data.password);
       result = null;
+    } else if (action === "session.changeTemporaryPassword") {
+      result = await changeTemporaryPassword(request.headers, input);
     } else if (action === "session.rotateRecoveryCodes") {
       const session=await requireLocalUser(request.headers);
       const {password}=z.object({password:z.string().min(1).max(128)}).parse(input);
