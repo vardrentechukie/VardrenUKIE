@@ -58,7 +58,7 @@ export function CtaBand({ title = <>See Vardren on <Highlight>your own sites.</H
 /** Light hero used by inner pages. */
 export function PageHero({ eyebrow, title, lead, children, id = "page-title" }: { eyebrow: ReactNode; title: ReactNode; lead?: ReactNode; children?: ReactNode; id?: string }) {
   return (
-    <section aria-labelledby={id} className="mk-wash relative -mt-[76px] overflow-hidden pb-16 pt-[136px] sm:-mt-[80px] sm:pb-20 sm:pt-[168px]">
+    <section aria-labelledby={id} className="mk-wash relative -mt-[92px] overflow-hidden pb-16 pt-[152px] sm:-mt-[96px] sm:pb-20 sm:pt-[184px]">
       <div aria-hidden className="mk-grid pointer-events-none absolute inset-0" />
       <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="mk-rise max-w-4xl">

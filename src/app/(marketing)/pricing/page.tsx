@@ -14,7 +14,7 @@ const included = [
   { icon: Smartphone, text: "The officer app, on the phones your team already carry" },
   { icon: LayoutDashboard, text: "The desktop workspace for control rooms and managers" },
   { icon: Settings2, text: "Administration for users, permissions, sites and devices" },
-  { icon: Building2, text: "Guided company set-up for the UK or Ireland" },
+  { icon: Building2, text: "Guided company set-up for UK security companies" },
   { icon: Fingerprint, text: "Two-factor sign-in and role-based access" },
   { icon: ClipboardCheck, text: "Audit history for sensitive actions" },
   { icon: Lock, text: "Your company’s data kept separate from every other" },
@@ -25,7 +25,7 @@ const faqs = [
   { q: "Can we start with one module?", a: "Yes. Modules are switched on according to your subscription, so you can start with the one you need most and add others later without a new integration." },
   { q: "Do officers need company phones?", a: "No. The officer app runs on the phones your officers already carry, and records are tied to their own account." },
   { q: "Can our clients see their reports?", a: "Yes, with the Client Portal. You choose what is published to each client, and their requests are timed and tracked." },
-  { q: "Do you work with companies in Ireland?", a: "Yes. Company set-up covers both the UK and Ireland, with SIA and Approved Contractor Scheme details for UK companies and PSA licensing for Irish companies." },
+  { q: "Is Vardren available outside the UK?", a: "Vardren is currently built for UK security companies, with SIA and Approved Contractor Scheme details. Get in touch if you operate elsewhere and we will tell you where we are." },
 ];
 
 export default function PricingPage() {

@@ -74,7 +74,7 @@ export default function PlatformPage() {
           <div>
             <Eyebrow><Building2 className="size-3.5" aria-hidden />Getting started</Eyebrow>
             <h2 id="setup-title" className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-5xl">Set up in nine guided steps.</h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed">A guided set-up takes your company from registration details to your first sites, operating rules, modules and team, with the right regulator for the UK or Ireland. You review everything before it goes live.</p>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed">A guided set-up takes your company from registration details to your first sites, operating rules, modules and team, with SIA licensing and Approved Contractor Scheme details. You review everything before it goes live.</p>
           </div>
           <ol className="grid grid-cols-3 gap-2">
             {onboarding.map((step, i) => (

@@ -15,9 +15,9 @@ export function SiteFooter() {
       <div className="mk-glass mx-auto max-w-7xl rounded-[32px]">
         <Container className="grid gap-12 py-14 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="max-w-sm">
-            <Wordmark tone="default" height={26} />
+            <Wordmark tone="default" height={64} className="-ml-5" />
             <p className="mt-5 font-brand text-2xl font-semibold tracking-tight text-(--mk-ink)">Your workforce. Your operations. One platform.</p>
-            <p className="mt-3 text-[15px] leading-relaxed">Security workforce and operations management for security providers and in-house security teams across the UK and Ireland.</p>
+            <p className="mt-3 text-[15px] leading-relaxed">Security workforce and operations management for security providers and in-house security teams across the UK.</p>
           </div>
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
@@ -31,7 +31,7 @@ export function SiteFooter() {
         <div className="border-t border-(--mk-line)">
           <Container className="flex flex-col gap-2 py-6 text-sm text-(--mk-subtle) sm:flex-row sm:justify-between">
             <p>© Vardren Technologies. All rights reserved.</p>
-            <p>Built for security operations in England, Scotland, Wales, Northern Ireland and Ireland.</p>
+            <p>Built for security operations in England, Scotland, Wales and Northern Ireland.</p>
           </Container>
         </div>
       </div>

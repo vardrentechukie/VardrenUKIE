@@ -5,15 +5,16 @@ import { ButtonLink, Container, Eyebrow, Heading, Highlight, Lead, Section, Sect
 import { HeroVisual } from "@/components/marketing/hero-visual";
 import { modules, tintClass } from "@/components/marketing/modules";
 import { CtaBand, ModuleGroups } from "@/components/marketing/sections";
+import { InsideEveryModule, TheoPreview, WhoItIsFor } from "@/components/marketing/home-sections";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: { absolute: "Vardren · Security workforce and operations software for the UK and Ireland" },
-  description: "Rostering, HR, time and attendance, compliance, security operations, command and control and client reporting in one platform. Built for security providers and in-house security teams across the UK and Ireland.",
+  title: { absolute: "Vardren · Security workforce and operations software for the UK" },
+  description: "Rostering, HR, time and attendance, compliance, security operations, command and control and client reporting in one platform. Built for security providers and in-house security teams across the UK.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Vardren · Your workforce. Your operations. One platform.",
-    description: "One platform for security workforce management, frontline operations and command and control, across the UK and Ireland.",
+    description: "One platform for security workforce management, frontline operations and command and control, across the UK.",
     url: "/",
   },
 };
@@ -54,13 +55,13 @@ const compliance = [
   "Audit preparation views for inspections and tenders",
 ];
 
-const nations = ["England", "Scotland", "Wales", "Northern Ireland", "Ireland"];
+const nations = ["England", "Scotland", "Wales", "Northern Ireland"];
 
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", name: "Vardren Technologies", brand: "Vardren", slogan: "Your workforce. Your operations. One platform.", areaServed: ["GB", "IE"] },
-    { "@type": "SoftwareApplication", name: "Vardren", applicationCategory: "BusinessApplication", operatingSystem: "Web browser", description: "Security workforce and operations management software for security providers and in-house security teams across the UK and Ireland.", featureList: modules.map((m) => m.name).join(", ") },
+    { "@type": "Organization", name: "Vardren Technologies", brand: "Vardren", slogan: "Your workforce. Your operations. One platform.", areaServed: ["GB"] },
+    { "@type": "SoftwareApplication", name: "Vardren", applicationCategory: "BusinessApplication", operatingSystem: "Web browser", description: "Security workforce and operations management software for security providers and in-house security teams across the UK.", featureList: modules.map((m) => m.name).join(", ") },
   ],
 };
 
@@ -69,11 +70,11 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       {/* Hero */}
-      <section aria-labelledby="hero-title" className="mk-wash relative -mt-[76px] overflow-hidden pb-24 pt-[132px] sm:-mt-[80px] sm:pb-32 sm:pt-[152px]">
+      <section aria-labelledby="hero-title" className="mk-wash relative -mt-[92px] overflow-hidden pb-24 pt-[148px] sm:-mt-[96px] sm:pb-32 sm:pt-[168px]">
         <div aria-hidden className="mk-grid pointer-events-none absolute inset-0" />
         <Container className="relative">
           <div className="mk-rise mx-auto max-w-5xl text-center">
-            <Eyebrow>Security workforce and operations software · UK and Ireland</Eyebrow>
+            <Eyebrow>Security workforce and operations software · UK</Eyebrow>
             <Heading as="h1" className="mt-7"><span id="hero-title">Your workforce. Your operations. <Highlight>One platform.</Highlight></span></Heading>
             <Lead className="mx-auto mt-7 max-w-2xl">Vardren brings rostering, HR, compliance, frontline security operations and command and control together, so the people you deploy and the work they do live in one record.</Lead>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
@@ -134,6 +135,8 @@ export default function Home() {
         <SectionIntro id="modules-title" eyebrow="Ten modules, one platform" title="Everything a security operation runs on." lead="Start with the modules you need. Each one shares the same people, sites and records, so adding the next one never means another integration." />
         <div className="mt-14"><ModuleGroups /></div>
       </Section>
+
+      <InsideEveryModule />
 
       {/* How it works */}
       <Section labelledBy="how-title" tone="ink" className="mx-3 rounded-[40px] sm:mx-5">
@@ -197,13 +200,17 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* UK and Ireland */}
+      <WhoItIsFor />
+
+      <TheoPreview />
+
+      {/* UK */}
       <Section labelledBy="region-title" className="pt-0 sm:pt-0">
         <div className="mk-glass grid gap-10 overflow-hidden rounded-[32px] p-8 sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
-            <Eyebrow>Made for the UK and Ireland</Eyebrow>
+            <Eyebrow>Made for the UK</Eyebrow>
             <h2 id="region-title" className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-5xl">Built around how security works here.</h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed">Vardren is set up for the right regulator from the first day: SIA licensing and Approved Contractor Scheme details for UK companies, and PSA licensing for companies registered in Ireland. Written in British English, in the language your officers already use.</p>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed">Vardren is set up for the right regulator from the first day: SIA licensing and Approved Contractor Scheme details. Written in British English, in the language your officers already use.</p>
             <div className="mt-8 flex flex-wrap gap-2">
               {nations.map((n) => <span key={n} className="rounded-full bg-white px-4 py-2 text-[15px] font-medium text-(--mk-ink)">{n}</span>)}
             </div>
@@ -215,13 +222,13 @@ export default function Home() {
               <p className="mt-1 text-sm text-(--mk-ink-soft)">Security Industry Authority</p>
             </div>
             <div className="rounded-[24px] bg-(--mk-mint) p-5">
-              <p className="text-sm text-(--mk-ink-soft)">Ireland</p>
-              <p className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink)">PSA</p>
-              <p className="mt-1 text-sm text-(--mk-ink-soft)">Private Security Authority</p>
+              <p className="text-sm text-(--mk-ink-soft)">United Kingdom</p>
+              <p className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink)">ACS</p>
+              <p className="mt-1 text-sm text-(--mk-ink-soft)">Approved Contractor Scheme</p>
             </div>
             <div className="col-span-2 flex items-center gap-4 rounded-[24px] bg-(--mk-ink) p-5 text-white">
               <span className="flex size-11 items-center justify-center rounded-full bg-white text-(--mk-ink)"><Smartphone className="size-5" /></span>
-              <p className="text-[15px] leading-snug">One app for officers on both sides of the border, on the phones they already carry.</p>
+              <p className="text-[15px] leading-snug">One app for officers in England, Scotland, Wales and Northern Ireland, on the phones they already carry.</p>
             </div>
           </div>
         </div>
