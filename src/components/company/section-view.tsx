@@ -4,6 +4,7 @@ import { toast } from "@/components/ui/toast";
 import { destinationLabel, overviewApps } from "@/config/suite/apps";
 import type { App, NavItem } from "@/config/suite/types";
 import { CollectionView, Page } from "@/prototype/suite/collection-view";
+import { ExportLayouts } from "@/prototype/suite/export-layouts";
 import { PayRuns, PayrollSettings } from "@/prototype/suite/pay-runs";
 import { ComplianceMatrix, Employees, LabourCosts, MyProfile, PayrollReview, Pipeline, Sites, Tiles, Timesheets, type Go } from "@/prototype/suite/views";
 import { OpenShifts, Schedule, SitesAndCover } from "@/prototype/suite/schedule";
@@ -54,6 +55,7 @@ function ViewSwitch({ app, view, title, inApp, overview }: { app: App; view: str
     case "payroll-review": return <PayrollReview />;
     case "pay-runs": return <PayRuns />;
     case "payroll-settings": return <PayrollSettings />;
+    case "export-layouts": return <ExportLayouts />;
     case "my-profile": return <MyProfile />;
     case "my-reviews": return <MyReviews />;
     case "review-calibration": return <Calibration />;

@@ -8,6 +8,7 @@ import { allRows, entitledApps, loadRow, patchRecord, type RecordRow } from "./s
 import { AmountError, toPence } from "@/domain/payroll-math";
 import { calculateLine, fingerprint, kindTotals, pickRate, poundsToPence, type Issue, type PayElement, type PaidRecord, type RateRecord, type Source, type TimesheetInput } from "@/domain/pay-calc";
 import { approvalBlockers, canMove } from "@/domain/pay-run";
+import { exportAction } from "./pay-exports";
 
 /**
  * Pay runs: a snapshot of one approved pay period, one line per employee, every figure in whole pence.
@@ -16,33 +17,33 @@ import { approvalBlockers, canMove } from "@/domain/pay-run";
 const uuid = z.uuid();
 const CHUNK = 100;
 
-type RunRow = {
+export type RunRow = {
   id: string; organization_id: string; reference: string; name: string; pay_period_id: string; period_start: string; period_end: string; pay_date: string | null;
   status: "draft" | "approved" | "locked"; line_count: number; gross_pence: number; reimbursement_pence: number; deduction_pence: number;
   calculated_at: string | null; calculated_by: string | null; approved_at: string | null; approved_by: string | null; locked_at: string | null; locked_by: string | null; settled_at: string | null;
   version: number; created_at: string; updated_at: string;
 };
-type LineRow = {
+export type LineRow = {
   id: string; run_id: string; employee_id: string; employee_number: string; employee_name: string; regular_minutes: number; overtime_minutes: number;
   elements: PayElement[]; issues: Issue[]; gross_pence: number; reimbursement_pence: number; deduction_pence: number;
 };
 type Computed = { employeeId: string; employeeNumber: string; employeeName: string; regularMinutes: number; overtimeMinutes: number; elements: PayElement[]; issues: Issue[]; grossPence: number; reimbursementPence: number; deductionPence: number; sources: Source[] };
 
-const requireAccess = async (ctx: Context, cap: "payroll.manage" | "payroll.approve") => {
+export const requireAccess = async (ctx: Context, cap: "payroll.manage" | "payroll.approve") => {
   if (!can(ctx, cap)) throw new HttpError(403, cap === "payroll.approve" ? "Your account does not have permission to approve payroll." : "Your account does not have permission to manage payroll.");
   if (!(await entitledApps(ctx)).has("payroll")) throw new HttpError(403, "Payroll is not enabled for this company.");
 };
-const fail = (error: { message: string } | null, message = "That could not be saved. Refresh and try again.") => { if (error) throw new HttpError(409, message); };
+export const fail = (error: { message: string } | null, message = "That could not be saved. Refresh and try again.") => { if (error) throw new HttpError(409, message); };
 
-async function loadRun(ctx: Context, id: string): Promise<RunRow> {
+export async function loadRun(ctx: Context, id: string): Promise<RunRow> {
   const { data, error } = await dbOf(ctx).from("pay_runs").select("*").eq("organization_id", ctx.organization.id).eq("id", id).maybeSingle();
   if (error) throw new HttpError(409, "The pay run could not be loaded.");
   if (!data) throw new HttpError(404, "Pay run not found.");
   return data as RunRow;
 }
-const loadLines = (ctx: Context, runId: string) => allRows<LineRow>((from, to) => dbOf(ctx).from("pay_run_lines").select("*").eq("organization_id", ctx.organization.id).eq("run_id", runId).order("employee_name").order("id").range(from, to), "pay run lines");
+export const loadLines = (ctx: Context, runId: string) => allRows<LineRow>((from, to) => dbOf(ctx).from("pay_run_lines").select("*").eq("organization_id", ctx.organization.id).eq("run_id", runId).order("employee_name").order("id").range(from, to), "pay run lines");
 
-async function note(ctx: Context, run: RunRow, action: string, reason: string, extra: { employeeId?: string | null; amountPence?: number | null; detail?: Record<string, unknown> } = {}) {
+export async function note(ctx: Context, run: RunRow, action: string, reason: string, extra: { employeeId?: string | null; amountPence?: number | null; detail?: Record<string, unknown> } = {}) {
   const { error } = await dbOf(ctx).from("pay_run_amendments").insert({ organization_id: ctx.organization.id, run_id: run.id, employee_id: extra.employeeId ?? null, action, reason, amount_pence: extra.amountPence ?? null, detail: extra.detail ?? {}, actor_id: ctx.user.id });
   if (error) throw new Error("The pay run change could not be recorded.");
   await audit(ctx, `Pay run ${action.replace("_", " ")}`, "payroll:pay-runs", run.reference, reason);
@@ -319,6 +320,8 @@ async function remove(ctx: Context, raw: unknown) {
   await requireAccess(ctx, "payroll.manage");
   const run = await loadRun(ctx, input.id);
   if (run.status !== "draft") throw new HttpError(409, "Only a draft pay run can be deleted.");
+  const { data: exported } = await dbOf(ctx).from("pay_run_amendments").select("id").eq("organization_id", ctx.organization.id).eq("run_id", run.id).eq("action", "approved").limit(1);
+  if ((exported ?? []).length) throw new HttpError(409, "This pay run was approved before and has history that must be kept, so it cannot be deleted.");
   fail((await dbOf(ctx).from("pay_runs").delete().eq("organization_id", ctx.organization.id).eq("id", run.id)).error, "The pay run could not be deleted.");
   await audit(ctx, "Pay run deleted", "payroll:pay-runs", run.reference);
   return { deleted: true };
@@ -355,6 +358,7 @@ export async function payrollAction(ctx: Context, action: string, input: unknown
     case "payroll.runDelete": return remove(ctx, input);
     case "payroll.settings": return settingsGet(ctx);
     case "payroll.saveSettings": return settingsSave(ctx, input);
+    case "payroll.templates": case "payroll.saveTemplate": case "payroll.deleteTemplate": case "payroll.runExport": case "payroll.runExports": case "payroll.runExportFile": return exportAction(ctx, action, input);
     default: return undefined;
   }
 }

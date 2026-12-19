@@ -12,3 +12,9 @@ Vardren prepares payroll. It calculates **gross pay** exactly and hands the figu
 
 ## Not covered yet
 Night premium (timesheets do not record night hours), holiday pay, statutory sick or family pay, minimum wage checks, the first customer's overtime rules (overtime is the timesheet split times the rate's multiplier), CSV export templates and payslips (stages 2 and 3).
+
+## Export layouts (stage 2)
+- A layout is a company's own CSV definition: columns in order, heading, value, number and date format (pounds or pence, decimal hours, minutes, UK or ISO dates), separator, quoting, line endings, byte order mark, and either one row per employee or one row per pay element. Fixed-value columns are supported.
+- Two generic layouts ship with Vardren. **No named provider preset is shipped**: the official pages checked (BrightPay's CSV import help) describe fields to map in the provider's own screen and give no fixed header order, so a preset would be a guess. Build a layout to the provider's instructions instead.
+- Exporting needs `payroll.approve` and an approved or locked run. A National Insurance number column also needs `hr.sensitive`. Typed text that could run as a spreadsheet formula is made safe; figures are never altered.
+- Every export is recorded (layout used, row count, SHA-256). "Download again" regenerates the file from the saved layout and refuses if the run has changed since, so a file and its record cannot drift apart.
