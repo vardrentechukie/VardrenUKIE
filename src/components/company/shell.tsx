@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Check, ChevronDown, Monitor, Moon, Plus, Search, Sun } from "lucide-react";
+import { Bell, Check, Monitor, Moon, Plus, Search, Sun } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Breadcrumbs, type Crumb } from "@/components/ui/breadcrumbs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -21,7 +21,7 @@ import { TheoBubble } from "@/prototype/suite/theo";
 import { useVardren, VardrenStore } from "@/prototype/store";
 import type { SuiteApps } from "@/prototype/suite/client";
 import { CompanyProvider, useCompany } from "./context";
-import { MenuSheet, MobileBar, NewSheet, SectionNav, SectionsSheet, Sidebar, sidebarLabel } from "./navigation";
+import { MenuSheet, MobileBar, NewSheet, SectionNav, Sidebar, sidebarLabel } from "./navigation";
 import { quickFor } from "./quick-actions";
 import { CompanySearch } from "./search";
 
@@ -52,7 +52,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const s = useVardren();
   const { app, item, special } = usePlace(data.apps);
-  const [sheet, setSheet] = React.useState<"" | "menu" | "sections" | "new">("");
+  const [sheet, setSheet] = React.useState<"" | "menu" | "new">("");
   const [search, setSearch] = React.useState(false);
   const [epoch, setEpoch] = React.useState(0);
   React.useEffect(() => {
@@ -75,16 +75,17 @@ function Frame({ children }: { children: React.ReactNode }) {
       <div className="flex h-dvh flex-col bg-background text-fg">
         <a href="#company-main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[var(--z-critical)] focus:rounded-md focus:bg-surface-raised focus:px-3 focus:py-2">Skip to content</a>
         <SecureAccess identity={data.user.name} organisation={data.organization.name} onUnlocked={() => { setEpoch((value) => value + 1); router.refresh(); }} onSignOut={leave} onSwitchAccount={leave} />
-        <Header app={app} item={item} special={special} onSearch={() => setSearch(true)} onSections={() => setSheet("sections")} onSignOut={leave} />
+        <Header app={app} item={item} special={special} onSearch={() => setSearch(true)} onSignOut={leave} />
         <div className="flex min-h-0 flex-1">
           <Sidebar app={app} />
-          {app && item && <SectionNav app={app} item={item} />}
-          <main id="company-main" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[calc(var(--bottom-nav-h)+1.5rem+env(safe-area-inset-bottom))] outline-none md:pb-0"><React.Fragment key={epoch}>{children}</React.Fragment></main>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            {app && item && <SectionNav app={app} item={item} />}
+            <main id="company-main" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[calc(var(--bottom-nav-h)+1.5rem+env(safe-area-inset-bottom))] outline-none md:pb-0"><React.Fragment key={epoch}>{children}</React.Fragment></main>
+          </div>
         </div>
         {data.user.theo && <TheoBubble context={theoContext} />}
         <MobileBar app={app} onMenu={() => setSheet("menu")} onNew={() => setSheet("new")} onSearch={() => setSearch(true)} />
         <MenuSheet open={sheet === "menu"} onOpenChange={(open) => setSheet(open ? "menu" : "")} />
-        <SectionsSheet open={sheet === "sections"} onOpenChange={(open) => setSheet(open ? "sections" : "")} app={app} item={item} />
         <NewSheet open={sheet === "new"} onOpenChange={(open) => setSheet(open ? "new" : "")} data={data} onNew={startNew} />
         <CompanySearch open={search} onOpenChange={setSearch} />
       </div>
@@ -96,7 +97,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 const initials = (name: string) => name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 const themeOptions = [{ id: "light", label: "Light", Icon: Sun }, { id: "dark", label: "Dark", Icon: Moon }, { id: "system", label: "Match this device", Icon: Monitor }] as const;
 
-function Header({ app, item, special, onSearch, onSections, onSignOut }: { app: App | null; item: { label: string } | null; special?: string; onSearch: () => void; onSections: () => void; onSignOut: () => void }) {
+function Header({ app, item, special, onSearch, onSignOut }: { app: App | null; item: { label: string } | null; special?: string; onSearch: () => void; onSignOut: () => void }) {
   const { data, hrefFor, startNew } = useCompany();
   const s = useVardren();
   const pwa = useInstall();
@@ -114,7 +115,6 @@ function Header({ app, item, special, onSearch, onSections, onSignOut }: { app: 
     <header ref={headerRef} className="flex min-h-[var(--header-h)] shrink-0 items-center gap-2 px-3 pt-[env(safe-area-inset-top)]">
       <Link href={hrefFor(null)} aria-label="Vardren, Today" className="flex shrink-0 items-center"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="size-7 rounded-md" /></Link>
       <Breadcrumbs items={trail} className="min-w-0 flex-1 max-sm:[&_li:first-child]:hidden max-sm:[&_li:nth-child(2)>svg]:hidden" />
-      {app && sectionCount > 1 && <button type="button" onClick={onSections} aria-label={`${app.name} sections`} className="flex h-8 items-center gap-1 rounded-md border border-border px-2 text-xs font-medium lg:hidden">Sections<ChevronDown className="size-3.5" aria-hidden /></button>}
       <button type="button" onClick={onSearch} className="flex h-9 items-center gap-2 rounded-full bg-surface-raised px-3 text-sm text-fg-muted shadow-xs hover:bg-surface-hover md:w-56">
         <Search className="size-4 shrink-0" aria-hidden /><span className="sr-only flex-1 truncate text-left md:not-sr-only">Search</span><Kbd aria-hidden className="hidden md:inline-flex">⌘K</Kbd>
       </button>

@@ -144,3 +144,7 @@ Before and after captures are kept in the project files under `ui-redesign/scree
 ## Phone follow-up (19 December)
 
 The phone menu bar is fixed flush to the bottom edge (not floating). On phones, Today shows only the person's own shifts and next steps; the admin figures, "Needs you", "Who is off", onboarding and the three-week absence calendar are desktop-only (`hidden md:*`). The hero card uses the brand gradient with white text.
+
+## Section navigation (19 December)
+
+Every application's section list is now a top bar in the same dark pill as the application rail (`SectionNav`): one scrolling row under the header on every screen size, current section highlighted and scrolled into view, groups separated by headings. It replaces the left panel and the phone "Sections" sheet. Links, permissions and the `<name> sections` landmark name are unchanged, and the content area gets the full width.

@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { Briefcase, Check, Home, Menu, MessagesSquare, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
+import { Briefcase, Home, Menu, MessagesSquare, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { PillTabs, type PillTab } from "@/components/ui/pill-tabs";
 import { cn } from "@/lib/utils";
@@ -61,23 +61,32 @@ export function Sidebar({ app }: { app: App | null }) {
   );
 }
 
-/** Sections as a contextual sidebar, grouped under short headings. Applications that share a sidebar entry (for example Command and Patrols) share one, each under its own name. */
+/**
+ * Sections as a top bar, the same dark pill as the application rail: one scrolling row, grouped under short headings.
+ * Applications that share a destination (for example Command and Patrols) appear in the same bar, each under its own name.
+ * The current section scrolls into view, which matters most on phones and tablets.
+ */
 export function SectionNav({ app, item }: { app: App; item: NavItem }) {
   const { data, hrefFor } = useCompany();
   const members = destinationApps(app, data.apps);
+  const current = React.useRef<HTMLAnchorElement>(null);
+  React.useEffect(() => { current.current?.scrollIntoView({ block: "nearest", inline: "center" }); }, [app.id, item.id]);
   if (members.reduce((sum, member) => sum + member.nav.length, 0) < 2) return null;
   return (
-    <nav aria-label={`${sidebarLabel(app)} sections`} className="my-3 ml-3 hidden w-[13.5rem] shrink-0 flex-col gap-3 overflow-y-auto rounded-xl bg-surface-raised px-2 py-3 shadow-xs lg:flex">
-      {members.map((member, memberIndex) => (
-        <div key={member.id} className="grid gap-3">
-          {memberIndex > 0 && <p className="mt-1 border-t border-border px-2.5 pt-3 text-xs font-semibold text-fg">{member.name}</p>}
-          {navGroups(member).map((group) => ({ ...group, items: group.items.filter((entry) => !overviewFolded(member.id, entry, data.apps)) })).filter((group) => group.items.length).map((group, index) => (
-            <div key={group.label ?? `start-${index}`} role="group" aria-label={group.label ?? "Overview"} className="grid gap-px">
-              {group.label && <p className="px-2.5 pb-0.5 text-2xs font-semibold uppercase tracking-wide text-fg-muted">{group.label}</p>}
-              {group.items.map((entry) => { const on = member.id === app.id && entry.id === item.id; return (
-                <Link key={entry.id} href={hrefFor(member.id, entry.id)} aria-current={on ? "page" : undefined} className={cn("flex h-8 w-full items-center rounded-md px-2.5 text-left text-sm transition-colors", on ? "bg-action-subtle font-semibold text-fg" : "text-fg-secondary hover:bg-surface-hover hover:text-fg")}><span className="truncate">{entry.label}</span></Link>); })}
-            </div>))}
-        </div>))}
+    <nav aria-label={`${sidebarLabel(app)} sections`} className="mx-3 mt-3 shrink-0 rounded-full bg-rail p-1.5 text-rail-foreground shadow-overlay md:mx-4">
+      <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none]">
+        {members.map((member, memberIndex) => (
+          <React.Fragment key={member.id}>
+            {memberIndex > 0 && <span className="ml-2 shrink-0 border-l border-white/10 pl-3 text-xs font-semibold text-rail-muted">{member.name}</span>}
+            {navGroups(member).map((group) => ({ ...group, items: group.items.filter((entry) => !overviewFolded(member.id, entry, data.apps)) })).filter((group) => group.items.length).map((group, index) => (
+              <div key={group.label ?? `start-${index}`} role="group" aria-label={group.label ?? "Overview"} className={cn("flex shrink-0 items-center gap-1", (index > 0 || memberIndex > 0) && "ml-2 border-l border-white/10 pl-3")}>
+                {group.label && <span aria-hidden className="shrink-0 pr-1 text-2xs font-semibold uppercase tracking-wide text-rail-muted">{group.label}</span>}
+                {group.items.map((entry) => { const on = member.id === app.id && entry.id === item.id; return (
+                  <Link key={entry.id} ref={on ? current : undefined} href={hrefFor(member.id, entry.id)} aria-current={on ? "page" : undefined}
+                    className={cn("flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action", on ? "bg-action font-semibold text-action-foreground" : "text-rail-muted hover:bg-rail-hover hover:text-rail-foreground")}>{entry.label}</Link>); })}
+              </div>))}
+          </React.Fragment>))}
+      </div>
     </nav>
   );
 }
@@ -110,23 +119,6 @@ export function MenuSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
             <section key={area.id} className="grid gap-2"><h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">{area.label ?? "Your work"}</h3><div className="grid grid-cols-3 gap-2">{list.map(tile)}</div></section>); })}
           {admin && <section className="grid gap-2"><h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Administration</h3><div className="grid grid-cols-3 gap-2">{tile(admin)}</div></section>}
         </div>
-      </DrawerContent>
-    </Drawer>
-  );
-}
-
-/** Phone list of an application's sections, in place of a strip of tabs that scrolls off the screen. */
-export function SectionsSheet({ open, onOpenChange, app, item }: { open: boolean; onOpenChange: (open: boolean) => void; app: App | null; item: NavItem | null }) {
-  const { data, hrefFor } = useCompany();
-  if (!app) return null;
-  return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent side="bottom" title={sidebarLabel(app)} description="Choose a section">
-        <div className="grid gap-3 overflow-y-auto p-3">{destinationApps(app, data.apps).flatMap((member, memberIndex) => navGroups(member).map((group, index) => ({ member, memberIndex, group, index }))).map(({ member, memberIndex, group, index }) => (
-          <div key={`${member.id}/${group.label ?? index}`} className="grid gap-1">
-            {(group.label || (memberIndex > 0 && index === 0)) && <p className="px-4 text-xs font-semibold uppercase tracking-wide text-fg-muted">{memberIndex > 0 ? `${member.name}${group.label ? ` · ${group.label}` : ""}` : group.label}</p>}
-            <ul className="grid gap-1">{group.items.map((entry) => { const on = member.id === app.id && entry.id === item?.id; return <li key={entry.id}><Link href={hrefFor(member.id, entry.id)} onClick={() => onOpenChange(false)} aria-current={on ? "page" : undefined} className={cn("flex h-12 w-full items-center justify-between rounded-lg px-4 text-left text-sm", on ? "bg-primary-subtle font-semibold text-fg" : "hover:bg-surface-hover")}>{entry.label}{on && <Check className="size-4 text-primary" aria-hidden />}</Link></li>; })}</ul>
-          </div>))}</div>
       </DrawerContent>
     </Drawer>
   );
