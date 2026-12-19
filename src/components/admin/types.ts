@@ -19,3 +19,5 @@ export type TheoUsage = { usageAvailable: boolean; limitsAvailable: boolean; ser
 export type JobInfo = { job: string; label: string; safety: boolean; everySeconds: number; health: "ok" | "late" | "failing" | "never"; lastSuccessAt: string | null; lastFailureAt: string | null; lastError: string | null; lastDurationMs: number | null; runs: number; failures: number };
 export type ScheduledJob = { jobname: string; schedule: string; active: boolean; last_run_at: string | null; last_status: string | null; last_message: string | null };
 export type JobsData = { migrationApplied: boolean; jobs: JobInfo[]; scheduled: { available: boolean; rows: ScheduledJob[] } };
+export type AnnouncementInfo = { id: string; title: string; body: string; severity: "info" | "warning" | "critical"; audience_all: boolean; organization_ids: string[]; starts_at: string; ends_at: string | null; created_at: string; withdrawn_at: string | null; status: "scheduled" | "live" | "ended" | "withdrawn" };
+export type AnnouncementsData = { migrationApplied: boolean; announcements: AnnouncementInfo[] };

@@ -42,3 +42,5 @@ Live pages: `/admin`, `/admin/organisations`, `/admin/organisations/[id]`, `/adm
 `/admin/theo/usage` shows Theo messages, tokens and cost per company (counts only) and lets an owner set a company's daily token and cost limits (migration `20261219030000_theo_org_limits.sql`). A company limit can only tighten the server-wide limits.
 
 `/admin/system/jobs` shows the app's recurring checks (lone-worker, book-on, retention, policy reminders) and the database's pg_cron jobs. The app records each run in `job_status` through `trackJob` (migration `20261219040000_job_status.sql`); recording is best-effort and never changes what a job does. A job is "late" after three missed gaps (at least two minutes).
+
+`/admin/announcements` publishes notices that appear as a banner inside company workspaces (migration `20261219050000_announcements.sql`). Published notices cannot be edited, only withdrawn; critical ones cannot be dismissed by people. Feature flags were left out on purpose: nothing in the product reads a flag yet, so a flag screen would do nothing.

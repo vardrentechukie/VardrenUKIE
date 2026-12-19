@@ -11,6 +11,7 @@ import { isSessionLocked } from "./secure-access";
 import { resolveTheoConfig } from "@/domain/theo/config";
 import { auditQuery, auditRange, likeTerm, AUDIT_PAGE_SIZE } from "@/domain/platform/audit-query";
 import { actionPermission, guardAdminChange, mayRun, platformRoles, type PlatformRole } from "@/domain/platform/roles";
+import { announcementSeverities, announcementStatus, cleanAnnouncementText } from "@/domain/platform/announcements";
 import { jobHealth, knownJobs } from "@/domain/platform/jobs";
 import { poundsToMicros } from "@/domain/theo/org-limits";
 import { validSupportReason } from "@/domain/platform/security";
@@ -225,6 +226,43 @@ export async function platformAction(headers: Headers, action: string, input: un
         return { job: known.job, label: known.label, safety: known.safety, everySeconds: known.everySeconds, health: jobHealth(row, now), lastSuccessAt: row?.last_success_at ?? null, lastFailureAt: row?.last_failure_at ?? null, lastError: row?.last_error ?? null, lastDurationMs: row?.last_duration_ms ?? null, runs: Number(row?.runs ?? 0), failures: Number(row?.failures ?? 0) }; });
       const scheduled = await db.rpc("platform_scheduled_jobs", {}) as { data: { jobname: string; schedule: string; active: boolean; last_run_at: string | null; last_status: string | null; last_message: string | null }[] | null; error: unknown };
       return { migrationApplied: !error, jobs, scheduled: { available: !scheduled.error, rows: scheduled.error ? [] : scheduled.data ?? [] } };
+    }
+    case "platform.announcements": {
+      const { data, error } = await db.from("platform_announcements").select("id,title,body,severity,audience_all,organization_ids,starts_at,ends_at,created_at,withdrawn_at").order("created_at", { ascending: false }).limit(50);
+      const now = Date.now();
+      const rows = (error ? [] : data ?? []) as { id: string; title: string; body: string; severity: string; audience_all: boolean; organization_ids: string[]; starts_at: string; ends_at: string | null; created_at: string; withdrawn_at: string | null }[];
+      return { migrationApplied: !error, announcements: rows.map((row) => ({ ...row, status: announcementStatus(row, now) })) };
+    }
+    case "platform.createAnnouncement": {
+      await write();
+      const body = z.object({
+        title: z.string().trim().min(3).max(120), body: z.string().trim().min(1).max(1000), severity: z.enum(announcementSeverities),
+        organizationIds: z.array(z.uuid()).max(200).nullable(), startsAt: z.iso.datetime().optional(), endsAt: z.iso.datetime().nullable().optional(),
+      }).parse(input);
+      const startsAt = body.startsAt ? new Date(body.startsAt) : new Date();
+      const endsAt = body.endsAt ? new Date(body.endsAt) : null;
+      if (endsAt && endsAt.getTime() <= startsAt.getTime()) throw new HttpError(400, "The end time must be after the start time.");
+      if (endsAt && endsAt.getTime() <= Date.now()) throw new HttpError(400, "The end time has already passed.");
+      const targets = body.organizationIds === null ? null : [...new Set(body.organizationIds)];
+      if (targets && !targets.length) throw new HttpError(400, "Choose at least one company, or send it to every company.");
+      if (targets) { const { data: found } = await db.from("organizations").select("id").in("id", targets); if (((found ?? []) as unknown[]).length !== targets.length) throw new HttpError(400, "One of those companies does not exist."); }
+      const title = cleanAnnouncementText(body.title), text = cleanAnnouncementText(body.body);
+      const { data: created, error } = await db.from("platform_announcements").insert({ title, body: text, severity: body.severity, audience_all: targets === null, organization_ids: targets ?? [], starts_at: startsAt.toISOString(), ends_at: endsAt?.toISOString() ?? null, created_by: admin.id }).select("id").single();
+      if (error || !created) throw new HttpError(503, "Announcements are not available yet. The announcements database migration has not been applied to this environment.", { code: "ANNOUNCEMENTS_MIGRATION_MISSING" });
+      await record(db, admin, "Announcement published", null, { announcementId: (created as { id: string }).id, title, severity: body.severity, audience: targets === null ? "all companies" : `${targets.length} compan${targets.length === 1 ? "y" : "ies"}`, startsAt: startsAt.toISOString(), endsAt: endsAt?.toISOString() ?? null });
+      return null;
+    }
+    case "platform.withdrawAnnouncement": {
+      await write();
+      const body = company.parse(input); // the announcement's id
+      const { data: row } = await db.from("platform_announcements").select("id,title,withdrawn_at").eq("id", body.id).maybeSingle();
+      const found = row as { id: string; title: string; withdrawn_at: string | null } | null;
+      if (!found) throw new HttpError(404, "Announcement not found.");
+      if (found.withdrawn_at) throw new HttpError(409, "That announcement is already withdrawn.");
+      const { error } = await db.from("platform_announcements").update({ withdrawn_at: new Date().toISOString(), withdrawn_by: admin.id }).eq("id", found.id).is("withdrawn_at", null);
+      if (error) throw new Error("The announcement could not be withdrawn.");
+      await record(db, admin, "Announcement withdrawn", null, { announcementId: found.id, title: found.title });
+      return null;
     }
     case "platform.company": {
       // Facts about one company: its plan, modules, state, counts and the platform actions taken on it. Never its records, messages or people.

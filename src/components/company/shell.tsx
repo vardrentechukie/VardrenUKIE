@@ -24,6 +24,7 @@ import { CompanyProvider, useCompany } from "./context";
 import { MenuSheet, MobileBar, NewSheet, SectionNav, Sidebar, sidebarLabel } from "./navigation";
 import { quickFor } from "./quick-actions";
 import { CompanySearch } from "./search";
+import { AnnouncementBanners } from "./announcements";
 
 /** The company workspace frame. The server has already authenticated the person and chosen their organisation; this renders what they may open. */
 export function CompanyShell({ data, children }: { data: SuiteApps; children: React.ReactNode }) {
@@ -79,6 +80,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         <div className="flex min-h-0 flex-1">
           <Sidebar app={app} />
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <AnnouncementBanners />
             {app && item && <SectionNav app={app} item={item} />}
             <main id="company-main" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[calc(var(--bottom-nav-h)+1.5rem+env(safe-area-inset-bottom))] outline-none md:pb-0"><React.Fragment key={epoch}>{children}</React.Fragment></main>
           </div>

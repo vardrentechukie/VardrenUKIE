@@ -1,3 +1,4 @@
+import { activeAnnouncements, dismissAnnouncement } from "./announcements";
 import "server-only";
 import { z } from "zod";
 import { apps, appById, moduleOf, modules, planIncludes } from "@/config/suite/apps";
@@ -1557,6 +1558,8 @@ async function setApp(ctx: Context, raw: unknown) {
 export async function suiteAction(ctx: Context, action: string, input: unknown): Promise<unknown> {
   switch (action) {
     case "suite.apps": return appsList(ctx);
+    case "announcements.list": return activeAnnouncements(ctx);
+    case "announcements.dismiss": return dismissAnnouncement(ctx, z.object({ id: uuid }).parse(input).id);
     case "theo.status": return theoStatus(ctx);
     case "suite.dashboard": return dashboard(ctx, input);
     case "suite.list": return list(ctx, input);
