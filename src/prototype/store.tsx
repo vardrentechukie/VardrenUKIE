@@ -51,8 +51,8 @@ function useStoreState() {
   const [roleId, setAuthenticatedRoleId] = React.useState<RoleId>("security-officer");
   const setRoleId = (value: RoleId) => { if (dataSource === "mock") setAuthenticatedRoleId(value); };
   const [grantedCapabilities, setGrantedCapabilities] = React.useState<string[]>([]);
-  const [envId, setEnvIdRaw] = React.useState<EnvironmentId>("retail");
-  const [siteId, setSiteId] = React.useState(D.siteForEnv("retail").id);
+  const [envId, setEnvIdRaw] = React.useState<EnvironmentId>("security-operations");
+  const [siteId, setSiteId] = React.useState(D.siteForEnv("security-operations").id);
   const [online, setOnline] = React.useState(true);
   React.useEffect(() => {
     if (dataSource !== "api") return;

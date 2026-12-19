@@ -18,7 +18,7 @@ import { toast } from "@/components/ui/toast";
 import { useAdminResource,performAdmin,Card } from "./provider";
 
 type Site={id?:string;name:string;code:string;region:string;address:string;client:string;environment:string;zones:string[];jurisdiction:string;active:boolean};
-const blankSite:Site={name:"",code:"",region:"",address:"",client:"",environment:"retail",zones:["General"],jurisdiction:"scotland",active:true};
+const blankSite:Site={name:"",code:"",region:"",address:"",client:"",environment:"security-operations",zones:["General"],jurisdiction:"scotland",active:true};
 export function SitesSettings(){
   const s=useVardren(),resource=useAdminResource<Site>("admin.sites");
   const [edit,setEdit]=React.useState<Site>();

@@ -45,15 +45,12 @@ export function AuthFlow() {
   const [signupStep, setSignupStep] = React.useState<SignupStep>("you");
   const [passwordAgain, setPasswordAgain] = React.useState("");
   const [codeEdited, setCodeEdited] = React.useState(false);
-  const [siteCodeEdited, setSiteCodeEdited] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
   const [recovered, setRecovered] = React.useState(false);
   const [codesSaved, setCodesSaved] = React.useState(false);
   const [codesCopied, setCodesCopied] = React.useState(false);
   const [organizationName, setOrganizationName] = React.useState("");
   const [organizationCode, setOrganizationCode] = React.useState("");
-  const [firstSite, setFirstSite] = React.useState("");
-  const [firstSiteCode, setFirstSiteCode] = React.useState("");
   const [newPassword, setNewPassword] = React.useState("");
   const [tempPassword, setTempPassword] = React.useState("");
   const [newPasswordAgain, setNewPasswordAgain] = React.useState("");
@@ -87,7 +84,7 @@ export function AuthFlow() {
   const loginTrail: Record<string, number> = dataSource === "mock" ? { org: 0, email: 1, password: 1, mfa: 2, device: 2, site: 3 } : { email: 0, password: 1, mfa: 2, org: 2, device: 2, site: 3 };
   const loginLabels = dataSource === "mock" ? ["Organisation", "Sign in", "Verify", s.terms.site] : ["Email", "Password", "Verify", s.terms.site];
   const progress = loginTrail[step] ?? -1;
-  const draft: SignupDraft = { fullName, email: id, password: pw, passwordAgain, organizationName, organizationCode, siteName: firstSite, siteCode: firstSiteCode };
+  const draft: SignupDraft = { fullName, email: id, password: pw, passwordAgain, organizationName, organizationCode };
   const nextSignupStep = (event?: React.FormEvent) => {
     event?.preventDefault();
     const errors = validateSignupStep(signupStep, draft);
@@ -197,7 +194,7 @@ export function AuthFlow() {
     if (invalid) { setSignupStep(invalid); setSignupErrors(validateSignupStep(invalid, draft)); return; }
     setBusy(true); setErr(null);
     try {
-      const setup = { email: id.trim().toLowerCase(), name: organizationName.trim(), slug: organizationCode.trim().toLowerCase(), siteName: firstSite.trim(), siteCode: firstSiteCode.trim().toUpperCase() };
+      const setup = { email: id.trim().toLowerCase(), name: organizationName.trim(), slug: organizationCode.trim().toLowerCase() };
       localStorage.setItem("vardren.pending-organization-setup", JSON.stringify(setup));
       const result = await services.session.signUp({ email: id, password: pw, fullName });
       setRecoveryCodes(result.recoveryCodes ?? []);
@@ -305,15 +302,10 @@ export function AuthFlow() {
                 </div>
               </Field>
             </>}
-            {signupStep === "site" && <>
-              <Head Icon={MapPin} title={`Your first ${s.terms.site.toLowerCase()}`} body="Where your officers work. Add the rest once you are signed in." />
-              <Field label={`${s.terms.site} name`} htmlFor="signup-siteName" required error={signupErrors.siteName}><Input id="signup-siteName" className={field} autoFocus value={firstSite} onChange={(e) => { setFirstSite(e.target.value); clearSignupError("siteName"); if (!siteCodeEdited) { setFirstSiteCode(suggestSiteCode(e.target.value)); clearSignupError("siteCode"); } }} aria-invalid={!!signupErrors.siteName} /></Field>
-              <Field label={`${s.terms.site} code`} htmlFor="signup-siteCode" required hint="2–12 characters, for example HQ. Shown on rosters and reports." error={signupErrors.siteCode}><Input id="signup-siteCode" className={cn(field, "font-mono uppercase tracking-wider")} value={firstSiteCode} onChange={(e) => { setSiteCodeEdited(true); setFirstSiteCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12)); clearSignupError("siteCode"); }} autoCapitalize="characters" spellCheck={false} aria-invalid={!!signupErrors.siteCode} /></Field>
-            </>}
             {signupStep === "review" && <>
               <Head Icon={ShieldCheck} title="Check and create" highlight="create" body="Make sure these are right. You become the organisation's first administrator." />
               <dl className="grid min-w-0 grid-cols-1 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface text-sm">
-                {([["you", "Name", fullName], ["you", "Email", id], ["password", "Password", "•".repeat(Math.min(pw.length, 16))], ["organisation", "Organisation", organizationName], ["organisation", "Code", organizationCode], ["site", s.terms.site, `${firstSite} (${firstSiteCode})`]] as const).map(([target, label, value]) => (
+                {([["you", "Name", fullName], ["you", "Email", id], ["password", "Password", "•".repeat(Math.min(pw.length, 16))], ["organisation", "Organisation", organizationName], ["organisation", "Code", organizationCode]] as const).map(([target, label, value]) => (
                   <div key={label} className="flex min-w-0 items-center gap-3 px-4 py-3"><dt className="w-20 shrink-0 text-fg-muted sm:w-24">{label}</dt><dd className="min-w-0 flex-1 truncate font-medium">{value}</dd><button type="button" className="shrink-0 rounded-full px-2 py-1 font-medium text-link hover:bg-surface-hover" onClick={() => setSignupStep(target)}>Edit<span className="sr-only"> {label}</span></button></div>
                 ))}
               </dl>

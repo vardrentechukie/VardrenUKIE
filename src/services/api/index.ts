@@ -70,13 +70,12 @@ async function finishSignIn(email: string, organizationId?: string): Promise<Wor
   }
   const raw = localStorage.getItem("vardren.pending-organization-setup");
   if (!organizations.length && raw) {
-    let setup: { email: string; name: string; slug: string; siteName: string; siteCode: string };
+    let setup: { email: string; name: string; slug: string };
     try { setup = JSON.parse(raw); } catch { localStorage.removeItem("vardren.pending-organization-setup"); throw new Error("Please start organization setup again."); }
     if (setup.email === email.trim().toLowerCase()) {
       chosen = await rpc<string>("session.createOrganization", { name: setup.name, slug: setup.slug });
       sessionStorage.setItem(selectionKey, chosen);
       await rememberOrganisation(chosen);
-      await rpc("session.createSite", { name: setup.siteName, code: setup.siteCode });
       localStorage.removeItem("vardren.pending-organization-setup");
     }
   }

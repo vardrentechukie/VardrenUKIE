@@ -6,11 +6,11 @@
 export const signInSteps = ["email", "password"] as const;
 export type SignInStep = (typeof signInSteps)[number];
 
-export const signupSteps = ["you", "password", "organisation", "site", "review"] as const;
+export const signupSteps = ["you", "password", "organisation", "review"] as const;
 export type SignupStep = (typeof signupSteps)[number];
-export const signupStepLabels: Record<SignupStep, string> = { you: "About you", password: "Password", organisation: "Organisation", site: "First site", review: "Review" };
+export const signupStepLabels: Record<SignupStep, string> = { you: "About you", password: "Password", organisation: "Organisation", review: "Review" };
 
-export type SignupDraft = { fullName: string; email: string; password: string; passwordAgain: string; organizationName: string; organizationCode: string; siteName: string; siteCode: string };
+export type SignupDraft = { fullName: string; email: string; password: string; passwordAgain: string; organizationName: string; organizationCode: string };
 export type SignupField = keyof SignupDraft;
 export type StepErrors = Partial<Record<SignupField, string>>;
 
@@ -59,11 +59,6 @@ export function validateSignupStep(step: SignupStep, draft: SignupDraft): StepEr
     const name = draft.organizationName.trim(), code = draft.organizationCode.trim();
     if (name.length < 2 || name.length > 120) errors.organizationName = "Enter an organisation name of 2–120 characters.";
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(code) || code.length > 120) errors.organizationCode = "Use letters, numbers and single hyphens, for example northgate-security.";
-  }
-  if (step === "site" || step === "review") {
-    const name = draft.siteName.trim();
-    if (name.length < 2 || name.length > 200) errors.siteName = "Enter a site name of 2–200 characters.";
-    if (!/^[A-Z0-9-]{2,12}$/.test(draft.siteCode.trim())) errors.siteCode = "Use 2–12 letters, numbers or hyphens, for example HQ.";
   }
   return errors;
 }
