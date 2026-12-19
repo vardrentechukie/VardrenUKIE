@@ -9,7 +9,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground inset-shine shadow-xs hover:bg-primary-hover",
+        primary: "bg-action text-action-foreground shadow-xs hover:bg-action-hover",
+        /** Strong but not the main action: the dark ink button. */
+        dark: "bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover",
         secondary: "border border-border bg-surface-raised text-fg shadow-xs hover:bg-surface-hover",
         subtle: "bg-primary-subtle text-primary-subtle-foreground hover:bg-primary-subtle/70",
         ghost: "text-fg-secondary hover:bg-surface-hover hover:text-fg",

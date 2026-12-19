@@ -1,7 +1,8 @@
 "use client";
 import * as React from "react";
-import { AlertTriangle, CalendarRange, Check, ChevronDown, ChevronLeft, ChevronRight, Plus, Send, Undo2, UserCheck } from "lucide-react";
+import { AlertTriangle, CalendarRange, Check, Clock, ChevronDown, ChevronLeft, ChevronRight, Plus, Send, Undo2, UserCheck } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { StatTile } from "@/components/ui/stat-tile";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { EmptyState } from "@/components/patterns/states";
@@ -13,6 +14,7 @@ import { CollectionView, Page } from "./collection-view";
 import { useDirectory } from "./directory";
 import { FieldInput } from "./fields";
 import { takeCreate } from "./intent";
+import { tintClass, tintFor } from "@/lib/tint";
 import { DayAgenda, MonthGrid, MonthNav, chipStyle, mondayOf, type CalEvent } from "./calendar";
 import type { Go } from "./views";
 import { useNow } from "@/lib/use-now";
@@ -54,6 +56,7 @@ function ShiftChip({ shift, label, onClick }: { shift: Shift; label: string; onC
   const base = state.tone === "critical"
     ? "border border-dashed border-critical/60 bg-critical-subtle text-critical-text"
     : state.tone === "draft" ? "border border-dashed border-border-strong bg-surface text-fg"
+    : shift.employeeId ? tintClass[tintFor(shift.employeeId)]
     : chipStyle({ kind: "shift", shiftKind: shift.kind, status: shift.status });
   return (
     <button type="button" onClick={onClick} title={`${shift.start}–${shift.end} · ${state.label}${shift.post ? ` · ${shift.post}` : ""}`}
@@ -131,11 +134,13 @@ export function Schedule({ go }: { go: Go }) {
         {weekNav}
         <div className="ml-auto"><SiteSelect sites={data?.sites ?? []} value={siteId} onChange={setSiteId} /></div>
       </div>
-      {data && <div className="flex flex-wrap gap-2" aria-label="This period">
-        <SummaryPill tone="critical" value={counts.unfilled} label="unfilled" onClick={counts.unfilled ? () => go({ view: "open-shifts" }) : undefined} />
-        <SummaryPill tone="waiting" value={counts.waiting} label="waiting for officer" />
-        <SummaryPill tone="accepted" value={counts.accepted} label="accepted" />
-        {counts.drafts > 0 && <SummaryPill tone="draft" value={counts.drafts} label="not yet published" />}
+      {data && <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" role="group" aria-label="This period">
+        <StatTile label="Scheduled hours" value={`${Math.round(inRange.filter((shift) => shift.employeeId).reduce((sum, shift) => sum + hoursOf(shift), 0) * 10) / 10}h`} icon={<Clock />} tint="lavender" />
+        {counts.unfilled > 0
+          ? <button type="button" onClick={() => go({ view: "open-shifts" })} className="rounded-xl text-left hover:opacity-90"><StatTile label="Unfilled" value={counts.unfilled} note="Open the list to cover them" icon={<AlertTriangle />} tint="peach" tone="critical" /></button>
+          : <StatTile label="Unfilled" value={0} icon={<AlertTriangle />} tint="peach" />}
+        <StatTile label="Waiting for officer" value={counts.waiting} note={counts.drafts > 0 ? `${counts.drafts} not yet published` : undefined} icon={<Send />} tint="amber" />
+        <StatTile label="Accepted" value={counts.accepted} icon={<Check />} tint="mint" />
       </div>}
       {error ? <EmptyState title="The schedule could not be loaded" body={error} action={<Button variant="secondary" onClick={reload}>Try again</Button>} />
         : loading && !data ? <p className="text-sm text-fg-muted">Loading…</p>
@@ -149,14 +154,8 @@ export function Schedule({ go }: { go: Go }) {
   );
 }
 
-function SummaryPill({ tone, value, label, onClick }: { tone: keyof typeof stateBadge; value: number; label: string; onClick?: () => void }) {
-  const inner = <><span className="font-semibold tabular-nums">{value}</span> {label}</>;
-  const cls = cn("inline-flex h-8 items-center gap-1 rounded-full px-3 text-sm", value ? stateBadge[tone] : "bg-surface-sunken text-fg-muted");
-  return onClick ? <button type="button" onClick={onClick} className={cn(cls, "hover:opacity-90")}>{inner}</button> : <span className={cls}>{inner}</span>;
-}
-
 function DayHeads({ days, today, lead }: { days: string[]; today: string; lead: React.ReactNode }) {
-  return <>{lead}{days.map((day) => <div key={day} className={cn("rounded-xl py-1.5 text-center text-xs font-semibold", day === today ? "bg-primary text-primary-foreground" : "text-fg-secondary")}>{nice(day, { weekday: "short", day: "numeric" })}</div>)}</>;
+  return <>{lead}{days.map((day) => <div key={day} className={cn("rounded-xl py-1.5 text-center text-xs font-semibold", day === today ? "bg-rail text-rail-foreground" : "text-fg-secondary")}>{nice(day, { weekday: "short", day: "numeric" })}</div>)}</>;
 }
 
 /** Everyone active, whether they have a shift or not, so you can see who is free. Leave and unavailability show in the cells. */
@@ -188,10 +187,10 @@ function OfficerBoard({ data, days, today, shifts, onPick, onAdd }: { data: Rost
           const over = person.contractedHours ? hours > person.contractedHours : false;
           return (
             <React.Fragment key={person.id}>
-              <div className="flex items-center gap-2 rounded-xl bg-surface p-2"><Avatar name={person.name} size={28} /><div className="min-w-0"><p className="truncate text-xs font-semibold">{person.name}</p><p className={cn("text-2xs tabular-nums", over ? "text-warning-text" : "text-fg-muted")}>{hours}h{person.contractedHours ? ` of ${person.contractedHours}h` : ""}</p></div></div>
+              <div className="flex items-center gap-2 rounded-xl bg-surface p-2"><Avatar name={person.name} size={28} tint={tintFor(person.id)} /><div className="min-w-0"><p className="truncate text-xs font-semibold">{person.name}</p><p className={cn("text-2xs tabular-nums", over ? "text-warning-text" : "text-fg-muted")}>{hours}h{person.contractedHours ? ` of ${person.contractedHours}h` : ""}</p></div></div>
               {days.map((day) => {
                 const leave = onLeave(person.id, day);
-                const empty = leave ? <span className="grid min-h-10 place-items-center rounded-lg bg-(--pastel-mint) text-2xs font-medium text-[#19191d]">{leave.label}</span>
+                const empty = leave ? <span className="grid min-h-10 place-items-center rounded-lg bg-tint-mint text-2xs font-medium text-tint-mint-ink">{leave.label}</span>
                   : unavailable(person.id, day) ? <span className="grid min-h-10 place-items-center rounded-lg text-2xs text-fg-muted [background:repeating-linear-gradient(135deg,transparent,transparent_6px,var(--color-surface-sunken,#eee)_6px,var(--color-surface-sunken,#eee)_12px)]">Unavailable</span> : undefined;
                 return cell(`${person.id}-${day}`, day, mine.filter((shift) => shift.date === day).sort((a, b) => a.start.localeCompare(b.start)), (shift) => shift.post || siteName(shift.siteId) || shift.kind, empty);
               })}

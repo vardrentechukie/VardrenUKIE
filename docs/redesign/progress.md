@@ -27,6 +27,26 @@ Last updated: 18 December 2026 (stage 2).
 | 13 | Account settings | not started | |
 | 14 | Hardening and visual regression sweep | not started | |
 
+## Visual direction (19 December): warm, soft, rounded
+
+Kyle supplied a reference image (roster plus officer phone). It is the visual direction for every remaining stage. Third-party content, wording and brands from the image are not used.
+
+What changed: warm cream surfaces in light and a warm dark in dark mode; a dark pill-shaped icon rail (icons by default, "Show labels" toggle); rounded white section card; soft per-person pastel shift chips (`src/lib/tint.ts`, tokens `--tint-*`); stat tiles; an orange call-to-action colour (`--action`); a hero "today's shift" card with slide to clock in; a dark pill tab bar on phones. The control-room theme keeps its cool dark palette.
+
+Where the image conflicts with the earlier brief, and what was chosen:
+
+| Earlier rule | Image | Choice |
+| --- | --- | --- |
+| Near-black and charcoal with off-white and pastels, restrained purple-to-blue gradient | Cream and peach backgrounds, orange primary action | Cream surfaces and orange for calls to action only (`--action`). Ink `#19191d` stays for selected states and the rail; brand purple stays for focus, links and Theo. Logo, app icon and brand gradient untouched. |
+| WCAG 2.2 AA | White text on the orange (about 2.8:1) | Orange fill carries dark ink text (about 7.5:1). Orange as text uses the darker `--action-text`. Every pastel tint pairs with its own ink, checked at 4.5:1 in light, dark and control (`tests/design-tokens.test.mjs`). |
+| Avoid excess rounding | Pill buttons, large radii | Buttons were already pills; card radii raised modestly (18px and 24px). |
+| No decorative emoji, security-operations content | Greeting emoji, café and wages content | Not used. Stat tiles show only real data (scheduled hours, unfilled, waiting, accepted); no wages budget. |
+| Accessible alternatives to drag | Slide to clock in | The handle is a button: Enter, Space or screen-reader activation confirms. Mouse and touch need a drag past 90%. Reduced motion respected. Existing clock-in rules unchanged. |
+| Brand typeface | Rounder font | Brand sans kept. |
+| Colour never the only signal | Colour-coded people | Name, time and state text always shown; unfilled shifts are dashed, drafts dashed. |
+
+Stages 3 to 14 build on these tokens and components. New CTAs use `Button` (orange `primary`); selected states use the `dark` variant or `bg-rail`; people and shift types use `tintClass`. Not redone yet: officer PWA layout (stage 8), other suite views keep some old colours until their stage. The marketing site is unchanged apart from a slightly warmer muted grey where it shares text tokens.
+
 ## Stage 1: what changed
 
 - **Tokens** (`src/styles/tokens.css`): added a designed dark appearance and an always-dark control-room appearance (`data-theme="control"`), a brand gradient taken from the approved icon, control-height, row-height, layout-width and z-index scale tokens, and wide-screen breakpoints (`3xl`, `4xl`). Light values are unchanged.

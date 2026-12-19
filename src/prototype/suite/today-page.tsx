@@ -103,7 +103,7 @@ export function TodayView({ data, go }: { data: SuiteApps; go: Go }) {
             {overview.error ? <p role="alert" className="p-4 text-sm text-critical-text">{overview.error}</p> : !o ? <p className="p-4 text-sm text-fg-muted">Loading…</p> : (
               <div className="grid gap-3 p-4">
                 <ol className="grid grid-cols-7 gap-1 text-center">{days.map((ms) => { const day = iso(ms); const people = offOn(day); const today = day === iso(Date.parse(o.from)); return (
-                  <li key={day} title={people.map((row) => row.name).join(", ") || "Nobody off"} className={cn("grid gap-0.5 rounded-lg py-1.5 text-2xs", today ? "bg-primary text-primary-foreground" : "bg-surface-sunken text-fg-secondary")}>
+                  <li key={day} title={people.map((row) => row.name).join(", ") || "Nobody off"} className={cn("grid gap-0.5 rounded-lg py-1.5 text-2xs", today ? "bg-rail text-rail-foreground" : "bg-surface-sunken text-fg-secondary")}>
                     <span>{new Date(ms).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })}</span>
                     <span className="text-sm font-semibold tabular-nums">{new Date(ms).getUTCDate()}</span>
                     <span className={cn("min-h-4 font-medium", !today && people.length && "text-primary-subtle-foreground")}>{people.length ? `${people.length} off` : ""}</span>

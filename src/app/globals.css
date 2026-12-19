@@ -53,6 +53,27 @@
   --color-critical-subtle: var(--critical-subtle);
   --color-critical-subtle-foreground: var(--critical-subtle-foreground);
 
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-foreground: var(--action-foreground);
+  --color-action-subtle: var(--action-subtle);
+  --color-action-text: var(--action-text);
+  --color-rail: var(--rail);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-hover: var(--rail-hover);
+  --color-tint-amber: var(--tint-amber);
+  --color-tint-amber-ink: var(--tint-amber-ink);
+  --color-tint-mint: var(--tint-mint);
+  --color-tint-mint-ink: var(--tint-mint-ink);
+  --color-tint-peach: var(--tint-peach);
+  --color-tint-peach-ink: var(--tint-peach-ink);
+  --color-tint-lavender: var(--tint-lavender);
+  --color-tint-lavender-ink: var(--tint-lavender-ink);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-sky-ink: var(--tint-sky-ink);
+  --color-tint-blush: var(--tint-blush);
+  --color-tint-blush-ink: var(--tint-blush-ink);
   --color-nav: var(--nav);
   --color-nav-foreground: var(--nav-foreground);
   --color-nav-muted: var(--nav-muted);

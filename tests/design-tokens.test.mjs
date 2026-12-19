@@ -35,6 +35,9 @@ const pairs = [
   ["--critical-text", "--surface", 4.5], ["--critical-subtle-foreground", "--critical-subtle", 4.5],
   ["--nav-foreground", "--nav", 4.5], ["--nav-muted", "--nav", 4.5],
   ["--border-focus", "--surface", 3], ["--border-focus", "--background", 3],
+  ["--action-foreground", "--action", 4.5], ["--action-foreground", "--action-hover", 4.5], ["--action-text", "--background", 4.5], ["--action-text", "--surface-raised", 4.5],
+  ["--rail-foreground", "--rail", 4.5], ["--rail-muted", "--rail", 4.5], ["--rail-foreground", "--rail-hover", 4.5],
+  ...["amber", "mint", "peach", "lavender", "sky", "blush"].map((tint) => [`--tint-${tint}-ink`, `--tint-${tint}`, 4.5]),
 ];
 for (const [name, theme] of [["light", light], ["dark", dark], ["control", control]]) {
   test(`${name} appearance meets WCAG AA contrast for the key token pairs`, () => {
@@ -50,7 +53,7 @@ test("filled critical buttons keep white text at AA in every appearance", () => 
 });
 
 test("dark and control define every semantic colour the light theme defines", () => {
-  const missing = Object.keys(light).filter((name) => /^--(background|surface|text|border|primary|success|warning|critical|nav|info|neutral|chart|wash|brand)/.test(name) && !(name in dark));
+  const missing = Object.keys(light).filter((name) => /^--(background|surface|text|border|primary|success|warning|critical|nav|info|neutral|chart|wash|brand|action|rail|tint)/.test(name) && !(name in dark));
   assert.deepEqual(missing, []);
 });
 

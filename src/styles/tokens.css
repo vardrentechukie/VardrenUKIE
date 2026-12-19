@@ -63,11 +63,11 @@
   --red-800: #991b1b;
   --red-400: #f87171;
 
-  /* ---- Radii (restrained 6-12px) ---- */
+  /* ---- Radii: soft. Cards and tiles use lg/xl, shift tiles md, controls and rails are pills. ---- */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --radius-2xl: 30px;
 
   /* ---- Touch targets ---- */
@@ -114,22 +114,22 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --background: #f5f4f9;
-  --surface: #fbfafe;
-  --surface-sunken: #eeedf6;
+  --background: #fbf2e6;
+  --surface: #fffbf5;
+  --surface-sunken: #f4e8d8;
   --surface-raised: #ffffff;
-  --surface-hover: #f0eff8;
-  --overlay: rgb(8 9 10 / 0.5);
+  --surface-hover: #f7ecdd;
+  --overlay: rgb(28 20 12 / 0.5);
 
   --text-primary: #19191d;
-  --text-secondary: #3a3a42;
-  --text-muted: #5d5d68;
-  --text-disabled: #9b9ba6;
+  --text-secondary: #3d3832;
+  --text-muted: #675f55;
+  --text-disabled: #a39a8e;
   --text-inverse: #ffffff;
   --text-link: #5249c9;
 
-  --border: rgb(25 25 29 / 0.08);
-  --border-strong: rgb(25 25 29 / 0.16);
+  --border: rgb(80 55 25 / 0.1);
+  --border-strong: rgb(80 55 25 / 0.2);
   --border-focus: #635bdf;
 
   --brand: #19191d;
@@ -144,8 +144,8 @@
   --info: #0369a1;
   --info-subtle: #e0f2fe;
 
-  --neutral-subtle: #eeedf6;
-  --neutral-subtle-foreground: #3a3a42;
+  --neutral-subtle: #f1e5d4;
+  --neutral-subtle-foreground: #3d3832;
 
   --success: #15803d;
   --success-text: var(--green-700);
@@ -165,16 +165,37 @@
   --critical-subtle-foreground: #912018;
 
   /* Navigation chrome: a light sidebar in light mode */
-  --nav: #fbfafe;
+  --nav: #fffbf5;
   --nav-foreground: #19191d;
-  --nav-muted: #5d5d68;
-  --nav-hover: #eeedf6;
+  --nav-muted: #675f55;
+  --nav-hover: #f4e8d8;
   --nav-active: #4a42c0;
-  --nav-border: rgb(25 25 29 / 0.08);
+  --nav-border: rgb(80 55 25 / 0.1);
 
-  --shadow-xs: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 44px -28px rgb(25 25 29 / 0.28);
-  --shadow-overlay: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 40px 90px -40px rgb(25 25 29 / 0.4), 0 0 0 1px rgb(25 25 29 / 0.05);
-  --glow: radial-gradient(60% 50% at 50% 0%, rgb(231 228 251 / 0.9), transparent 70%);
+  /* The primary call to action, in warm orange. Dark ink text keeps AA (white text on this orange does not). Orange as text uses --action-text. */
+  --action: #f4915f;
+  --action-hover: #ee7f47;
+  --action-foreground: #19191d;
+  --action-subtle: #fde3d2;
+  --action-text: #a8420c;
+
+  /* The floating dark rail (desktop) and tab bar (phone). */
+  --rail: #2b241d;
+  --rail-foreground: #f6eee3;
+  --rail-muted: #c2b6a5;
+  --rail-hover: #3a3128;
+
+  /* Soft colour coding for people, shift types and stat tiles. Each tint is a fill with its own readable ink; never rely on the colour alone. */
+  --tint-amber: #fbe7b0;  --tint-amber-ink: #5a4000;
+  --tint-mint: #cbeee0;   --tint-mint-ink: #0a5440;
+  --tint-peach: #f9d5c2;  --tint-peach-ink: #7e2f0c;
+  --tint-lavender: #dcd5fa; --tint-lavender-ink: #392f8f;
+  --tint-sky: #d2e5f7;    --tint-sky-ink: #0e4676;
+  --tint-blush: #f5d3da;  --tint-blush-ink: #7f1d38;
+
+  --shadow-xs: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 14px 34px -22px rgb(110 70 20 / 0.32);
+  --shadow-overlay: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 40px 90px -40px rgb(60 35 10 / 0.42), 0 0 0 1px rgb(80 55 25 / 0.06);
+  --glow: radial-gradient(60% 50% at 50% 0%, rgb(253 227 210 / 0.9), transparent 70%);
   --panel-border: rgb(255 255 255 / 0.85);
   --wash-1: var(--pastel-lavender);
   --wash-2: var(--pastel-blush);
@@ -200,28 +221,28 @@
 [data-theme="control"] {
   color-scheme: dark;
 
-  --background: #0f0f12;
-  --surface: #16161b;
-  --surface-sunken: #0b0b0e;
-  --surface-raised: #1d1d23;
-  --surface-hover: #25252d;
+  --background: #14110e;
+  --surface: #1b1713;
+  --surface-sunken: #100d0a;
+  --surface-raised: #231e19;
+  --surface-hover: #2c2620;
   --overlay: rgb(0 0 0 / 0.62);
 
-  --text-primary: #f2f2f6;
-  --text-secondary: #cfcfd9;
-  --text-muted: #a2a2b0;
-  --text-disabled: #6e6e7c;
+  --text-primary: #f6efe6;
+  --text-secondary: #d8cec1;
+  --text-muted: #ada195;
+  --text-disabled: #72685d;
   --text-inverse: #19191d;
   --text-link: #a5a0f0;
 
-  --border: rgb(255 255 255 / 0.09);
-  --border-strong: rgb(255 255 255 / 0.2);
+  --border: rgb(255 235 210 / 0.1);
+  --border-strong: rgb(255 235 210 / 0.22);
   --border-focus: #a5a0f0;
 
-  --brand: #f2f2f6;
+  --brand: #f6efe6;
   --brand-accent: #8b84ee;
 
-  --primary: #f2f2f6;
+  --primary: #f6efe6;
   --primary-hover: #ffffff;
   --primary-foreground: #19191d;
   --primary-subtle: #26234f;
@@ -230,8 +251,8 @@
   --info: #7cc4f0;
   --info-subtle: #10263a;
 
-  --neutral-subtle: #25252d;
-  --neutral-subtle-foreground: #cfcfd9;
+  --neutral-subtle: #2c2620;
+  --neutral-subtle-foreground: #d8cec1;
 
   --success: #22a55a;
   --success-text: #4ade80;
@@ -249,12 +270,30 @@
   --critical-subtle: #2f1414;
   --critical-subtle-foreground: #fecaca;
 
-  --nav: #121216;
-  --nav-foreground: #f2f2f6;
-  --nav-muted: #a2a2b0;
-  --nav-hover: #1e1e25;
+  --nav: #16120f;
+  --nav-foreground: #f6efe6;
+  --nav-muted: #ada195;
+  --nav-hover: #231e19;
   --nav-active: #c9c5f8;
-  --nav-border: rgb(255 255 255 / 0.08);
+  --nav-border: rgb(255 235 210 / 0.09);
+
+  --action: #f4915f;
+  --action-hover: #f7a077;
+  --action-foreground: #19191d;
+  --action-subtle: #3a2216;
+  --action-text: #f9b089;
+
+  --rail: #2a231c;
+  --rail-foreground: #f6eee3;
+  --rail-muted: #c2b6a5;
+  --rail-hover: #382f26;
+
+  --tint-amber: #3a2e10;  --tint-amber-ink: #f7db8a;
+  --tint-mint: #0f2e26;   --tint-mint-ink: #8fe0c4;
+  --tint-peach: #3a1f13;  --tint-peach-ink: #f8b99b;
+  --tint-lavender: #26224f; --tint-lavender-ink: #cfc9fa;
+  --tint-sky: #122a40;    --tint-sky-ink: #a7d0f3;
+  --tint-blush: #3a1621;  --tint-blush-ink: #f4b0c0;
 
   --shadow-xs: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 44px -28px rgb(0 0 0 / 0.85);
   --shadow-overlay: 0 40px 90px -40px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.1);
@@ -266,7 +305,7 @@
   --wash-4: #12202e;
 
   --chart-1: #a5a0f0;
-  --chart-2: #f2f2f6;
+  --chart-2: #f6efe6;
   --chart-3: #7f78e8;
   --chart-4: #a2a2b0;
   --chart-5: #fbbf24;

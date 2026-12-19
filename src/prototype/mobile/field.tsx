@@ -1,8 +1,10 @@
 "use client";
 import * as React from "react";
-import { CircleCheck, CircleDashed, Clock, Keyboard, LogIn, LogOut, Nfc, QrCode, Route, ScanLine, Timer, Users, X } from "lucide-react";
+import { CircleCheck, CircleDashed, Keyboard, LogIn, Nfc, QrCode, Route, ScanLine, Timer, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ShiftHero } from "@/components/ui/shift-hero";
+import { SlideToConfirm } from "@/components/ui/slide-to-confirm";
 import { Input, Textarea } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
 import { Timestamp } from "@/components/ui/ref";
@@ -72,7 +74,7 @@ export function ClockCard() {
   };
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 soft-card p-4">
-      {!open && duty?.shifts.map((shift) => (
+      {!open && duty?.shifts.slice(1).map((shift) => (
         <div key={shift.id} className="flex items-center gap-3 rounded-2xl bg-primary-subtle p-3">
           <div className="min-w-0 flex-1"><p className="text-sm font-semibold">Your shift {shift.start}–{shift.end}</p><p className="text-xs text-fg-secondary">{[shift.siteName, shift.post].filter(Boolean).join(" · ")}{shift.checkCallMinutes ? ` · check calls every ${shift.checkCallMinutes} min` : ""}</p></div>
           <Button loading={busy} disabled={data.active === false} onClick={() => clockIn(shift.id)}><LogIn /> Book on</Button>
@@ -85,14 +87,25 @@ export function ClockCard() {
           {current.checkCallMinutes ? <Button loading={busy} onClick={checkCall}><Timer /> Check call</Button> : null}
         </div>
       )}
-      <div className="flex items-center gap-3">
-        <Clock className="size-7 text-primary" aria-hidden />
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">{open ? "Clocked in" : "Not clocked in"}</p>
-          <p className="text-xs text-fg-muted">{open ? <>Since <Timestamp iso={String(open.data.clockIn)} /> · {hoursBetween(String(open.data.clockIn))}</> : data.active === false ? "Your employee record is not active yet." : duty?.shifts.length ? "Book on above, or clock in for unplanned work." : "Clock in when you start work."}</p>
-        </div>
-        {open ? <Button variant="secondary" loading={busy} onClick={() => setClosing(true)}><LogOut /> Clock out</Button> : <Button variant={duty?.shifts.length ? "secondary" : "primary"} loading={busy} disabled={data.active === false} onClick={() => clockIn()}><LogIn /> {duty?.shifts.length ? "Unplanned" : "Clock in"}</Button>}
-      </div>
+      {(() => {
+        const next = !open ? duty?.shifts[0] : undefined;
+        const inactive = data.active === false;
+        return (
+          <ShiftHero
+            eyebrow={open ? "On shift" : next ? "Today's shift" : "Time and attendance"}
+            time={open ? `Since ${clockTime(Date.parse(String(open.data.clockIn)))}` : next ? `${next.start}–${next.end}` : "Not clocked in"}
+            detail={open ? `${hoursBetween(String(open.data.clockIn))} worked so far` : next ? `${[next.siteName, next.post].filter(Boolean).join(" · ")}${next.checkCallMinutes ? ` · check calls every ${next.checkCallMinutes} min` : ""}` : inactive ? "Your employee record is not active yet." : "Clock in when you start work."}
+            status={open ? "Clocked in" : "Not clocked in"}
+          >
+            <SlideToConfirm
+              label={open ? "Slide to clock out" : next ? "Slide to book on" : "Slide to clock in"}
+              busy={busy}
+              disabled={inactive}
+              onConfirm={() => (open ? setClosing(true) : void clockIn(next?.id))}
+            />
+          </ShiftHero>
+        );
+      })()}
       <Dialog open={closing} onOpenChange={setClosing}>
         <DialogContent>
           <DialogHeader><DialogTitle>Clock out</DialogTitle><DialogDescription>Record any unpaid break you took. Your manager approves the hours.</DialogDescription></DialogHeader>

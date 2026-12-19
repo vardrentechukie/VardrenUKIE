@@ -2,6 +2,7 @@
 import * as React from "react";
 import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { tintClass } from "@/lib/tint";
 import { Button } from "@/components/ui/button";
 import { suite, useLoad } from "./client";
 import { Page } from "./collection-view";
@@ -21,25 +22,25 @@ const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** Colour for an event: shift types each get their own, so a week reads at a glance. */
 export function chipStyle(event: Pick<CalEvent, "kind" | "shiftKind" | "status">) {
-  if (event.kind === "open") return "border border-dashed border-amber-400 bg-amber-50 text-amber-900 dark:bg-amber-400/10 dark:text-amber-200";
-  if (event.kind === "leave") return event.status === "submitted" ? "bg-emerald-100 text-emerald-900 ring-1 ring-emerald-300 dark:bg-emerald-400/15 dark:text-emerald-200" : "bg-emerald-500 text-white";
-  if (event.kind === "training") return "bg-teal-500 text-white";
+  if (event.kind === "open") return "border border-dashed border-warning/70 bg-tint-amber/50 text-tint-amber-ink";
+  if (event.kind === "leave") return event.status === "submitted" ? `${tintClass.mint} ring-1 ring-tint-mint-ink/30` : tintClass.mint;
+  if (event.kind === "training") return tintClass.mint;
   switch (event.shiftKind) {
-    case "Night": return "bg-slate-800 text-white dark:bg-slate-600";
-    case "Early": return "bg-sky-500 text-white";
-    case "Late": return "bg-orange-500 text-white";
-    case "Other": return "bg-fuchsia-500 text-white";
-    default: return "bg-primary text-primary-foreground";
+    case "Night": return tintClass.lavender;
+    case "Early": return tintClass.sky;
+    case "Late": return tintClass.peach;
+    case "Other": return tintClass.blush;
+    default: return tintClass.amber;
   }
 }
-const dot = (event: CalEvent) => chipStyle(event).split(" ").find((c) => c.startsWith("bg-")) ?? "bg-primary";
+const dot = (event: CalEvent) => chipStyle(event).split(" ").find((c) => c.startsWith("bg-")) ?? "bg-tint-amber";
 
 export function Legend({ items }: { items: { label: string; className: string }[] }) {
   return <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-secondary">{items.map((item) => <li key={item.label} className="flex items-center gap-1.5"><span className={cn("size-2.5 rounded-full", item.className)} />{item.label}</li>)}</ul>;
 }
 export const shiftLegend = [
-  { label: "Day", className: "bg-primary" }, { label: "Early", className: "bg-sky-500" }, { label: "Late", className: "bg-orange-500" }, { label: "Night", className: "bg-slate-800" },
-  { label: "Open shift", className: "border border-dashed border-amber-400 bg-amber-50" }, { label: "Leave", className: "bg-emerald-500" }, { label: "Training", className: "bg-teal-500" },
+  { label: "Day", className: "bg-tint-amber ring-1 ring-tint-amber-ink/30" }, { label: "Early", className: "bg-tint-sky ring-1 ring-tint-sky-ink/30" }, { label: "Late", className: "bg-tint-peach ring-1 ring-tint-peach-ink/30" }, { label: "Night", className: "bg-tint-lavender ring-1 ring-tint-lavender-ink/30" },
+  { label: "Open shift", className: "border border-dashed border-warning bg-tint-amber/50" }, { label: "Leave", className: "bg-tint-mint ring-1 ring-tint-mint-ink/30" }, { label: "Training", className: "bg-tint-mint ring-1 ring-tint-mint-ink/30" },
 ];
 
 export function MonthNav({ month, onChange }: { month: number; onChange: (month: number) => void }) {

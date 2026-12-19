@@ -48,7 +48,7 @@ function usePlace(apps: App[]) {
 }
 
 function Frame({ children }: { children: React.ReactNode }) {
-  const { data, hrefFor, startNew } = useCompany();
+  const { data, startNew } = useCompany();
   const router = useRouter();
   const s = useVardren();
   const { app, item, special } = usePlace(data.apps);
@@ -79,7 +79,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         <div className="flex min-h-0 flex-1">
           <Sidebar app={app} />
           {app && item && <SectionNav app={app} item={item} />}
-          <main id="company-main" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] outline-none md:pb-0"><React.Fragment key={epoch}>{children}</React.Fragment></main>
+          <main id="company-main" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[calc(var(--bottom-nav-h)+1.5rem+env(safe-area-inset-bottom))] outline-none md:pb-0"><React.Fragment key={epoch}>{children}</React.Fragment></main>
         </div>
         {data.user.theo && <TheoBubble context={theoContext} />}
         <MobileBar app={app} onMenu={() => setSheet("menu")} onNew={() => setSheet("new")} onSearch={() => setSearch(true)} />
@@ -111,16 +111,16 @@ function Header({ app, item, special, onSearch, onSections, onSignOut }: { app: 
   else if (special === "profile") trail.push({ label: "Profile" });
   else trail.push({ label: "Today" });
   return (
-    <header ref={headerRef} className="flex min-h-[var(--header-h)] shrink-0 items-center gap-2 border-b border-border bg-surface px-3 pt-[env(safe-area-inset-top)]">
+    <header ref={headerRef} className="flex min-h-[var(--header-h)] shrink-0 items-center gap-2 px-3 pt-[env(safe-area-inset-top)]">
       <Link href={hrefFor(null)} aria-label="Vardren, Today" className="flex shrink-0 items-center"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="size-7 rounded-md" /></Link>
       <Breadcrumbs items={trail} className="min-w-0 flex-1 max-sm:[&_li:first-child]:hidden max-sm:[&_li:nth-child(2)>svg]:hidden" />
       {app && sectionCount > 1 && <button type="button" onClick={onSections} aria-label={`${app.name} sections`} className="flex h-8 items-center gap-1 rounded-md border border-border px-2 text-xs font-medium lg:hidden">Sections<ChevronDown className="size-3.5" aria-hidden /></button>}
-      <button type="button" onClick={onSearch} className="flex h-8 items-center gap-2 rounded-md border border-border bg-background px-2.5 text-sm text-fg-muted hover:bg-surface-hover md:w-56">
+      <button type="button" onClick={onSearch} className="flex h-9 items-center gap-2 rounded-full bg-surface-raised px-3 text-sm text-fg-muted shadow-xs hover:bg-surface-hover md:w-56">
         <Search className="size-4 shrink-0" aria-hidden /><span className="sr-only flex-1 truncate text-left md:not-sr-only">Search</span><Kbd aria-hidden className="hidden md:inline-flex">⌘K</Kbd>
       </button>
       {quick.length > 0 && (
         <DropdownMenu>
-          <DropdownMenuTrigger asChild><button type="button" className="hidden h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 md:flex"><Plus className="size-4" aria-hidden />New</button></DropdownMenuTrigger>
+          <DropdownMenuTrigger asChild><button type="button" className="hidden h-8 items-center gap-1.5 rounded-full bg-action px-4 text-sm font-semibold text-action-foreground shadow-xs hover:bg-action-hover md:flex"><Plus className="size-4" aria-hidden />New</button></DropdownMenuTrigger>
           <DropdownMenuContent align="end">{quick.map((entry) => <DropdownMenuItem key={entry.label} onSelect={() => startNew(entry)}><entry.Icon />{entry.label}</DropdownMenuItem>)}</DropdownMenuContent>
         </DropdownMenu>
       )}
