@@ -10,7 +10,7 @@ import { loadCompany } from "@/server/company-session";
  * before anything is rendered, and the pages beneath share the result.
  */
 export default function CompanyLayout({ children }: { children: React.ReactNode }) {
-  return <Suspense fallback={<Splash message="Loading your workspace" />}><Gate>{children}</Gate></Suspense>;
+  return <Suspense fallback={<Splash message="Loading your workspace" detail="Checking your session and access" />}><Gate>{children}</Gate></Suspense>;
 }
 
 async function Gate({ children }: { children: React.ReactNode }) {

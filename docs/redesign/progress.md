@@ -52,6 +52,10 @@ Last updated: 18 December 2026 (stage 2).
 - **Not-found pages return HTTP 200.** With streaming, the status line is sent before the section is validated. The page shows the not-found state, but crawlers and monitors will see 200. These pages are private and `noindex`, so this is cosmetic; revisit if the platform adds uptime checks on deep links.
 - **Locked devices** (PIN lock, server answer 423 on first load) are sent to `/login?reason=locked`, where the existing lock step handles them; the in-shell lock overlay works once the shell is open.
 
+## Workspace loading screen
+
+`Splash` (`src/components/brand/splash.tsx`) is redesigned: the dark navy panel, drifting glows and spinning ring are replaced by the wordmark, one line of status and a slim indeterminate bar on the current theme's surface (light and dark, no colour flash). The bar stops under reduced motion. `/company` now says what it is doing ("Checking your session and access"). Checked: `tsc --noEmit`, ESLint on the changed files, and light, dark and mobile screenshots from the dev server. No screenshot baseline covers it yet.
+
 ## Routes completed
 
 `/company`, `/company/[application]`, `/company/[application]/[section]` (all 18 applications and about 150 sections), `/company/notifications`, `/company/profile`.

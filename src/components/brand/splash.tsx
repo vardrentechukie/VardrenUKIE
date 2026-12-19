@@ -1,25 +1,21 @@
-"use client";
-import * as React from "react";
-import { AppMark } from "./app-mark";
+import { Wordmark } from "./wordmark";
 
 /**
- * Full-screen loading screen shown while the workspace opens: a glowing brand mark inside a turning ring, drifting light behind it
- * and a slim progress bar. Respects reduced motion.
+ * Full-screen loading screen shown while the workspace opens. Deliberately quiet: the wordmark, one line of status and a slim
+ * indeterminate bar, on the current theme's surface so it never flashes a different colour before the workspace appears.
+ * The bar stops moving under reduced motion.
  */
-export function Splash({ message = "Opening your workspace" }: { message?: string }) {
+export function Splash({ message = "Opening your workspace", detail }: { message?: string; detail?: string }) {
   return (
-    <div role="status" aria-live="polite" aria-label={message} className="relative grid h-full min-h-dvh place-items-center overflow-hidden bg-deep-navy px-6 text-white">
-      <div aria-hidden className="absolute -left-24 top-[-6rem] size-[26rem] animate-[splash-float_7s_ease-in-out_infinite] rounded-full bg-[#635BDF]/40 blur-3xl" />
-      <div aria-hidden className="absolute -right-20 bottom-[-5rem] size-[24rem] animate-[splash-float_9s_ease-in-out_infinite_reverse] rounded-full bg-[#a5a0f0]/25 blur-3xl" />
-      <div className="relative grid justify-items-center gap-8">
-        <div className="relative grid size-40 place-items-center">
-          <span aria-hidden className="absolute inset-0 animate-[splash-ring_1.6s_linear_infinite] rounded-full border-2 border-white/10 border-t-[#8f89ff]" />
-          <span aria-hidden className="absolute inset-3 rounded-full bg-white/5 backdrop-blur-sm" />
-          <div className="relative animate-[splash-pulse_2.4s_ease-in-out_infinite]"><AppMark size={88} /></div>
-        </div>
-        <div className="grid justify-items-center gap-3 text-center">
-          <p className="text-base font-medium">{message}</p>
-          <div aria-hidden className="h-1 w-40 overflow-hidden rounded-full bg-white/10"><div className="h-full w-2/5 animate-[splash-bar_1.2s_ease-in-out_infinite] rounded-full bg-gradient-to-r from-[#635BDF] to-[#a8a3ff]" /></div>
+    <div role="status" aria-live="polite" aria-label={message} className="grid h-full min-h-dvh place-items-center bg-background px-6 text-fg">
+      <div className="grid w-full max-w-xs justify-items-center gap-8 text-center">
+        <Wordmark tone="auto" height={36} priority />
+        <div className="grid w-full justify-items-center gap-3">
+          <div aria-hidden className="h-0.5 w-full overflow-hidden rounded-full bg-border">
+            <div className="h-full w-1/3 animate-[splash-bar_1.4s_var(--ease-standard)_infinite] rounded-full bg-gradient-to-r from-brand to-brand-accent" />
+          </div>
+          <p className="text-sm font-medium">{message}</p>
+          {detail ? <p className="text-xs text-fg-muted">{detail}</p> : null}
         </div>
       </div>
     </div>
