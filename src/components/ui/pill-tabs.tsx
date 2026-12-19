@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export type PillTab = { id: string; label: string; icon?: React.ElementType; href?: string; onSelect?: () => void; current?: boolean };
 
-/** Dark floating tab bar (phones). The current tab is the orange pill with its label. Links when it has an address, a button otherwise. */
+/** Dark floating tab bar (phones). The current tab is the highlighted pill with its label. Links when it has an address, a button otherwise. */
 export function PillTabs({ tabs, label = "Main", className }: { tabs: readonly PillTab[]; label?: string; className?: string }) {
   return (
     <nav aria-label={label} className={cn("flex items-center gap-1 rounded-full bg-rail p-1.5 text-rail-foreground shadow-overlay", className)}>

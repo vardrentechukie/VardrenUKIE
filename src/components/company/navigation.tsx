@@ -18,7 +18,7 @@ const inDestination = (entry: App, open: App | null) => !!open && (entry.id === 
 const SIDEBAR_KEY = "vardren:sidebar";
 
 /**
- * The application rail: a floating dark pill of icons (labels on hover, focus and in the accessible name). The current application is the orange circle.
+ * The application rail: a floating dark pill of icons (labels on hover, focus and in the accessible name). The current application is the highlighted circle.
  * "Show labels" widens it for people who prefer words, and the choice is remembered. Tablets always keep the icon pill.
  */
 export function Sidebar({ app }: { app: App | null }) {
@@ -82,7 +82,7 @@ export function SectionNav({ app, item }: { app: App; item: NavItem }) {
   );
 }
 
-/** Phone navigation: a dark floating pill clear of the home indicator. The current tab is the orange pill; "New" opens the list of things to start. */
+/** Phone navigation: a dark bar fixed to the bottom edge, clear of the home indicator. The current tab is the highlighted pill; "New" opens the list of things to start. */
 export function MobileBar({ app, onMenu, onNew, onSearch }: { app: App | null; onMenu: () => void; onNew: () => void; onSearch: () => void }) {
   const { data, hrefFor } = useCompany();
   const workplace = data.apps.find((entry) => entry.id === "workplace");
@@ -94,7 +94,7 @@ export function MobileBar({ app, onMenu, onNew, onSearch }: { app: App | null; o
     messages ? { id: "messages", label: "Messages", icon: MessagesSquare, href: hrefFor("communications", entryNav(messages)), current: app?.id === "communications" } : { id: "search2", label: "Search", icon: Search, onSelect: onSearch },
     { id: "menu", label: "Menu", icon: Menu, onSelect: onMenu, current: !!app && app.id !== "workplace" && app.id !== "communications" },
   ];
-  return <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[var(--z-nav)] md:hidden"><PillTabs tabs={tabs} /></div>;
+  return <div className="fixed inset-x-0 bottom-0 z-[var(--z-nav)] md:hidden"><PillTabs tabs={tabs} className="rounded-none rounded-t-3xl px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.4)]" /></div>;
 }
 
 /** Phone menu: every area the person can open, grouped the same way as the desktop sidebar. */

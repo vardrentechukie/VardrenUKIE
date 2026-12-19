@@ -31,21 +31,21 @@ Last updated: 18 December 2026 (stage 2).
 
 Kyle supplied a reference image (roster plus officer phone). It is the visual direction for every remaining stage. Third-party content, wording and brands from the image are not used.
 
-What changed: warm cream surfaces in light and a warm dark in dark mode; a dark pill-shaped icon rail (icons by default, "Show labels" toggle); rounded white section card; soft per-person pastel shift chips (`src/lib/tint.ts`, tokens `--tint-*`); stat tiles; an orange call-to-action colour (`--action`); a hero "today's shift" card with slide to clock in; a dark pill tab bar on phones. The control-room theme keeps its cool dark palette.
+What changed: warm cream surfaces in light and a warm dark in dark mode; a dark pill-shaped icon rail (icons by default, "Show labels" toggle); rounded white section card; soft per-person pastel shift chips (`src/lib/tint.ts`, tokens `--tint-*`); stat tiles; a call-to-action colour (`--action`, now the Vardren logo violet; it was orange in the first cut); a hero "today's shift" card with slide to clock in; a dark pill tab bar on phones. The control-room theme keeps its cool dark palette.
 
 Where the image conflicts with the earlier brief, and what was chosen:
 
 | Earlier rule | Image | Choice |
 | --- | --- | --- |
-| Near-black and charcoal with off-white and pastels, restrained purple-to-blue gradient | Cream and peach backgrounds, orange primary action | Cream surfaces and orange for calls to action only (`--action`). Ink `#19191d` stays for selected states and the rail; brand purple stays for focus, links and Theo. Logo, app icon and brand gradient untouched. |
-| WCAG 2.2 AA | White text on the orange (about 2.8:1) | Orange fill carries dark ink text (about 7.5:1). Orange as text uses the darker `--action-text`. Every pastel tint pairs with its own ink, checked at 4.5:1 in light, dark and control (`tests/design-tokens.test.mjs`). |
+| Near-black and charcoal with off-white and pastels, restrained purple-to-blue gradient | Cream and peach backgrounds, orange primary action | Cream surfaces; Kyle then asked for the logo colour instead of orange, so `--action` is the logo violet (`#5b50e0` light, `#8b84ee` dark). Ink `#19191d` stays for selected states and the rail; brand purple stays for focus, links and Theo. Logo, app icon and brand gradient untouched. |
+| WCAG 2.2 AA | White text on the orange (about 2.8:1) | Resolved by the violet: white on `--action` is AA in light; dark ink on the lighter violet in dark. `--action-text` for text. Every pastel tint pairs with its own ink, checked at 4.5:1 in light, dark and control (`tests/design-tokens.test.mjs`). |
 | Avoid excess rounding | Pill buttons, large radii | Buttons were already pills; card radii raised modestly (18px and 24px). |
 | No decorative emoji, security-operations content | Greeting emoji, café and wages content | Not used. Stat tiles show only real data (scheduled hours, unfilled, waiting, accepted); no wages budget. |
 | Accessible alternatives to drag | Slide to clock in | The handle is a button: Enter, Space or screen-reader activation confirms. Mouse and touch need a drag past 90%. Reduced motion respected. Existing clock-in rules unchanged. |
 | Brand typeface | Rounder font | Brand sans kept. |
 | Colour never the only signal | Colour-coded people | Name, time and state text always shown; unfilled shifts are dashed, drafts dashed. |
 
-Stages 3 to 14 build on these tokens and components. New CTAs use `Button` (orange `primary`); selected states use the `dark` variant or `bg-rail`; people and shift types use `tintClass`. Not redone yet: officer PWA layout (stage 8), other suite views keep some old colours until their stage. The marketing site is unchanged apart from a slightly warmer muted grey where it shares text tokens.
+Stages 3 to 14 build on these tokens and components. New CTAs use `Button` (`primary`, the logo violet); selected states use the `dark` variant or `bg-rail`; people and shift types use `tintClass`. Not redone yet: officer PWA layout (stage 8), other suite views keep some old colours until their stage. The marketing site is unchanged apart from a slightly warmer muted grey where it shares text tokens.
 
 ## Stage 1: what changed
 
@@ -140,3 +140,7 @@ Before and after captures are kept in the project files under `ui-redesign/scree
 1. Appearance is a device preference now and an account preference in stage 13; `control` is never a preference.
 2. Dates in components are ISO strings, displayed dd/mm/yyyy, to avoid time-zone drift.
 3. The component catalogue is Storybook, tested through the built static site so the same tokens and CSS as the product are used.
+
+## Phone follow-up (19 December)
+
+The phone menu bar is fixed flush to the bottom edge (not floating). On phones, Today shows only the person's own shifts and next steps; the admin figures, "Needs you", "Who is off", onboarding and the three-week absence calendar are desktop-only (`hidden md:*`). The hero card uses the brand gradient with white text.

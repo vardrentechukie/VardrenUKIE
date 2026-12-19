@@ -172,12 +172,12 @@
   --nav-active: #4a42c0;
   --nav-border: rgb(80 55 25 / 0.1);
 
-  /* The primary call to action, in warm orange. Dark ink text keeps AA (white text on this orange does not). Orange as text uses --action-text. */
-  --action: #f4915f;
-  --action-hover: #ee7f47;
-  --action-foreground: #19191d;
-  --action-subtle: #fde3d2;
-  --action-text: #a8420c;
+  /* The primary call to action, in the Vardren logo violet. White text on it is AA; as text it uses --action-text. */
+  --action: #5b50e0;
+  --action-hover: #4a3fcb;
+  --action-foreground: #ffffff;
+  --action-subtle: #ecebfd;
+  --action-text: #4a42c0;
 
   /* The floating dark rail (desktop) and tab bar (phone). */
   --rail: #2b241d;
@@ -277,11 +277,11 @@
   --nav-active: #c9c5f8;
   --nav-border: rgb(255 235 210 / 0.09);
 
-  --action: #f4915f;
-  --action-hover: #f7a077;
+  --action: #8b84ee;
+  --action-hover: #a39df3;
   --action-foreground: #19191d;
-  --action-subtle: #3a2216;
-  --action-text: #f9b089;
+  --action-subtle: #26234f;
+  --action-text: #cfcbf9;
 
   --rail: #2a231c;
   --rail-foreground: #f6eee3;
