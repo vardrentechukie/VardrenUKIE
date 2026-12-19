@@ -5,12 +5,12 @@ import { audit, can, type Context } from "../context";
 import type { Db } from "../chat";
 import { suiteAction } from "../suite";
 import { actionCapabilities, executeApproved, hasAny, hashArgs, type Runner } from "./tools";
-import { claimAction, closeAction, finishAction, loadAction, type ActionRow } from "./store";
+import { theoSwitchedOn, claimAction, closeAction, finishAction, loadAction, type ActionRow } from "./store";
 
 export const publicAction = (row: ActionRow) => ({ id: row.id, conversationId: row.conversation_id, tool: row.tool, summary: row.summary, preview: row.preview, status: row.status, expiresAt: row.expires_at, failure: row.failure });
 export type PublicAction = ReturnType<typeof publicAction>;
 
-export type DecideDeps = { config?: TheoConfig; run?: Runner; now?: () => Date };
+export type DecideDeps = { switchedOn?: boolean; config?: TheoConfig; run?: Runner; now?: () => Date };
 
 /**
  * The only way a proposal becomes a change, and it is a person's decision, not the model's. Everything is checked again here:
@@ -32,7 +32,8 @@ export async function decideProposal(ctx: Context, input: { actionId: string; de
     return publicAction({ ...row, status: "rejected" });
   }
 
-  if (!theoAvailability(deps.config ?? resolveTheoConfig(), ctx.organization.id).enabled) throw new HttpError(503, "Theo is switched off, so this proposal cannot be approved. Make the change in Vardren directly.");
+  const config = deps.config ?? resolveTheoConfig();
+  if (!theoAvailability(config, ctx.organization.id, deps.switchedOn ?? (config.ready ? await theoSwitchedOn(db, ctx.organization.id) : false)).enabled) throw new HttpError(503, "Theo is switched off, so this proposal cannot be approved. Make the change in Vardren directly.");
   if (Date.parse(row.expires_at) <= now.getTime()) {
     await closeAction(db, ctx.organization.id, row.id, "expired", ctx.user.id);
     throw new HttpError(409, "This proposal has expired. Ask Theo again if you still want it.", { status: "expired" });

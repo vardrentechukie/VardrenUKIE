@@ -5,7 +5,7 @@
  *  - off:       Theo is unavailable. This is the default.
  *  - synthetic: development and test use with made-up data. Either Google route is allowed.
  *  - live:      real customer data. Only the Vertex AI route in a named locational region (never "global") is allowed, and only for
- *               organisations named in THEO_ENABLED_ORGS, and only once THEO_TERMS_CONFIRMED=true records that Vardren has confirmed
+ *               organisations named in THEO_ENABLED_ORGS or switched on one by one in the Platform Console, and only once THEO_TERMS_CONFIRMED=true records that Vardren has confirmed
  *               Google's data terms (see memos/gemini-data-terms-for-theo.md).
  */
 export type TheoProvider = "vertex" | "gemini-developer";
@@ -54,7 +54,6 @@ export function resolveTheoConfig(env: Env = process.env): TheoConfig {
   const orgsRaw = (env.THEO_ENABLED_ORGS ?? "").split(",").map((item) => item.trim().toLowerCase()).filter(Boolean);
   if (orgsRaw.some((item) => item !== "*" && !uuidPattern.test(item))) return { ready: false, dataMode, reason: "Theo is not configured correctly." };
   const all = orgsRaw.includes("*");
-  if (!orgsRaw.length) return { ready: false, dataMode, reason: "Theo has not been switched on for your organisation yet." };
   if (dataMode === "live") {
     // Live customer data: Vertex AI only, in a named region, with the terms confirmed and an explicit company list.
     if (provider !== "vertex") return { ready: false, dataMode, reason: "Theo is not available for live data on this route." };
@@ -77,9 +76,10 @@ export function resolveTheoConfig(env: Env = process.env): TheoConfig {
 }
 
 /** Whether Theo is on for this company right now, and if not, what to tell the person. */
-export function theoAvailability(config: TheoConfig, organizationId: string): { enabled: true; config: Extract<TheoConfig, { ready: true }> } | { enabled: false; reason: string } {
+export function theoAvailability(config: TheoConfig, organizationId: string, switchedOn = false): { enabled: true; config: Extract<TheoConfig, { ready: true }> } | { enabled: false; reason: string } {
   if (!config.ready) return { enabled: false, reason: config.reason };
-  if (config.enabledOrgs !== "all" && !config.enabledOrgs.includes(organizationId.toLowerCase())) return { enabled: false, reason: "Theo has not been switched on for your organisation yet." };
+  // Two ways in: the company is named in THEO_ENABLED_ORGS, or a platform administrator switched it on in the Platform Console (switchedOn).
+  if (config.enabledOrgs !== "all" && !switchedOn && !config.enabledOrgs.includes(organizationId.toLowerCase())) return { enabled: false, reason: "Theo has not been switched on for your organisation yet." };
   return { enabled: true, config };
 }
 

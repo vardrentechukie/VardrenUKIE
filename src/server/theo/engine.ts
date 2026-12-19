@@ -7,7 +7,7 @@ import type { Db } from "../chat";
 import { suiteAction } from "../suite";
 import { createGeminiModel, ProviderError, type ModelMessage, type TheoModel } from "./provider";
 import { publicAction, type PublicAction } from "./actions";
-import { addMessage, actionsFor, createAction, createConversation, ownConversation, recentMessages, recordToolCall, recordUsage, touchConversation, usageSince } from "./store";
+import { theoSwitchedOn, addMessage, actionsFor, createAction, createConversation, ownConversation, recentMessages, recordToolCall, recordUsage, touchConversation, usageSince } from "./store";
 import { declaration, hashArgs, runTool, toolsFor, type Runner, type ToolEnv } from "./tools";
 
 export type TheoEvent =
@@ -18,7 +18,7 @@ export type TheoEvent =
   | { type: "done"; messageId: string; sources: string[] }
   | { type: "error"; message: string };
 
-export type TurnDeps = { model?: TheoModel; config?: TheoConfig; run?: Runner; now?: () => Date; signal?: AbortSignal };
+export type TurnDeps = { switchedOn?: boolean; model?: TheoModel; config?: TheoConfig; run?: Runner; now?: () => Date; signal?: AbortSignal };
 
 const HISTORY_MESSAGES = 16;
 const MAX_CALLS_PER_ROUND = 4;
@@ -26,9 +26,9 @@ const MAX_PENDING_PER_CONVERSATION = 10;
 const labels: Record<string, string> = { get_roster: "Roster", find_cover: "Cover check", find_employee: "Staff directory", get_labour_costs: "Labour cost estimate", get_leave_balance: "Leave balance", propose_shift_assignment: "Proposed shift change", propose_publish_roster: "Proposed roster publication" };
 
 /** Theo's status for this person. Checked on the server; hiding the bubble is not the control. */
-export function theoStatusFor(ctx: Context, config: TheoConfig = resolveTheoConfig()) {
+export function theoStatusFor(ctx: Context, config: TheoConfig = resolveTheoConfig(), switchedOn = false) {
   requireCapability(ctx, "ai.theo");
-  const availability = theoAvailability(config, ctx.organization.id);
+  const availability = theoAvailability(config, ctx.organization.id, switchedOn);
   return availability.enabled ? { enabled: true as const, maxInputChars: availability.config.limits.maxInputChars } : { enabled: false as const, reason: availability.reason };
 }
 
@@ -51,7 +51,7 @@ async function enforceLimits(db: Db, ctx: Context, config: Extract<TheoConfig, {
 export async function runTurn(ctx: Context, input: { conversationId?: string; message: string }, emit: (event: TheoEvent) => void, deps: TurnDeps = {}) {
   requireCapability(ctx, "ai.theo");
   const config = deps.config ?? resolveTheoConfig();
-  const availability = theoAvailability(config, ctx.organization.id);
+  const availability = theoAvailability(config, ctx.organization.id, deps.switchedOn ?? (config.ready ? await theoSwitchedOn(ctx.db as unknown as Db, ctx.organization.id) : false));
   if (!availability.enabled) throw new HttpError(503, availability.reason, { code: "THEO_OFF" });
   const ready = availability.config;
   const message = input.message.replace(/\u0000/g, "").trim();

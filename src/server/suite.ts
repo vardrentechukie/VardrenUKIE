@@ -7,6 +7,7 @@ import type { Capability } from "@/config/roles";
 import { can, audit, requireCapability, type Context } from "./context";
 import { HttpError } from "./auth-session";
 import { dbOf, type Db } from "./chat";
+import { theoSwitchedOn } from "./theo/store";
 import { workingTimeRules } from "./company-profile";
 import { readSettings } from "./settings";
 import { appOrigin, emailBrandFor, emailConfigured, sendTemplate } from "./email";
@@ -1236,7 +1237,8 @@ async function saveInterviewDraft(ctx: Context, raw: unknown) {
   const input = z.object({ vacancyId: uuid, questions: z.array(z.unknown()).max(20) }).strict().parse(raw);
   requireCapability(ctx, "ai.theo");
   if (!can(ctx, "recruitment")) throw new HttpError(403, "Your account does not have permission to create interview plans.");
-  if (!theoAvailability(resolveTheoConfig(), ctx.organization.id).enabled) throw new HttpError(503, "Theo is switched off. Write the interview plan in Vardren directly.");
+  const theoConfig = resolveTheoConfig();
+  if (!theoAvailability(theoConfig, ctx.organization.id, theoConfig.ready && await theoSwitchedOn(ctx.db as unknown as Db, ctx.organization.id)).enabled) throw new HttpError(503, "Theo is switched off. Write the interview plan in Vardren directly.");
   const entitled = await entitledApps(ctx);
   const col = requireCollection("interview-plans", ctx, entitled);
   const checked = validateQuestions(input.questions);
@@ -1443,7 +1445,8 @@ async function appsList(ctx: Context) {
  */
 async function theoStatus(ctx: Context) {
   requireCapability(ctx, "ai.theo");
-  const availability = theoAvailability(resolveTheoConfig(), ctx.organization.id);
+  const theoConfig = resolveTheoConfig();
+  const availability = theoAvailability(theoConfig, ctx.organization.id, theoConfig.ready && await theoSwitchedOn(ctx.db as unknown as Db, ctx.organization.id));
   return availability.enabled ? { enabled: true as const, maxInputChars: availability.config.limits.maxInputChars } : { enabled: false as const, reason: availability.reason };
 }
 

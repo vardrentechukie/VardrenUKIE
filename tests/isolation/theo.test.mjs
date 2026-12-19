@@ -80,7 +80,7 @@ const rows = (db, table) => db.store.tables[table] ?? [];
 test("Theo is off unless switched on, and the default needs no configuration to stay off", () => {
   assert.equal(resolveTheoConfig({}).ready, false);
   assert.equal(resolveTheoConfig({ THEO_DATA_MODE: "off", THEO_MODEL: "m" }).ready, false);
-  assert.equal(config({ THEO_ENABLED_ORGS: "" }).ready, false, "no company named, so nobody has it");
+  assert.equal(theoAvailability(config({ THEO_ENABLED_ORGS: "" }), A).enabled, false, "no company named or switched on, so nobody has it");
   assert.equal(config({ THEO_MODEL: "" }).ready, false);
   assert.equal(config({ THEO_PROVIDER: "other" }).ready, false);
   assert.equal(config({ THEO_ENABLED_ORGS: "not-a-uuid" }).ready, false);
@@ -521,4 +521,33 @@ test("interview drafts: approval is refused when Theo is off", async () => {
   const run = vacancyRun();
   assert.equal((await refused(decideProposal(fixture.ctx, { actionId: action.id, decision: "approve" }, { config: resolveTheoConfig({}), run }))).status, 503);
   assert.ok(!run.calls.some((call) => call.action === "recruitment.saveInterviewDraft"));
+});
+
+// ---------------------------------------------------------------- per-company switch (Platform Console)
+const { theoSwitchedOn } = await import("../../src/server/theo/store.ts");
+
+test("a company switched on in the Platform Console gets Theo, but only when the server-wide settings allow it", () => {
+  const cfg = config({ THEO_ENABLED_ORGS: "" });
+  assert.equal(theoAvailability(cfg, A, false).enabled, false);
+  assert.equal(theoAvailability(cfg, A, true).enabled, true);
+  assert.equal(theoAvailability(resolveTheoConfig({}), A, true).enabled, false, "server mode off wins over the switch");
+  assert.equal(theoAvailability(config({ THEO_DATA_MODE: "live" }), A, true).enabled, false, "live data without confirmed terms stays off");
+  assert.equal(theoAvailability(config({ THEO_DATA_MODE: "live", THEO_TERMS_CONFIRMED: "true", THEO_ENABLED_ORGS: "" }), A, true).enabled, true);
+});
+
+test("the switch is read per company and fails closed", async () => {
+  const { db } = setup({ tables: { theo_org_settings: [{ organization_id: A, enabled: true }, { organization_id: B, enabled: false }] } });
+  assert.equal(await theoSwitchedOn(db, A), true);
+  assert.equal(await theoSwitchedOn(db, B), false);
+  assert.equal(await theoSwitchedOn(db, randomUUID()), false);
+  const broken = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: { message: "relation does not exist" } }) }) }) }) };
+  assert.equal(await theoSwitchedOn(broken, A), false, "migration missing means off");
+});
+
+test("turns and approvals honour the switch for that company only", async () => {
+  const cfg = config({ THEO_ENABLED_ORGS: "" });
+  const on = setup({ tables: { theo_org_settings: [{ organization_id: A, enabled: true }] } });
+  await runTurn(on.ctx, { message: "hi" }, collect(), { config: cfg, model: scripted([{ text: "Hello" }]) });
+  const off = setup({ org: B, user: userB });
+  assert.equal((await refused(runTurn(off.ctx, { message: "hi" }, collect(), { config: cfg, model: scripted([{ text: "x" }]) }))).status, 503);
 });

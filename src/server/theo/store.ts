@@ -14,6 +14,16 @@ const must = <T>(result: { data: T | null; error: { message: string } | null }, 
   return result.data;
 };
 
+/**
+ * Whether a platform administrator has switched Theo on for this company (Platform Console). Fails closed: if the setting cannot be
+ * read, for instance because the migration has not been applied, Theo stays off. This is only one of two conditions; the server-wide
+ * configuration (data mode, provider, confirmed terms) must also allow Theo.
+ */
+export async function theoSwitchedOn(db: Db, organizationId: string): Promise<boolean> {
+  const { data, error } = await db.from("theo_org_settings").select("enabled").eq("organization_id", organizationId).maybeSingle();
+  return !error && (data as { enabled: boolean } | null)?.enabled === true;
+}
+
 export async function createConversation(db: Db, organizationId: string, userId: string, title: string) {
   const result = await db.from("theo_conversations").insert({ organization_id: organizationId, user_id: userId, title: title.slice(0, 160) || "New conversation" }).select("*").single();
   return must(result as { data: ConversationRow | null; error: { message: string } | null }, "start a conversation");

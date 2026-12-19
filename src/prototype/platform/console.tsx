@@ -15,7 +15,7 @@ import { useNow } from "@/lib/use-now";
 type Company = { id: string; name: string; slug: string; created_at: string; suspended_at: string | null; suspended_reason: string | null; plan: string; members: number; active_members: number; sites: number; incidents: number; messages: number; last_activity: string | null };
 type AuditRow = { id: string; at: string; actor_email: string; action: string; organization_name: string | null; detail: Record<string, unknown> };
 type SupportRow = { id: string; organization_id: string; created_at: string; redeem_before: string; session_minutes: number; note: string | null; redeemed_at: string | null; session_until: string | null; revoked_at: string | null };
-type Overview = { admin: { email: string }; companies: Company[]; audit: AuditRow[]; support: SupportRow[]; health: { databaseMs: number; chatSignalConfigured: boolean; platformAdmins: number; serverTime: string } };
+type Overview = { admin: { email: string }; companies: Company[]; audit: AuditRow[]; support: SupportRow[]; health: { databaseMs: number; chatSignalConfigured: boolean; platformAdmins: number; serverTime: string }; theo: { dataMode: string; serverReady: boolean; serverReason: string | null; provider: string | null; migrationApplied: boolean; enabledCompanyIds: string[] } };
 class ApiError extends Error { constructor(message: string, public status: number, public code?: string) { super(message); } }
 
 async function call<T>(action: string, input: unknown = null): Promise<T> {
@@ -93,14 +93,15 @@ export function PlatformConsole() {
             <Stat label="Companies" value={data.companies.length} /><Stat label="Active people" value={data.companies.reduce((n, c) => n + c.active_members, 0)} />
             <Stat label="Sites" value={data.companies.reduce((n, c) => n + c.sites, 0)} /><Stat label="Suspended" value={suspendedCount} tone={suspendedCount ? "warning" : undefined} />
           </div>
+          <TheoNotice theo={data.theo} />
           <div className="relative max-w-sm"><Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-fg-muted" /><Input aria-label="Search companies" placeholder="Search companies" value={query} onChange={(event) => setQuery(event.target.value)} className="pl-8" /></div>
           <div className="overflow-hidden rounded-xl border border-border bg-surface">
-            <div className="hidden grid-cols-[minmax(0,2fr)_7rem_repeat(4,5rem)_6.5rem_5rem] gap-3 border-b border-border bg-surface-sunken px-4 py-2 text-2xs font-medium uppercase tracking-wider text-fg-muted lg:grid">
-              <span>Company</span><span>Plan</span><span className="text-right">People</span><span className="text-right">Sites</span><span className="text-right">Incidents</span><span className="text-right">Messages</span><span>Activity</span><span />
+            <div className="hidden grid-cols-[minmax(0,2fr)_7rem_repeat(4,5rem)_6.5rem_5rem_5.5rem] gap-3 border-b border-border bg-surface-sunken px-4 py-2 text-2xs font-medium uppercase tracking-wider text-fg-muted lg:grid">
+              <span>Company</span><span>Plan</span><span className="text-right">People</span><span className="text-right">Sites</span><span className="text-right">Incidents</span><span className="text-right">Messages</span><span>Activity</span><span>Theo</span><span />
             </div>
             <ul className="divide-y divide-border">
               {list.map((item) => (
-                <li key={item.id} className="grid gap-2 px-4 py-3 lg:grid-cols-[minmax(0,2fr)_7rem_repeat(4,5rem)_6.5rem_5rem] lg:items-center lg:gap-3">
+                <li key={item.id} className="grid gap-2 px-4 py-3 lg:grid-cols-[minmax(0,2fr)_7rem_repeat(4,5rem)_6.5rem_5rem_5.5rem] lg:items-center lg:gap-3">
                   <div className="min-w-0"><p className="flex items-center gap-2 truncate text-sm font-medium">{item.name}{item.suspended_at && <Badge tone="warning">Suspended</Badge>}</p>
                     <p className="truncate font-mono text-xs text-fg-muted">/{item.slug}{item.suspended_reason ? ` · ${item.suspended_reason}` : ""}</p></div>
                   <label className="text-sm"><span className="sr-only">Plan for {item.name}</span>
@@ -108,6 +109,10 @@ export function PlatformConsole() {
                       {plans.map((plan) => <option key={plan} value={plan}>{plan}</option>)}</select></label>
                   <Num label="People" value={item.active_members} /><Num label="Sites" value={item.sites} /><Num label="Incidents" value={item.incidents} /><Num label="Messages" value={item.messages} />
                   <span className="text-xs text-fg-muted">{ago(item.last_activity)}</span>
+                  <label className="flex items-center justify-between gap-2 text-xs text-fg-muted lg:justify-start"><span className="lg:sr-only">Theo for {item.name}</span>
+                    <input type="checkbox" role="switch" className="size-4 accent-primary" disabled={!data.theo.migrationApplied} checked={data.theo.enabledCompanyIds.includes(item.id)} aria-label={`Theo for ${item.name}`}
+                      onChange={(event) => void change(() => call("platform.setTheo", { id: item.id, enabled: event.target.checked }), `Theo was switched ${event.target.checked ? "on" : "off"} for ${item.name}.`)} />
+                    <span className="hidden lg:inline">{data.theo.enabledCompanyIds.includes(item.id) ? "On" : "Off"}</span></label>
                   <div className="flex justify-end gap-1.5">{!item.suspended_at && <Button size="sm" variant="ghost" aria-label={`Give support access to ${item.name}`} onClick={() => setSupporting(item)}><LifeBuoy /></Button>}{item.suspended_at
                     ? <Button size="sm" variant="secondary" onClick={() => void change(() => call("platform.restore", { id: item.id }), `${item.name} was restored.`)}><Play /> Restore</Button>
                     : <Button size="sm" variant="critical-outline" onClick={() => setSuspending(item)}><Pause /> Suspend</Button>}</div>
@@ -151,6 +156,13 @@ export function PlatformConsole() {
       <PinDialog open={pinFor !== null} onCancel={() => setPinFor(null)} onConfirmed={() => { const retry = pinFor; setPinFor(null); void retry?.(); }} />
     </Shell>
   );
+}
+
+function TheoNotice({ theo }: { theo: Overview["theo"] }) {
+  const text = !theo.migrationApplied ? "Theo cannot be switched on yet: its database migration has not been applied to this environment."
+    : !theo.serverReady ? `Theo is set per company below, but it will stay unavailable until the server is configured. ${theo.serverReason ?? ""}`.trim()
+    : `Theo is available on this server (${theo.dataMode === "live" ? "live data" : "test data only"}). Switch it on for each company below; only administrators in that company can use it.`;
+  return <p className={cn("rounded-lg border px-3 py-2 text-sm", theo.migrationApplied && theo.serverReady ? "border-border bg-surface text-fg-muted" : "border-warning/30 bg-warning-subtle text-warning-subtle-foreground")}>{text}</p>;
 }
 
 function Shell({ children, nav, admin }: { children: React.ReactNode; nav?: React.ReactNode; admin?: string }) {

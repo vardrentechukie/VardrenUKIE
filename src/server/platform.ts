@@ -8,6 +8,7 @@ import { requireStepUp } from "./secure-access";
 import { isCompanyAddress } from "@/domain/tenant-address";
 import { plans } from "@/domain/plans";
 import { isSessionLocked } from "./secure-access";
+import { resolveTheoConfig } from "@/domain/theo/config";
 
 /**
  * Platform Console: the only code that works across companies. It is deliberately narrow.
@@ -35,6 +36,24 @@ async function record(db: Db, admin: PlatformAdmin, action: string, organization
   if (error) throw new Error("The action could not be recorded in the platform audit trail.");
 }
 
+/**
+ * Theo's state for the console: the server-wide settings (names and states only, never a key) and which companies are switched on.
+ * If the Theo migration has not been applied, says so rather than failing the whole overview.
+ */
+async function theoOverview(db: Db) {
+  const config = resolveTheoConfig();
+  const { data, error } = await db.from("theo_org_settings").select("organization_id,enabled");
+  const rows = (data ?? []) as { organization_id: string; enabled: boolean }[];
+  return {
+    dataMode: config.dataMode,
+    serverReady: config.ready,
+    serverReason: config.ready ? null : config.reason,
+    provider: config.ready ? config.provider : null,
+    migrationApplied: !error,
+    enabledCompanyIds: rows.filter((row) => row.enabled).map((row) => row.organization_id),
+  };
+}
+
 const company = z.object({ id: z.uuid() });
 const planSchema = z.enum(plans as unknown as [string, ...string[]]);
 
@@ -58,7 +77,16 @@ export async function platformAction(headers: Headers, action: string, input: un
       if (error || auditError) throw new Error("The overview could not be loaded.");
       // Health is limited to facts about the platform itself: no company data.
       const health = { databaseMs: Date.now() - started, chatSignalConfigured: (process.env.CHAT_SIGNAL_SECRET ?? "").length >= 32, platformAdmins: platformAdminUserIds().length || platformAdminEmails().length, serverTime: new Date().toISOString() };
-      return { admin: { email: admin.email }, companies: companies ?? [], audit: audit ?? [], support: support ?? [], health };
+      return { admin: { email: admin.email }, companies: companies ?? [], audit: audit ?? [], support: support ?? [], health, theo: await theoOverview(db) };
+    }
+    case "platform.setTheo": {
+      await write();
+      const body = company.extend({ enabled: z.boolean() }).parse(input);
+      const target = await load(body.id);
+      const { error } = await db.from("theo_org_settings").upsert({ organization_id: target.id, enabled: body.enabled, updated_by: admin.id, updated_at: new Date().toISOString() }, { onConflict: "organization_id" });
+      if (error) throw new HttpError(503, "Theo's settings are not available yet. The Theo database migration has not been applied to this environment.", { code: "THEO_MIGRATION_MISSING" });
+      await record(db, admin, body.enabled ? "Theo switched on" : "Theo switched off", target, { enabled: body.enabled });
+      return null;
     }
     case "platform.createCompany": {
       await write();

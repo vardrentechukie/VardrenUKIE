@@ -30,3 +30,14 @@ test("the migration is additive and has a matching down script", () => {
   assert.doesNotMatch(sql, /drop table|truncate|delete from|alter table public\.(?!theo_|%I)/i);
   for (const table of tables) assert.match(down, new RegExp(`drop table if exists public\\.${table}`));
 });
+
+test("the per-company Theo switch migration is service-role only, reversible and non-destructive", () => {
+  const up = readFileSync("supabase/migrations/20261219010000_theo_org_settings.sql", "utf8");
+  const back = readFileSync("supabase/migrations-down/20261219010000_theo_org_settings.down.sql", "utf8");
+  assert.match(up, /create table public\.theo_org_settings/);
+  assert.match(up, /enable row level security/);
+  assert.match(up, /revoke all on public\.theo_org_settings from public, anon, authenticated/);
+  assert.match(up, /references public\.organizations\(id\)/);
+  assert.doesNotMatch(up, /drop table|truncate|delete from|alter table public\.(?!theo_org_settings)/i);
+  assert.match(back, /drop table if exists public\.theo_org_settings/);
+});
