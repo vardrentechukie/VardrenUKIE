@@ -24,7 +24,7 @@ export const can = (role: PlatformRole, permission: Permission) => grants[role].
 
 /** What each console action needs. An action not listed here is refused. */
 export const actionPermission: Record<string, Permission> = {
-  "platform.overview": "read", "platform.company": "read", "platform.auditLog": "read", "platform.admins": "read", "platform.security": "read", "platform.theoUsage": "read",
+  "platform.overview": "read", "platform.company": "read", "platform.auditLog": "read", "platform.admins": "read", "platform.security": "read", "platform.theoUsage": "read", "platform.jobs": "read",
   "platform.createSupportCode": "support", "platform.revokeSupport": "support",
   "platform.setTheo": "manage_companies", "platform.createCompany": "manage_companies", "platform.setPlan": "manage_companies",
   "platform.setModules": "manage_companies", "platform.suspend": "manage_companies", "platform.signOutCompany": "manage_companies", "platform.setTheoLimits": "manage_companies", "platform.restore": "manage_companies",

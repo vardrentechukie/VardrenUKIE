@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, Activity, LayoutDashboard, LifeBuoy, ScrollText, ShieldCheck, Sparkles, UsersRound } from "lucide-react";
+import { Building2, Activity, LayoutDashboard, LifeBuoy, ScrollText, ShieldCheck, Sparkles, Timer, UsersRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Wordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ const nav = [
   { href: "/admin/support", label: "Support access", icon: LifeBuoy },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
   { href: "/admin/system/health", label: "System health", icon: Activity },
+  { href: "/admin/system/jobs", label: "Background jobs", icon: Timer },
 ] as const;
 
 /** The platform console frame. The server layout has already decided this person may see it. */

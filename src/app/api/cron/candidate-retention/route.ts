@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { database } from "@/server/database";
+import { trackJob } from "@/server/job-status";
 import { sweepCandidateRetention } from "@/server/candidate-retention";
 
 function authorised(request: Request) {
@@ -13,7 +14,7 @@ function authorised(request: Request) {
 async function handle(request: Request) {
   if (!authorised(request)) return Response.json({ error: "Not authorised." }, { status: 401 });
   // Hourly backup for the sweep the app server runs itself (see instrumentation.ts). Safe to repeat.
-  try { return Response.json(await sweepCandidateRetention(database())); }
+  try { return Response.json(await trackJob(database(), "candidate-retention", 3600, () => sweepCandidateRetention(database()))); }
   catch (error) { console.error("Candidate retention sweep failed", error instanceof Error ? error.message : "Unknown error"); return Response.json({ error: "The sweep could not run." }, { status: 500 }); }
 }
 export const GET = handle;

@@ -11,6 +11,7 @@ import { isSessionLocked } from "./secure-access";
 import { resolveTheoConfig } from "@/domain/theo/config";
 import { auditQuery, auditRange, likeTerm, AUDIT_PAGE_SIZE } from "@/domain/platform/audit-query";
 import { actionPermission, guardAdminChange, mayRun, platformRoles, type PlatformRole } from "@/domain/platform/roles";
+import { jobHealth, knownJobs } from "@/domain/platform/jobs";
 import { poundsToMicros } from "@/domain/theo/org-limits";
 import { validSupportReason } from "@/domain/platform/security";
 import { normaliseEntitlements, grantedModules, sellableModules } from "@/domain/platform/entitlements";
@@ -214,6 +215,16 @@ export async function platformAction(headers: Headers, action: string, input: un
       if (error) throw new HttpError(503, "Company limits are not available yet. The Theo limits database migration has not been applied to this environment.", { code: "THEO_LIMITS_MIGRATION_MISSING" });
       await record(db, admin, "Theo limits changed", target, { tokensPerDay: body.tokensPerDay, costMicrosPerDay: costMicros });
       return null;
+    }
+    case "platform.jobs": {
+      // Background job health: names, times and short error text only. Never company data.
+      const now = Date.now();
+      const { data, error } = await db.from("job_status").select("job,expected_every_seconds,last_started_at,last_success_at,last_failure_at,last_error,last_duration_ms,runs,failures");
+      const rows = (error ? [] : (data ?? [])) as { job: string; expected_every_seconds: number; last_started_at: string | null; last_success_at: string | null; last_failure_at: string | null; last_error: string | null; last_duration_ms: number | null; runs: number | string; failures: number | string }[];
+      const jobs = knownJobs.map((known) => { const row = rows.find((item) => item.job === known.job) ?? null;
+        return { job: known.job, label: known.label, safety: known.safety, everySeconds: known.everySeconds, health: jobHealth(row, now), lastSuccessAt: row?.last_success_at ?? null, lastFailureAt: row?.last_failure_at ?? null, lastError: row?.last_error ?? null, lastDurationMs: row?.last_duration_ms ?? null, runs: Number(row?.runs ?? 0), failures: Number(row?.failures ?? 0) }; });
+      const scheduled = await db.rpc("platform_scheduled_jobs", {}) as { data: { jobname: string; schedule: string; active: boolean; last_run_at: string | null; last_status: string | null; last_message: string | null }[] | null; error: unknown };
+      return { migrationApplied: !error, jobs, scheduled: { available: !scheduled.error, rows: scheduled.error ? [] : scheduled.data ?? [] } };
     }
     case "platform.company": {
       // Facts about one company: its plan, modules, state, counts and the platform actions taken on it. Never its records, messages or people.

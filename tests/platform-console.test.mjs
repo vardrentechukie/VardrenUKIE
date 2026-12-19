@@ -31,3 +31,24 @@ test("a list naming every sellable module is stored as null, a partial list is k
   assert.deepEqual(grantedModules(null), all);
   assert.deepEqual(grantedModules([all[0]]), [all[0]]);
 });
+
+import { jobHealth, knownJobs } from "../src/domain/platform/jobs.ts";
+const at = (secondsAgo, now) => new Date(now - secondsAgo * 1000).toISOString();
+test("a job that has never reported is 'never', not 'ok'", () => {
+  assert.equal(jobHealth(null, Date.now()), "never");
+  assert.equal(jobHealth({ job: "x", expected_every_seconds: 60, last_success_at: null, last_failure_at: null, last_started_at: null }, Date.now()), "never");
+});
+test("job health: recent success is ok, a newer failure is failing, silence beyond three gaps is late", () => {
+  const now = Date.now();
+  const row = (success, failure) => ({ job: "x", expected_every_seconds: 60, last_started_at: null, last_success_at: success === null ? null : at(success, now), last_failure_at: failure === null ? null : at(failure, now) });
+  assert.equal(jobHealth(row(30, null), now), "ok");
+  assert.equal(jobHealth(row(30, 100), now), "ok", "an old failure does not matter once it has succeeded since");
+  assert.equal(jobHealth(row(100, 30), now), "failing");
+  assert.equal(jobHealth(row(null, 30), now), "failing");
+  assert.equal(jobHealth(row(170, null), now), "ok", "three gaps of 60 seconds is the limit");
+  assert.equal(jobHealth(row(200, null), now), "late");
+  assert.equal(jobHealth({ ...row(100, null), expected_every_seconds: 10 }, now), "ok", "never less than two minutes of grace");
+});
+test("the two safety sweeps are marked as safety jobs", () => {
+  assert.deepEqual(knownJobs.filter((job) => job.safety).map((job) => job.job).sort(), ["duty-sweep", "lone-worker-sweep"]);
+});

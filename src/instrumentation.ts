@@ -25,13 +25,14 @@ export async function register() {
   const { database } = await import("./server/database");
   const { sweepLoneWorkers } = await import("./server/field-ops");
   const { sweepDuty } = await import("./server/duty");
+  const { trackJob } = await import("./server/job-status");
   let running = false;
   const tick = async () => {
     if (running) return;
     running = true;
-    try { await sweepLoneWorkers(database()); }
+    try { await trackJob(database(), "lone-worker-sweep", 60, () => sweepLoneWorkers(database())); }
     catch (error) { console.error("Lone-worker sweep failed:", error instanceof Error ? error.message : "Unknown error"); }
-    try { await sweepDuty(database()); }
+    try { await trackJob(database(), "duty-sweep", 60, () => sweepDuty(database())); }
     catch (error) { console.error("Book-on and check-call sweep failed:", error instanceof Error ? error.message : "Unknown error"); }
     finally { running = false; }
   };
@@ -42,7 +43,7 @@ export async function register() {
   const retain = async () => {
     if (retaining) return;
     retaining = true;
-    try { await sweepCandidateRetention(database()); }
+    try { await trackJob(database(), "candidate-retention", 3600, () => sweepCandidateRetention(database())); }
     catch (error) { console.error("Candidate retention sweep failed:", error instanceof Error ? error.message : "Unknown error"); }
     finally { retaining = false; }
   };
@@ -53,7 +54,7 @@ export async function register() {
   const remind = async () => {
     if (reminding) return;
     reminding = true;
-    try { await sweepPolicyReminders(database()); }
+    try { await trackJob(database(), "policy-reminders", 3600, () => sweepPolicyReminders(database())); }
     catch (error) { console.error("Policy reminder sweep failed:", error instanceof Error ? error.message : "Unknown error"); }
     finally { reminding = false; }
   };

@@ -16,3 +16,6 @@ export type AdminUsers = { me: { id: string; role: string }; configuredOwners: n
 export type SecurityRow = { id: string; name: string; slug: string; suspended_at: string | null; active: number; mfa: number; pin: number; pin_locked: number; signed_in: number };
 export type TheoUsageRow = { id: string; name: string; slug: string; enabled: boolean; messages30d: number; tokens30d: number; cost30d: number; people30d: number; tokensToday: number; costToday: number; tokensPerDay: number | null; costMicrosPerDay: number | null };
 export type TheoUsage = { usageAvailable: boolean; limitsAvailable: boolean; serverReady: boolean; serverLimits: { tokensPerOrgPerDay: number; costMicrosPerOrgPerDay: number } | null; companies: TheoUsageRow[] };
+export type JobInfo = { job: string; label: string; safety: boolean; everySeconds: number; health: "ok" | "late" | "failing" | "never"; lastSuccessAt: string | null; lastFailureAt: string | null; lastError: string | null; lastDurationMs: number | null; runs: number; failures: number };
+export type ScheduledJob = { jobname: string; schedule: string; active: boolean; last_run_at: string | null; last_status: string | null; last_message: string | null };
+export type JobsData = { migrationApplied: boolean; jobs: JobInfo[]; scheduled: { available: boolean; rows: ScheduledJob[] } };

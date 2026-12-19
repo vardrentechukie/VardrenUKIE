@@ -14,7 +14,7 @@ test("an action nobody listed is refused for every role", () => {
   for (const role of ["owner", "support", "read_only"]) assert.equal(mayRun(role, "platform.dropEverything"), false);
 });
 test("every console write needs more than the read permission", () => {
-  for (const [action, permission] of Object.entries(actionPermission)) if (!["platform.overview", "platform.company", "platform.auditLog", "platform.admins", "platform.security", "platform.theoUsage"].includes(action)) assert.notEqual(permission, "read", action);
+  for (const [action, permission] of Object.entries(actionPermission)) if (!["platform.overview", "platform.company", "platform.auditLog", "platform.admins", "platform.security", "platform.theoUsage", "platform.jobs"].includes(action)) assert.notEqual(permission, "read", action);
   assert.equal(can("read_only", "manage_admins"), false);
 });
 const rows = [{ userId: "a", role: "owner", enabled: true }, { userId: "b", role: "support", enabled: true }, { userId: "c", role: "owner", enabled: false }];
