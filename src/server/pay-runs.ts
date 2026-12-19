@@ -9,6 +9,7 @@ import { AmountError, toPence } from "@/domain/payroll-math";
 import { calculateLine, fingerprint, kindTotals, pickRate, poundsToPence, type Issue, type PayElement, type PaidRecord, type RateRecord, type Source, type TimesheetInput } from "@/domain/pay-calc";
 import { approvalBlockers, canMove } from "@/domain/pay-run";
 import { exportAction } from "./pay-exports";
+import { payslipAction } from "./payslips";
 
 /**
  * Pay runs: a snapshot of one approved pay period, one line per employee, every figure in whole pence.
@@ -359,6 +360,6 @@ export async function payrollAction(ctx: Context, action: string, input: unknown
     case "payroll.settings": return settingsGet(ctx);
     case "payroll.saveSettings": return settingsSave(ctx, input);
     case "payroll.templates": case "payroll.saveTemplate": case "payroll.deleteTemplate": case "payroll.runExport": case "payroll.runExports": case "payroll.runExportFile": return exportAction(ctx, action, input);
-    default: return undefined;
+    default: return payslipAction(ctx, action, input);
   }
 }

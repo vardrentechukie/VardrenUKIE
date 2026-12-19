@@ -14,6 +14,7 @@ import { toast } from "@/components/ui/toast";
 import { suite, SuiteError, useLoad, type ListResult } from "./client";
 import { Page, Panel } from "./collection-view";
 import { RunExports } from "./export-layouts";
+import { RunPayslips } from "./payslips";
 
 type Element = { id: string; code: string; kind: "pay" | "reimbursement" | "deduction"; label: string; amountPence: number; minutes?: number; ratePence?: number; multiplierPercent?: number; note?: string; source?: { reference: string } };
 type Issue = { severity: "blocking" | "warning"; message: string };
@@ -103,6 +104,7 @@ function PayRunDetail({ id, back }: { id: string; back: () => void }) {
           <tbody>{data.lines.map((line) => <LineRows key={line.id} line={line} draft={draft} adjust={() => setAdjusting(line)} removeAdjustment={(element) => setReason({ title: `Remove ${element.label}`, submit: (text) => act("rm", "payroll.runRemoveAdjustment", { employeeId: line.employeeId, elementId: element.id, reason: text }, "Adjustment removed") })} />)}</tbody></table></div>}
       {pages > 1 && <div className="flex items-center justify-between text-sm text-fg-secondary"><span>Page {page + 1} of {pages}</span><div className="flex gap-2"><Button variant="secondary" size="sm" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button><Button variant="secondary" size="sm" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Next</Button></div></div>}
       <RunExports runId={run.id} status={run.status} canExport={data.canApprove} />
+      <RunPayslips runId={run.id} status={run.status} />
       <Panel title="History">{!data.history.length ? <p className="text-sm text-fg-secondary">Nothing recorded yet.</p> : <ul className="grid gap-2 text-sm">{data.history.map((h) => <li key={h.id} className="flex flex-wrap justify-between gap-2 border-b border-border pb-2 last:border-0"><span><span className="font-medium">{h.action.replaceAll("_", " ")}</span> · {h.reason}{h.amountPence !== null && ` · ${gbp(h.amountPence)}`}</span><span className="text-fg-muted">{h.by} · {when(h.at)}</span></li>)}</ul>}</Panel>
       {adjusting && <AdjustDialog line={adjusting} close={() => setAdjusting(null)} submit={async (input) => { await act("adjust", "payroll.runAdjust", { employeeId: adjusting.employeeId, ...input }, "Adjustment added"); setAdjusting(null); }} />}
       {reason && <ReasonDialog title={reason.title} close={() => setReason(null)} submit={async (text) => { await reason.submit(text); setReason(null); }} />}
