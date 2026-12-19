@@ -18,7 +18,7 @@ Theo is for administrators, schedulers and payroll officers. This is the `ai.the
 
 ## What is not built
 
-There is no Theo backend yet. The panel asks `theo.status`, which reports that Theo is not switched on, and shows that honestly with the input disabled. The Gemini integration, tool registry, approvals, audit logging and usage limits are separate work. Before live customer data goes to Gemini, settle the processing route (see the Gemini data-terms memo: Vertex AI on a UK or EU regional endpoint).
+There is no Theo backend yet. The panel asks `theo.status`, which reports that Theo is not switched on, and shows that honestly with the input disabled. The AI provider integration, tool registry, approvals, audit logging and usage limits are separate work. Before live customer data goes to Gemini, settle the processing route (see the Gemini data-terms memo: Vertex AI on a UK or EU regional endpoint).
 
 ## Shared sidebar entries (second change)
 

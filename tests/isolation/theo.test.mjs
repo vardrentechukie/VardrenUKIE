@@ -6,7 +6,7 @@ import { fakeDb } from "../support/fake-db.mjs";
 
 /**
  * Theo's backend, tested with an in-memory database, a scripted model and a recording stand-in for Vardren's actions.
- * Nothing here calls Google. The model is treated as hostile: these tests make it obey injected instructions, ask for tools
+ * Nothing here calls the model provider. The model is treated as hostile: these tests make it obey injected instructions, ask for tools
  * it should not have, invent tools, and try to make changes without a person's approval.
  */
 const { resolveTheoConfig, theoAvailability, costMicros } = await import("../../src/domain/theo/config.ts");
@@ -22,7 +22,7 @@ const userA = randomUUID(), otherA = randomUUID(), userB = randomUUID();
 const shiftId = randomUUID(), empId = randomUUID();
 const capsOf = (id) => [...(roles.find((role) => role.id === id).caps)];
 
-const env = (extra = {}) => ({ THEO_DATA_MODE: "synthetic", THEO_PROVIDER: "vertex", THEO_MODEL: "gemini-test", THEO_VERTEX_PROJECT: "project", THEO_VERTEX_LOCATION: "europe-west2", THEO_ENABLED_ORGS: `${A},${B}`, ...extra });
+const env = (extra = {}) => ({ THEO_DATA_MODE: "synthetic", THEO_PROVIDER: "cerebras", THEO_MODEL: "test-model", CEREBRAS_API_KEY: "test-key-not-real", THEO_ENABLED_ORGS: `${A},${B}`, ...extra });
 const config = (extra) => resolveTheoConfig(env(extra));
 
 function setup({ org = A, user = userA, capabilities = capsOf("org-admin"), tables = {}, seed = {} } = {}) {
@@ -68,7 +68,7 @@ function scripted(rounds) {
       if (round.fail) throw Object.assign(new Error("Theo is temporarily unavailable."), { kind: "unavailable" });
       if (round.text) yield { type: "text", text: round.text };
       const calls = round.calls ?? [];
-      yield { type: "done", parts: calls.length ? calls.map((call) => ({ functionCall: call })) : [{ text: round.text ?? "" }], calls, inputTokens: round.tokens?.[0] ?? 100, outputTokens: round.tokens?.[1] ?? 20 };
+      yield { type: "done", calls: calls.map((call, i) => ({ id: call.id ?? `call_${i}`, ...call })), inputTokens: round.tokens?.[0] ?? 100, outputTokens: round.tokens?.[1] ?? 20 };
     },
   };
 }
@@ -86,18 +86,20 @@ test("Theo is off unless switched on, and the default needs no configuration to 
   assert.equal(config({ THEO_ENABLED_ORGS: "not-a-uuid" }).ready, false);
 });
 
-test("the synthetic data mode allows either Google route, but each needs its own credentials", () => {
+test("the provider needs a key, a model and a known provider name; reasoning effort is validated", () => {
   assert.equal(config().ready, true);
-  assert.equal(config({ THEO_VERTEX_LOCATION: "" }).ready, false);
-  assert.equal(config({ THEO_PROVIDER: "gemini-developer" }).ready, false, "no API key");
-  assert.equal(config({ THEO_PROVIDER: "gemini-developer", GEMINI_API_KEY: "k" }).ready, true);
+  assert.equal(config({ CEREBRAS_API_KEY: "" }).ready, false, "no key");
+  assert.equal(config({ THEO_PROVIDER: "vertex" }).ready, false, "the Google routes are gone");
+  assert.equal(config({ THEO_PROVIDER: "gemini-developer" }).ready, false);
+  assert.equal(config().reasoningEffort, undefined, "unset sends nothing");
+  assert.equal(config({ THEO_REASONING_EFFORT: "medium" }).reasoningEffort, "medium");
+  assert.equal(config({ THEO_REASONING_EFFORT: "default" }).reasoningEffort, undefined);
+  assert.equal(config({ THEO_REASONING_EFFORT: "extreme" }).ready, false);
 });
 
-test("live customer data is refused on the developer API, on global or multi-region endpoints, without the terms confirmed, and for every company", () => {
+test("live customer data needs the terms confirmed (exact value) and an explicit company list", () => {
   const live = { THEO_DATA_MODE: "live", THEO_TERMS_CONFIRMED: "true" };
-  assert.equal(config({ ...live }).ready, true, "Vertex in London with the terms confirmed and named companies");
-  assert.equal(config({ ...live, THEO_PROVIDER: "gemini-developer", GEMINI_API_KEY: "k" }).ready, false);
-  for (const location of ["global", "eu", "us"]) assert.equal(config({ ...live, THEO_VERTEX_LOCATION: location }).ready, false, location);
+  assert.equal(config({ ...live }).ready, true);
   assert.equal(config({ THEO_DATA_MODE: "live" }).ready, false, "terms not confirmed");
   assert.equal(config({ ...live, THEO_TERMS_CONFIRMED: "yes" }).ready, false, "only the exact value counts");
   assert.equal(config({ ...live, THEO_ENABLED_ORGS: "*" }).ready, false, "live data needs an explicit list");
@@ -118,11 +120,13 @@ test("cost is whole millionths of a pound, rounded up, with no floating-point mo
   assert.ok(Number.isInteger(costMicros(limits, 12345, 6789)));
 });
 
-test("the Google route never uses search, maps, file or caching features, and keeps credentials on the server", () => {
+test("the provider module keeps the key on the server, fixes the endpoint and uses no provider-side extras", () => {
   const source = readFileSync("src/server/theo/provider.ts", "utf8");
-  assert.doesNotMatch(source, /googleSearch|googleMaps|retrieval|cachedContent|caches\.|files\.|NEXT_PUBLIC/);
   assert.match(source, /import "server-only"/);
-  assert.match(readFileSync("src/domain/theo/config.ts", "utf8"), /location === "global"/);
+  assert.doesNotMatch(source, /NEXT_PUBLIC|prompt_cache|web_search|logprobs/);
+  assert.match(source, /baseURL: CEREBRAS_BASE_URL/);
+  assert.doesNotMatch(readFileSync("package.json", "utf8"), /@google\/genai/);
+  assert.doesNotMatch(readFileSync("src/domain/theo/config.ts", "utf8"), /process\.env\.CEREBRAS_API_KEY/, "the key is read only inside the provider, never copied into config objects");
 });
 
 // ---------------------------------------------------------------- what reaches the model

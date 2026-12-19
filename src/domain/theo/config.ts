@@ -3,12 +3,14 @@
  *
  * Data modes:
  *  - off:       Theo is unavailable. This is the default.
- *  - synthetic: development and test use with made-up data. Either Google route is allowed.
- *  - live:      real customer data. Only the Vertex AI route in a named locational region (never "global") is allowed, and only for
- *               organisations named in THEO_ENABLED_ORGS or switched on one by one in the Platform Console, and only once THEO_TERMS_CONFIRMED=true records that Vardren has confirmed
- *               Google's data terms (see memos/gemini-data-terms-for-theo.md).
+ *  - synthetic: development and test use with made-up data.
+ *  - live:      real customer data. Only for organisations named in THEO_ENABLED_ORGS or switched on one by one in the Platform Console, and only once
+ *               THEO_TERMS_CONFIRMED=true records that Vardren has checked the provider's data terms, retention and UK/EU processing
+ *               (see docs/architecture/theo-go-live.md for the questions). Live mode is never on by default.
  */
-export type TheoProvider = "vertex" | "gemini-developer";
+export type TheoProvider = "cerebras";
+export const reasoningEfforts = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
+export type ReasoningEffort = (typeof reasoningEfforts)[number];
 export type TheoDataMode = "off" | "synthetic" | "live";
 
 export type TheoLimits = {
@@ -30,7 +32,7 @@ export type TheoLimits = {
 
 export type TheoConfig =
   | { ready: false; reason: string; dataMode: TheoDataMode }
-  | { ready: true; provider: TheoProvider; dataMode: Exclude<TheoDataMode, "off">; model: string; project?: string; location?: string; enabledOrgs: readonly string[] | "all"; limits: TheoLimits; actionTtlMinutes: number };
+  | { ready: true; provider: TheoProvider; dataMode: Exclude<TheoDataMode, "off">; model: string; reasoningEffort?: ReasoningEffort; enabledOrgs: readonly string[] | "all"; limits: TheoLimits; actionTtlMinutes: number };
 
 type Env = Record<string, string | undefined>;
 const int = (value: string | undefined, fallback: number, min = 0, max = 1_000_000_000) => {
@@ -43,21 +45,20 @@ export function resolveTheoConfig(env: Env = process.env): TheoConfig {
   const mode = (env.THEO_DATA_MODE ?? "off").trim().toLowerCase();
   if (mode !== "synthetic" && mode !== "live") return { ready: false, dataMode: "off", reason: "Theo has not been switched on for your organisation yet." };
   const dataMode = mode;
-  const provider = (env.THEO_PROVIDER ?? "vertex").trim().toLowerCase();
-  if (provider !== "vertex" && provider !== "gemini-developer") return { ready: false, dataMode, reason: "Theo is not configured correctly." };
+  const provider = (env.THEO_PROVIDER ?? "cerebras").trim().toLowerCase();
+  if (provider !== "cerebras") return { ready: false, dataMode, reason: "Theo is not configured correctly." };
   const model = (env.THEO_MODEL ?? "").trim();
   if (!model || !/^[a-z0-9][a-z0-9._-]{1,80}$/i.test(model)) return { ready: false, dataMode, reason: "Theo is not configured correctly." };
-  const project = env.THEO_VERTEX_PROJECT?.trim() || undefined;
-  const location = env.THEO_VERTEX_LOCATION?.trim().toLowerCase() || undefined;
-  if (provider === "vertex" && (!project || !location)) return { ready: false, dataMode, reason: "Theo is not configured correctly." };
-  if (provider === "gemini-developer" && !env.GEMINI_API_KEY) return { ready: false, dataMode, reason: "Theo is not configured correctly." };
+  if (!env.CEREBRAS_API_KEY) return { ready: false, dataMode, reason: "Theo is not configured correctly." };
+  // Reasoning effort is optional. "default" (or unset) sends nothing and lets the model use its own default; a value the model does not support is refused by the provider.
+  const effortRaw = (env.THEO_REASONING_EFFORT ?? "").trim().toLowerCase();
+  if (effortRaw && effortRaw !== "default" && !(reasoningEfforts as readonly string[]).includes(effortRaw)) return { ready: false, dataMode, reason: "Theo is not configured correctly." };
+  const reasoningEffort = effortRaw && effortRaw !== "default" ? (effortRaw as ReasoningEffort) : undefined;
   const orgsRaw = (env.THEO_ENABLED_ORGS ?? "").split(",").map((item) => item.trim().toLowerCase()).filter(Boolean);
   if (orgsRaw.some((item) => item !== "*" && !uuidPattern.test(item))) return { ready: false, dataMode, reason: "Theo is not configured correctly." };
   const all = orgsRaw.includes("*");
   if (dataMode === "live") {
-    // Live customer data: Vertex AI only, in a named region, with the terms confirmed and an explicit company list.
-    if (provider !== "vertex") return { ready: false, dataMode, reason: "Theo is not available for live data on this route." };
-    if (!location || location === "global" || location === "eu" || location === "us") return { ready: false, dataMode, reason: "Theo is not configured correctly." };
+    // Live customer data: only once the terms are confirmed, and only for an explicit company list.
     if (env.THEO_TERMS_CONFIRMED !== "true") return { ready: false, dataMode, reason: "Theo has not been switched on for your organisation yet." };
     if (all) return { ready: false, dataMode, reason: "Theo is not configured correctly." };
   }
@@ -72,7 +73,7 @@ export function resolveTheoConfig(env: Env = process.env): TheoConfig {
     inputMicrosPerMillionTokens: int(env.THEO_INPUT_MICROS_PER_MILLION, 0, 0, 1_000_000_000_000),
     outputMicrosPerMillionTokens: int(env.THEO_OUTPUT_MICROS_PER_MILLION, 0, 0, 1_000_000_000_000),
   };
-  return { ready: true, provider, dataMode, model, project, location, enabledOrgs: all ? "all" : orgsRaw, limits, actionTtlMinutes: int(env.THEO_ACTION_TTL_MINUTES, 30, 1, 1440) };
+  return { ready: true, provider, dataMode, model, reasoningEffort, enabledOrgs: all ? "all" : orgsRaw, limits, actionTtlMinutes: int(env.THEO_ACTION_TTL_MINUTES, 30, 1, 1440) };
 }
 
 /** Whether Theo is on for this company right now, and if not, what to tell the person. */

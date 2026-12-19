@@ -5,7 +5,7 @@ import { HttpError } from "../auth-session";
 import { audit, requireCapability, type Context } from "../context";
 import type { Db } from "../chat";
 import { suiteAction } from "../suite";
-import { createGeminiModel, ProviderError, type ModelMessage, type TheoModel } from "./provider";
+import { createCerebrasModel, ProviderError, type ModelCall, type ModelMessage, type TheoModel } from "./provider";
 import { publicAction, type PublicAction } from "./actions";
 import { theoSwitchedOn, addMessage, actionsFor, createAction, createConversation, ownConversation, recentMessages, recordToolCall, recordUsage, touchConversation, usageSince } from "./store";
 import { declaration, hashArgs, runTool, toolsFor, type Runner, type ToolEnv } from "./tools";
@@ -68,7 +68,7 @@ export async function runTurn(ctx: Context, input: { conversationId?: string; me
   const history = await recentMessages(db, ctx.organization.id, conversation.id, HISTORY_MESSAGES);
   await addMessage(db, ctx.organization.id, conversation.id, { role: "user", content: message });
 
-  const contents: ModelMessage[] = [...history.map((row) => ({ role: row.role === "user" ? "user" : "model", parts: [{ text: row.content }] })), { role: "user", parts: [{ text: message }] }];
+  const contents: ModelMessage[] = [...history.map((row): ModelMessage => (row.role === "user" ? { role: "user", content: row.content } : { role: "assistant", content: row.content })), { role: "user", content: message }];
   const run: Runner = deps.run ?? ((action, args) => suiteAction(ctx, action, args));
   const tools = toolsFor(ctx.capabilities);
   const conversationId = conversation.id;
@@ -87,32 +87,30 @@ export async function runTurn(ctx: Context, input: { conversationId?: string; me
 
   const system = theoSystemPrompt({ today: now().toLocaleDateString("en-CA", { timeZone: "Europe/London" }), toolNames: tools.map((spec) => spec.name) });
   const declarations = tools.map(declaration);
-  const model = deps.model ?? createGeminiModel(ready);
+  const model = deps.model ?? createCerebrasModel(ready);
   const sources = new Set<string>();
   let reply = "", inputTokens = 0, outputTokens = 0, failed: string | null = null, finished = false;
 
   try {
     for (let round = 0; round < ready.limits.maxToolRounds && !finished; round += 1) {
-      let calls: { name: string; args: unknown }[] = [];
-      let parts: ModelMessage["parts"] = [];
+      let calls: ModelCall[] = [];
+      let roundText = "";
       for await (const event of model.stream({ system, contents, tools: declarations, maxOutputTokens: ready.limits.maxOutputTokens, signal: deps.signal })) {
-        if (event.type === "text") { reply += event.text; emit({ type: "delta", text: event.text }); }
-        else { calls = event.calls; parts = event.parts; inputTokens += event.inputTokens; outputTokens += event.outputTokens; }
+        if (event.type === "text") { reply += event.text; roundText += event.text; emit({ type: "delta", text: event.text }); }
+        else { calls = event.calls; inputTokens += event.inputTokens; outputTokens += event.outputTokens; }
       }
       if (!calls.length) { finished = true; break; }
-      contents.push({ role: "model", parts });
-      const responses: NonNullable<ModelMessage["parts"]> = [];
+      contents.push({ role: "assistant", content: roundText, calls });
       for (const call of calls.slice(0, MAX_CALLS_PER_ROUND)) {
         const started = Date.now();
         const outcome = await runTool(env, call.name, call.args);
         await recordToolCall(db, { organizationId: ctx.organization.id, conversationId, userId: ctx.user.id, tool: call.name, argsHash: outcome.argsHash, outcome: outcome.outcome, durationMs: Date.now() - started });
         if (outcome.outcome === "ok") sources.add(labels[call.name] ?? call.name);
         emit({ type: "tool", name: call.name, label: labels[call.name] ?? "Records", outcome: outcome.outcome });
-        responses.push({ functionResponse: { name: call.name, response: untrustedResult(call.name, outcome.result) as Record<string, unknown> } });
+        contents.push({ role: "tool", callId: call.id, name: call.name, content: JSON.stringify(untrustedResult(call.name, outcome.result)) });
       }
       // Calls beyond the per-round cap are answered with a refusal so the model's turn stays well-formed.
-      for (const call of calls.slice(MAX_CALLS_PER_ROUND)) responses.push({ functionResponse: { name: call.name, response: { error: "Too many tool calls at once. Ask for fewer." } } });
-      contents.push({ role: "user", parts: responses });
+      for (const call of calls.slice(MAX_CALLS_PER_ROUND)) contents.push({ role: "tool", callId: call.id, name: call.name, content: JSON.stringify({ error: "Too many tool calls at once. Ask for fewer." }) });
     }
     if (!finished) { const note = "\n\nI could not finish that in one go. Please ask a narrower question."; reply += note; emit({ type: "delta", text: note }); }
   } catch (error) {

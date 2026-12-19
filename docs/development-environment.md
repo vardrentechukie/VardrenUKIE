@@ -39,4 +39,4 @@ Accounts, passwords and TOTP secrets are written to `.dev/accounts.json` (git-ig
 
 - Storage uploads (evidence, documents) and realtime chat signals are not provided by the gateway, so those flows cannot be exercised here.
 - No production data is read or written. The scripts refuse non-local databases; never point `DATABASE_URL` at a hosted project.
-- Gemini is not configured (`THEO_DATA_MODE` stays `off`).
+- Cerebras is not configured (`THEO_DATA_MODE` stays `off`).
