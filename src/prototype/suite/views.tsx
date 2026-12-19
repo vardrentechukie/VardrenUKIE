@@ -19,12 +19,12 @@ import { takeCreate } from "./intent";
 import { FieldInput } from "./fields";
 import { AccountActions, AccountBadge, type AccountInfo } from "./account-actions";
 import { Avatar } from "@/components/ui/avatar";
+import { Figures, FiguresSkeleton } from "@/components/ui/figures";
 import { Legend, MonthGrid, MonthNav, DayAgenda, chipStyle, mondayOf, shiftLegend, type CalEvent } from "./calendar";
 
 type Tile = { label: string; value: number | string; tone?: "neutral" | "warning" | "critical" | "success"; to?: { collection?: string; view?: string; statuses?: string[] } };
 export type Go = (target: { collection?: string; view?: string; statuses?: string[] }) => void;
 
-const toneText: Record<string, string> = { neutral: "text-fg", warning: "text-warning-text", critical: "text-critical-text", success: "text-success-text" };
 
 /** Figures that are zero are not a worry, so a warning or critical colour only shows when there is something to act on. */
 const effectiveTone = (tile: Tile) => (tile.tone === "warning" || tile.tone === "critical") && Number(tile.value) === 0 ? "neutral" : tile.tone ?? "neutral";
@@ -38,16 +38,10 @@ export function Tiles({ sources, title, sub }: { sources: { id: string; go: Go }
   const attention = tiles.filter((tile) => attentionRank(tile) < 2).length;
   return (
     <Page title={title} sub={sub}>
-      {error ? <EmptyState title="The overview could not be loaded" body={error} /> : loading && !data ? <p className="text-sm text-fg-muted">Loading…</p> : !tiles.length ? <EmptyState title="Nothing to summarise yet" body="Figures appear here as records are added." /> : (
+      {error ? <EmptyState title="The overview could not be loaded" body={error} /> : loading && !data ? <FiguresSkeleton count={6} /> : !tiles.length ? <EmptyState title="Nothing to summarise yet" body="Figures appear here as records are added." /> : (
         <>
           <p className={cn("text-sm", attention ? "font-medium text-warning-text" : "text-fg-secondary")}>{attention ? `${attention} ${attention === 1 ? "figure needs" : "figures need"} attention` : "Nothing needs attention."}</p>
-          <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-surface-raised sm:grid-cols-3 xl:grid-cols-4" role="group" aria-label="Figures">
-            {tiles.map((tile) => (
-              <button key={`${tile.source}/${tile.label}`} type="button" disabled={!tile.to} onClick={() => tile.to && sources.find((source) => source.id === tile.source)?.go(tile.to)} className="grid min-w-0 gap-0.5 border-b border-r border-border px-4 py-3 text-left transition-colors enabled:hover:bg-surface-hover">
-                <span className="truncate text-xs text-fg-secondary">{tile.label}</span>
-                <span className={cn("text-xl font-semibold tabular-nums", toneText[effectiveTone(tile)])}>{tile.value}</span>
-              </button>))}
-          </div>
+          <Figures items={tiles.map((tile) => ({ key: `${tile.source}/${tile.label}`, label: tile.label, value: tile.value, tone: effectiveTone(tile), quiet: (tile.tone === "warning" || tile.tone === "critical") && Number(tile.value) === 0, onSelect: tile.to ? () => sources.find((source) => source.id === tile.source)?.go(tile.to!) : undefined }))} />
         </>)}
     </Page>
   );

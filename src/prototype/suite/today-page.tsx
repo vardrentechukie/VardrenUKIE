@@ -2,6 +2,7 @@
 import * as React from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { Figures } from "@/components/ui/figures";
 import { cn } from "@/lib/utils";
 import { suite, useLoad, type SuiteApps } from "./client";
 import { AbsenceTimeline, navIdFor, type Overview } from "./home";
@@ -15,7 +16,6 @@ const watched: { app: string; labels: string[] }[] = [
   { app: "workforce", labels: ["Open shifts", "Waiting for officer to accept", "Timesheets to approve"] },
   { app: "compliance", labels: ["Gaps and expired", "Expiring in 60 days"] },
 ];
-const toneText: Record<string, string> = { neutral: "text-fg", warning: "text-warning-text", critical: "text-critical-text", success: "text-success-text" };
 const DAY = 86_400_000;
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
@@ -60,14 +60,7 @@ export function TodayView({ data, go }: { data: SuiteApps; go: Go }) {
         <div><h1 className="text-2xl font-semibold tracking-tight">Today</h1><p className="text-sm text-fg-secondary">{date}{first ? ` · ${hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, ${first}` : ""}</p></div>
       </div>
 
-      {figures.length > 0 && (
-        <div className="hidden grid-cols-3 overflow-hidden rounded-xl border border-border bg-surface-raised md:grid lg:grid-cols-5" role="group" aria-label="Figures to watch">
-          {figures.map(({ app, tile }) => (
-            <button key={app + tile.label} type="button" disabled={!tile.to} onClick={() => tile.to && go(app, navIdFor(data.apps, app, tile.to.collection ?? tile.to.view ?? ""))} className="grid min-w-0 gap-0.5 border-b border-r border-border px-4 py-3 text-left enabled:hover:bg-surface-hover">
-              <span className="truncate text-xs text-fg-secondary">{tile.label}</span>
-              <span className={cn("text-xl font-semibold tabular-nums", toneText[tile.tone ?? "neutral"])}>{tile.value}</span>
-            </button>))}
-        </div>)}
+      {figures.length > 0 && <Figures className="hidden md:grid" label="Figures to watch" items={figures.map(({ app, tile }) => ({ key: app + tile.label, label: tile.label, value: tile.value, tone: tile.tone ?? "neutral", quiet: (tile.tone === "warning" || tile.tone === "critical") && Number(tile.value) === 0, onSelect: tile.to ? () => go(app, navIdFor(data.apps, app, tile.to?.collection ?? tile.to?.view ?? "")) : undefined }))} />}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-4">

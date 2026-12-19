@@ -7,6 +7,7 @@ import { SlideToConfirm } from "@/components/ui/slide-to-confirm";
 import { PillTabs } from "@/components/ui/pill-tabs";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Figures } from "@/components/ui/figures";
 import { tints, tintClass } from "@/lib/tint";
 
 const meta: Meta = { title: "Foundations/Warm direction", parameters: { layout: "padded" } };
@@ -40,4 +41,13 @@ export const TodaysShift = () => (
 
 export const PhoneTabs = () => (
   <PillTabs className="max-w-sm" tabs={[{ id: "today", label: "Today", icon: Home, current: true, onSelect: () => undefined }, { id: "work", label: "Work", icon: Briefcase, onSelect: () => undefined }, { id: "chat", label: "Messages", icon: MessageSquare, onSelect: () => undefined }]} />
+);
+
+export const OverviewFigures = () => (
+  <Figures items={[
+    { key: "a", label: "Open escalations", value: 0, tone: "warning", quiet: true },
+    { key: "b", label: "Major incidents", value: 2, tone: "critical", onSelect: () => undefined },
+    { key: "c", label: "Patrols in progress", value: 3 },
+    { key: "d", label: "Compliant", value: "96%", tone: "success" },
+  ]} />
 );

@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
-import { Download } from "lucide-react";
+import { Download, Users } from "lucide-react";
+import { StatTile } from "@/components/ui/stat-tile";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/patterns/states";
 import { toast } from "@/components/ui/toast";
@@ -13,7 +14,7 @@ const longDate = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateStrin
 const percent = (value: number | null) => (value === null ? "Not enough data" : `${value}%`);
 
 function Figure({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
-  return <div className="grid gap-0.5 border-b border-r border-border px-4 py-3"><span className="text-xs text-fg-secondary">{label}</span><span className="text-xl font-semibold tabular-nums">{value}</span>{hint && <span className="text-xs text-fg-muted">{hint}</span>}</div>;
+  return <StatTile label={label} value={value} note={hint} icon={<Users />} tint="lavender" className="h-full" />;
 }
 
 /** A labelled list of counts with a proportional bar. The figures are always printed, so colour is never the only signal. */
@@ -48,7 +49,7 @@ export function PeopleReport() {
     <Page title="People reports" sub={report ? `Position at ${longDate(report.asOf)}. Totals only: no individual is named.` : "Headcount, movement, service, reporting lines and absence."} actions={<Button variant="secondary" onClick={download} disabled={!report || exporting}><Download className="size-4" aria-hidden="true" /> {exporting ? "Preparing…" : "Export CSV"}</Button>}>
       {error ? <EmptyState title="The people report could not be loaded" body={error} /> : loading && !report ? <p className="text-sm text-fg-muted">Loading…</p> : report && (
         <>
-          <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-surface-raised sm:grid-cols-3 xl:grid-cols-6" role="group" aria-label="Key figures">
+          <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6" role="group" aria-label="Key figures">
             <Figure label="Employees" value={report.headcount.total} hint={report.headcount.onboarding ? `${report.headcount.onboarding} being onboarded` : undefined} />
             <Figure label="Joiners, 12 months" value={report.movement.joiners} />
             <Figure label="Leavers, 12 months" value={report.movement.leavers} />
