@@ -13,6 +13,7 @@ import { readSettings } from "./settings";
 import { appOrigin, emailBrandFor, emailConfigured, sendTemplate } from "./email";
 import type { TemplateData, TemplateId } from "./email-templates";
 import { fieldAction } from "./field-ops";
+import { payrollAction } from "./pay-runs";
 import { accountStatus, createEmployeeAccount, resetEmployeePassword } from "./employee-accounts";
 import type { Json } from "@/lib/supabase/database.types";
 import { policyCoverage, acknowledges } from "@/domain/policy-ack";
@@ -1353,7 +1354,7 @@ async function labourCosts(ctx: Context, raw: unknown) {
 type ExportRow = { id: string; reference: string; employee_id: string | null; data: Record<string, unknown> };
 const PAGE = 1000, MAX_PAGES = 200;
 /** Reads every row of a query in stable pages. Refuses (rather than truncates) if the query fails or is unreasonably large. */
-async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message?: string } | null }>, label: string): Promise<T[]> {
+export async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message?: string } | null }>, label: string): Promise<T[]> {
   const rows: T[] = [];
   for (let n = 0; n < MAX_PAGES; n += 1) {
     const { data, error } = await page(n * PAGE, n * PAGE + PAGE - 1);
@@ -1608,7 +1609,7 @@ export async function suiteAction(ctx: Context, action: string, input: unknown):
     case "recruitment.exportCandidate": return exportCandidate(ctx, input);
     case "recruitment.eraseCandidate": return eraseCandidateAction(ctx, input);
     case "payroll.export": return exportPayroll(ctx, input);
-    default: { const handled = await fieldAction(ctx, action, input); if (handled !== undefined) return handled; throw new HttpError(404, "Unknown action."); }
+    default: { const handled = (await payrollAction(ctx, action, input)) ?? (await fieldAction(ctx, action, input)); if (handled !== undefined) return handled; throw new HttpError(404, "Unknown action."); }
   }
 }
 export type { Db };

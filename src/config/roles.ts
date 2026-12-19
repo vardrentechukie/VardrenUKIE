@@ -25,7 +25,8 @@ export type Capability =
   | "workforce.manage"  // build rosters, approve timesheets, swaps and overtime
   | "compliance.read" | "compliance.manage"
   | "recruitment"
-  | "payroll.manage"
+  | "payroll.manage"     // calculate pay runs, add adjustments, maintain rates and payroll inputs
+  | "payroll.approve"    // approve, reopen and lock a pay run, export it and import provider figures
   | "clients.read" | "clients.manage"
   | "assets.manage"
   | "patrols.manage"
@@ -64,10 +65,10 @@ export const roles: Role[] = [
   { id: "investigator", name: "Investigator", caps: [...core, "ops.supervise", "intel.read", "intel.write", "records.persons", "evidence", "reports"], qualifications: ["None"], surface: "portal" },
   { id: "hr-manager", name: "HR Manager", caps: ["ops.core", "hr.directory", "hr.manage", "hr.cases", "hr.health", "hr.sensitive", "compliance.read", "compliance.manage", "recruitment", "workforce.read", "reports"], qualifications: ["None"], surface: "portal" },
   { id: "scheduler", name: "Scheduler", caps: ["ops.core", "hr.directory", "workforce.read", "workforce.manage", "compliance.read", "clients.read", "reports", "ai.theo"], qualifications: ["None"], surface: "portal" },
-  { id: "payroll-officer", name: "Payroll Officer", caps: ["ops.core", "hr.directory", "workforce.read", "payroll.manage", "hr.sensitive", "reports", "ai.theo"], qualifications: ["None"], surface: "portal" },
+  { id: "payroll-officer", name: "Payroll Officer", caps: ["ops.core", "hr.directory", "workforce.read", "payroll.manage", "payroll.approve", "hr.sensitive", "reports", "ai.theo"], qualifications: ["None"], surface: "portal" },
   { id: "recruiter", name: "Recruiter", caps: ["ops.core", "hr.directory", "recruitment", "compliance.read", "reports"], qualifications: ["None"], surface: "portal" },
   { id: "compliance-officer", name: "Compliance Officer", caps: ["ops.core", "hr.directory", "compliance.read", "compliance.manage", "reports"], qualifications: ["None"], surface: "portal" },
-  { id: "org-admin", name: "Organisation Administrator", caps: ["ops.core", "admin", "reports", "ops.supervise", "hr.directory", "hr.manage", "workforce.read", "workforce.manage", "compliance.read", "compliance.manage", "recruitment", "payroll.manage", "clients.read", "clients.manage", "assets.manage", "patrols.manage", "documents.manage", "ai.theo"], qualifications: ["None"], surface: "portal" },
+  { id: "org-admin", name: "Organisation Administrator", caps: ["ops.core", "admin", "reports", "ops.supervise", "hr.directory", "hr.manage", "workforce.read", "workforce.manage", "compliance.read", "compliance.manage", "recruitment", "payroll.manage", "payroll.approve", "clients.read", "clients.manage", "assets.manage", "patrols.manage", "documents.manage", "ai.theo"], qualifications: ["None"], surface: "portal" },
 ];
 /** Roles that may use Theo. The server also adds the capability for coarse administrators and re-checks it on every Theo request, whatever a saved role setting says. */
 export const theoRoleIds: readonly RoleId[] = ["org-admin", "scheduler", "payroll-officer"];
