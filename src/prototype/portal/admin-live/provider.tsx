@@ -26,9 +26,9 @@ export function AdminProvider({children}:{children:React.ReactNode}){
   const setName=(name:string)=>{setSnapshot((value)=>value?{...value,organization:{...value.organization,name}}:value);setDirty(true);};
   if(!snapshot)return error?<ErrorState title="Administration unavailable" body={error} onRetry={reload}/>:<EmptyState title="Loading organisation settings…"/>;
   return <Context.Provider value={{snapshot,update,setName,dirty}}>
-    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-3">
-      <p className="flex-1 text-sm text-fg-secondary">{dirty?"Unsaved changes":"Settings saved"} · revision {snapshot.revision}</p>
-      <Button size="sm" variant="secondary" disabled={saving} onClick={()=>{if(!dirty||window.confirm("Discard unsaved administration changes and reload?"))reload();}}>Reload</Button>
+    {dirty&&<div className="sticky top-0 z-10 px-4 pt-3 sm:px-6"><div role="region" aria-label="Unsaved changes" className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-raised p-3 shadow-overlay">
+      <p className="flex-1 text-sm font-medium">Unsaved changes</p>
+      <Button size="sm" variant="secondary" disabled={saving} onClick={()=>{if(window.confirm("Discard unsaved administration changes and reload?"))reload();}}>Discard</Button>
       <Button size="sm" loading={saving} disabled={!dirty} onClick={async()=>{
         setSaving(true);
         try{
@@ -39,13 +39,13 @@ export function AdminProvider({children}:{children:React.ReactNode}){
         }catch(cause){toast({tone:"critical",title:"Settings not saved",description:cause instanceof Error?cause.message:"Retry."});}
         finally{setSaving(false);}
       }}>Save changes</Button>
-    </div>
+    </div></div>}
     <fieldset disabled={saving} className="min-w-0 border-0 p-0">{children}</fieldset>
   </Context.Provider>;
 }
 
 export function Card({title,sub,children,action}:{title?:string;sub?:string;children:React.ReactNode;action?:React.ReactNode}){
-  return <section className="grid gap-3 rounded-lg border border-border bg-surface p-4">{title&&<div className="flex items-start justify-between gap-3"><div><h2 className="text-sm font-semibold">{title}</h2>{sub&&<p className="text-xs text-fg-muted">{sub}</p>}</div>{action}</div>}{children}</section>;
+  return <section className="grid gap-3 rounded-xl bg-surface-raised p-4 shadow-xs sm:p-5">{title&&<div className="flex items-start justify-between gap-3"><div><h2 className="text-sm font-semibold">{title}</h2>{sub&&<p className="text-xs text-fg-muted">{sub}</p>}</div>{action}</div>}{children}</section>;
 }
 
 export function useAdminResource<T>(action:string){

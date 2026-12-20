@@ -71,7 +71,7 @@ export function SectionNav({ app, item }: { app: App; item: NavItem }) {
   const members = destinationApps(app, data.apps);
   const current = React.useRef<HTMLAnchorElement>(null);
   React.useEffect(() => { current.current?.scrollIntoView({ block: "nearest", inline: "center" }); }, [app.id, item.id]);
-  if (members.reduce((sum, member) => sum + member.nav.length, 0) < 2) return null;
+  if (members.reduce((sum, member) => sum + navGroups(member).reduce((count, group) => count + group.items.filter((entry) => !overviewFolded(member.id, entry, data.apps)).length, 0), 0) < 2) return null;
   return (
     <nav aria-label={`${sidebarLabel(app)} sections`} className="mx-3 mt-3 shrink-0 rounded-full bg-rail p-1.5 text-rail-foreground shadow-overlay md:mx-4">
       <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none]">

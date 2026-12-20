@@ -1,35 +1,92 @@
 "use client";
 import * as React from "react";
-import { Building2,Languages,MapPin,Users,ShieldCheck,Smartphone,ClipboardList,Tags,BellRing,GitBranch,Archive,ScrollText,Plug,Lock,MessagesSquare,Boxes } from "lucide-react";
+import { ArrowLeft, Building2, Languages, MapPin, Users, ShieldCheck, Smartphone, ClipboardList, Tags, BellRing, GitBranch, Archive, ScrollText, Plug, Lock, MessagesSquare, Boxes, ChevronRight } from "lucide-react";
 import { RestrictedState } from "@/components/patterns/states";
 import { cn } from "@/lib/utils";
+import { tintClass, type Tint } from "@/lib/tint";
 import { useVardren } from "../../store";
 import { AdminProvider } from "./provider";
-import { OrganizationSettings,TerminologySettings,PermissionsSettings,CategoriesSettings,NotificationsSettings,ApprovalsSettings,RetentionSettings,FormsSettings } from "./configuration";
-import { SitesSettings,UsersSettings,ChannelsSettings,DevicesSettings } from "./directories";
+import { OrganizationSettings, TerminologySettings, PermissionsSettings, CategoriesSettings, NotificationsSettings, ApprovalsSettings, RetentionSettings, FormsSettings } from "./configuration";
+import { SitesSettings, UsersSettings, ChannelsSettings, DevicesSettings } from "./directories";
 import { Applications } from "../../suite/applications";
-import { IntegrationsSettings,SecuritySettings,AuditSettings } from "./system";
+import { IntegrationsSettings, SecuritySettings, AuditSettings } from "./system";
 
-const sections=[
-  ["org","Organisation and officer apps",Building2,OrganizationSettings],["apps","Modules",Boxes,()=><Applications embedded/>],["terms","Terminology",Languages,TerminologySettings],
-  ["sites","Sites",MapPin,SitesSettings],["users","Users",Users,UsersSettings],["roles","Roles and permissions",ShieldCheck,PermissionsSettings],
-  ["channels","Communications",MessagesSquare,ChannelsSettings],["devices","Sessions and devices",Smartphone,DevicesSettings],
-  ["forms","Forms",ClipboardList,FormsSettings],["categories","Incident categories",Tags,CategoriesSettings],
-  ["notifications","Notification rules",BellRing,NotificationsSettings],["approvals","Approval workflows",GitBranch,ApprovalsSettings],
-  ["retention","Retention and legal holds",Archive,RetentionSettings],["audit","Audit log",ScrollText,AuditSettings],
-  ["integrations","Integrations",Plug,IntegrationsSettings],["security","Security",Lock,SecuritySettings],
-] as const;
-export function LiveAdministration(){
-  const s=useVardren();
-  const [section,setSection]=React.useState<string>("org");
-  const current=sections.find((item)=>item[0]===section)??sections[0];
-  const Content=current[3];
-  if(!s.can("admin"))return <RestrictedState reason="Only organisation administrators can manage these settings."/>;
-  return <AdminProvider><div className="mx-auto grid max-w-[1400px] gap-6 p-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:p-6">
-    <nav aria-label="Administration" className="flex gap-1 overflow-x-auto lg:grid lg:content-start lg:overflow-visible">
-      <p className="hidden px-2 pb-1 text-2xs font-semibold uppercase tracking-wide text-fg-muted lg:block">Administration</p>
-      {sections.map(([id,label,Icon])=><button key={id} onClick={()=>setSection(id)} aria-current={section===id?"page":undefined} className={cn("flex shrink-0 items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm",section===id?"bg-primary-subtle font-medium text-primary-subtle-foreground":"text-fg-secondary hover:bg-surface-hover")}><Icon className="size-4"/>{label}</button>)}
-    </nav>
-    <div className="grid min-w-0 content-start gap-5"><h1 className="text-2xl font-semibold tracking-tight">{current[1]}</h1><Content/></div>
-  </div></AdminProvider>;
+type Section = { id: string; label: string; about: string; Icon: React.ElementType; Content: React.ComponentType };
+type Group = { label: string; tint: Tint; sections: Section[] };
+
+/** Every entry is a screen that exists and saves real settings. Descriptions say what the screen does, nothing more. */
+const groups: Group[] = [
+  { label: "Your organisation", tint: "lavender", sections: [
+    { id: "org", label: "Organisation and officer apps", about: "Company name and what officers see in their app.", Icon: Building2, Content: OrganizationSettings },
+    { id: "sites", label: "Sites", about: "The sites you protect and their details.", Icon: MapPin, Content: SitesSettings },
+    { id: "apps", label: "Modules", about: "Switch the modules in your plan on or off for the whole company.", Icon: Boxes, Content: () => <Applications embedded /> },
+    { id: "terms", label: "Terminology", about: "Rename terms across the workspace to match how you work.", Icon: Languages, Content: TerminologySettings },
+  ] },
+  { label: "People and access", tint: "mint", sections: [
+    { id: "users", label: "Users", about: "Invite people, assign roles and set which sites they can reach.", Icon: Users, Content: UsersSettings },
+    { id: "roles", label: "Roles and permissions", about: "What each role is allowed to see and do.", Icon: ShieldCheck, Content: PermissionsSettings },
+    { id: "devices", label: "Sessions and devices", about: "Signed-in sessions and devices, with the option to revoke them.", Icon: Smartphone, Content: DevicesSettings },
+    { id: "security", label: "Security", about: "Authenticator verification and the protections that are always enforced.", Icon: Lock, Content: SecuritySettings },
+  ] },
+  { label: "How work runs", tint: "peach", sections: [
+    { id: "forms", label: "Forms", about: "Which forms are in use and which need approval.", Icon: ClipboardList, Content: FormsSettings },
+    { id: "categories", label: "Incident categories", about: "The categories used when logging incidents.", Icon: Tags, Content: CategoriesSettings },
+    { id: "notifications", label: "Notification rules", about: "Which events send in-app notifications.", Icon: BellRing, Content: NotificationsSettings },
+    { id: "approvals", label: "Approval workflows", about: "Who must approve each kind of record.", Icon: GitBranch, Content: ApprovalsSettings },
+    { id: "channels", label: "Communications", about: "Shared channels everyone in the company or a site can see.", Icon: MessagesSquare, Content: ChannelsSettings },
+  ] },
+  { label: "Records and connections", tint: "sky", sections: [
+    { id: "retention", label: "Retention and legal holds", about: "Retention periods, records due for review and legal holds.", Icon: Archive, Content: RetentionSettings },
+    { id: "audit", label: "Audit log", about: "An append-only record of recent organisation events.", Icon: ScrollText, Content: AuditSettings },
+    { id: "integrations", label: "Integrations", about: "Connection details for outside systems, such as rostering.", Icon: Plug, Content: IntegrationsSettings },
+  ] },
+];
+const all = groups.flatMap((group) => group.sections.map((section) => ({ ...section, tint: group.tint, group: group.label })));
+const fromHash = () => { const id = typeof window === "undefined" ? "" : window.location.hash.slice(1); return all.some((section) => section.id === id) ? id : ""; };
+
+export function LiveAdministration() {
+  const s = useVardren();
+  const [section, setSection] = React.useState("");
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the address after hydration, and follows the back button
+  React.useEffect(() => { setSection(fromHash()); const onHash = () => setSection(fromHash()); window.addEventListener("hashchange", onHash); return () => window.removeEventListener("hashchange", onHash); }, []);
+  const open = (id: string) => { history.pushState(null, "", `${window.location.pathname}${window.location.search}#${id}`); setSection(id); };
+  const home = () => { history.pushState(null, "", window.location.pathname + window.location.search); setSection(""); };
+  if (!s.can("admin")) return <RestrictedState reason="Only organisation administrators can manage these settings." />;
+  const current = all.find((item) => item.id === section);
+  return (
+    <AdminProvider>
+      <div className="grid content-start gap-5 p-4 sm:p-6">
+        {current ? (
+          <>
+            <div className="grid gap-2">
+              <button type="button" onClick={home} className="inline-flex h-9 items-center gap-1.5 justify-self-start rounded-full bg-surface-raised px-3.5 text-sm font-medium text-fg-secondary shadow-xs hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"><ArrowLeft className="size-4" aria-hidden />All settings</button>
+              <h1 className="text-2xl font-semibold tracking-tight">{current.label}</h1>
+              <p className="text-sm text-fg-secondary">{current.about}</p>
+            </div>
+            <div className="grid min-w-0 content-start gap-5"><current.Content /></div>
+          </>
+        ) : (
+          <>
+            <div><h1 className="text-2xl font-semibold tracking-tight">Settings</h1><p className="text-sm text-fg-secondary">Everything that controls how your company uses Vardren. Changes apply to the whole organisation.</p></div>
+            {groups.map((group) => (
+              <section key={group.label} aria-labelledby={`settings-${group.tint}`} className="grid gap-2.5">
+                <h2 id={`settings-${group.tint}`} className="text-xs font-semibold uppercase tracking-wide text-fg-muted">{group.label}</h2>
+                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {group.sections.map(({ id, label, about, Icon }) => (
+                    <li key={id}>
+                      <button type="button" onClick={() => open(id)} className="flex h-full w-full items-start gap-3 rounded-xl bg-surface-raised p-4 text-left shadow-xs transition-transform hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus motion-reduce:transition-none">
+                        <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-lg [&_svg]:size-5", tintClass[group.tint])}><Icon /></span>
+                        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{label}</span><span className="mt-0.5 block text-xs text-fg-secondary">{about}</span></span>
+                        <ChevronRight aria-hidden className="mt-1 size-4 shrink-0 text-fg-muted" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </>
+        )}
+      </div>
+    </AdminProvider>
+  );
 }

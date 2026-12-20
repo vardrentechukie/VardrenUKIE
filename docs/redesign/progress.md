@@ -148,3 +148,7 @@ The phone menu bar is fixed flush to the bottom edge (not floating). On phones, 
 ## Section navigation (19 December)
 
 Every application's section list is now a top bar in the same dark pill as the application rail (`SectionNav`): one scrolling row under the header on every screen size, current section highlighted and scrolled into view, groups separated by headings. It replaces the left panel and the phone "Sections" sheet. Links, permissions and the `<name> sections` landmark name are unchanged, and the content area gets the full width.
+
+## Settings (20 December)
+
+Settings opens on a landing page of tiles grouped by what they do (Your organisation, People and access, How work runs, Records and connections). Each tile opens one of the sixteen real administration screens (organisation, sites, modules, terminology, users, roles, sessions and devices, security, forms, incident categories, notification rules, approval workflows, communications, retention and legal holds, audit log, integrations); nothing was added. A section has a back button and its own address (`#users`) so it can be linked and the browser back button works. The save bar only appears when there are unsaved changes (with Discard and Save). The empty single-entry section bar is hidden. Cards use the warm style.
