@@ -7,6 +7,7 @@ import { SlideToConfirm } from "@/components/ui/slide-to-confirm";
 import { PillTabs } from "@/components/ui/pill-tabs";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { NotificationsList, type NotificationItem } from "@/components/company/notifications-view";
 import { Figures } from "@/components/ui/figures";
 import { tints, tintClass } from "@/lib/tint";
 
@@ -51,3 +52,15 @@ export const OverviewFigures = () => (
     { key: "d", label: "Compliant", value: "96%", tone: "success" },
   ]} />
 );
+
+const sample = (hoursAgo: number): string => new Date(Date.now() - hoursAgo * 3_600_000).toISOString();
+const sampleItems: NotificationItem[] = [
+  { id: "1", at: sample(1), title: "Shift change published", body: "Your shift on Friday now starts at 19:00.", tone: "info", read: false },
+  { id: "2", at: sample(3), title: "Licence expires in 14 days", body: "Renew before the expiry date to stay rostered.", tone: "warning", read: false },
+  { id: "3", at: sample(30), title: "Incident escalated", body: "An incident was raised to critical.", tone: "critical", read: true },
+  { id: "4", at: sample(60), title: "Timesheet approved", body: "Your timesheet for last week was approved.", tone: "success", read: true },
+];
+export const NotificationsPage = () => {
+  const [items, setItems] = React.useState(sampleItems);
+  return <NotificationsList items={items} onMark={(id, read) => setItems((all) => all.map((item) => (item.id === id ? { ...item, read } : item)))} onMarkAll={() => setItems((all) => all.map((item) => ({ ...item, read: true })))} />;
+};
