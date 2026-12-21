@@ -82,7 +82,7 @@ test("the officer application checks access on the server and installs on its ow
   assert.match(manifest, /scope: "\/officer\/"/);
   assert.match(manifest, /start_url: "\/officer\/home"/);
   const shell = readFileSync(join(root, "src/components/officer/shell.tsx"), "utf8");
-  for (const tab of ["Home", "Shifts", "Operations", "Chat", "Profile"]) assert.match(shell, new RegExp(`label: "${tab}"`));
+  for (const tab of ["Today", "Shifts", "Operations", "Messages", "Profile"]) assert.match(shell, new RegExp(`label: "${tab}"`));
   const proxy = readFileSync(join(root, "src/proxy.ts"), "utf8");
   assert.match(proxy, /"\/officer\/:path\*"/, "deep links under /officer must carry their path so sign-in can return to them");
 });

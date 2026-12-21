@@ -40,8 +40,9 @@ function Frame({ data, children }: { data: SuiteApps; children: React.ReactNode 
   const links = data.apps.flatMap((app) => app.nav.filter((item) => !item.hidden).map((item) => `${app.id}/${item.id}`));
   return <>
     <SecureAccess identity={data.user.name} organisation={data.organization.name} onUnlocked={() => { setEpoch((value) => value + 1); router.refresh(); }} onSignOut={leave} onSwitchAccount={leave} />
-    <OfficerShell organisation={data.organization.name} person={data.user.name} links={links} onSignOut={leave}>
+    <OfficerShell organisation={data.organization.name} links={links} onSignOut={leave}>
       <React.Fragment key={epoch}>{children}</React.Fragment>
     </OfficerShell>
   </>;
 }
+

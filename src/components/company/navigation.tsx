@@ -24,7 +24,8 @@ const SIDEBAR_KEY = "vardren:sidebar";
  * The application rail: a floating dark pill of icons (labels on hover, focus and in the accessible name). The current application is the highlighted circle.
  * "Show labels" widens it for people who prefer words, and the choice is remembered. Tablets always keep the icon pill.
  */
-export function Sidebar({ app }: { app: App | null }) {
+export type RailEntry = { key: string; label: string; Icon: React.ElementType; current: boolean; href: string };
+export function Sidebar({ app, officerNavigation }: { app: App | null; officerNavigation?: readonly RailEntry[] }) {
   const { data, hrefFor, platformAdmin } = useCompany();
   const [expanded, setExpanded] = React.useState(true);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the saved preference after hydration
@@ -39,15 +40,17 @@ export function Sidebar({ app }: { app: App | null }) {
     </Link>
   );
   const admin = data.apps.find((entry) => entry.id === "admin");
+  const homeHref = officerNavigation ? "/officer/home" : hrefFor(null);
   return (
     <aside aria-label="Applications" className="hidden shrink-0 md:flex">
       <div className={cn("flex w-16 flex-col items-center gap-1 rounded-[28px] bg-rail px-2.5 py-4 text-rail-foreground shadow-xs", expanded && "lg:w-60 lg:items-stretch lg:px-3")}>
-        <Link href={hrefFor(null)} aria-label="Vardren, Today" className={cn("mb-3 flex h-9 shrink-0 items-center justify-center rounded-full", expanded && "lg:justify-start lg:px-2")}>
+        <Link href={homeHref} aria-label="Vardren, Today" className={cn("mb-3 flex h-9 shrink-0 items-center justify-center rounded-full", expanded && "lg:justify-start lg:px-2")}>
           <Image src="/brand/vardren-mark.png" alt="" width={30} height={23} className={cn("h-[23px] w-[30px]", expanded && "lg:hidden")} />
           <span className={cn("hidden", expanded && "lg:inline-flex")}><Wordmark tone="auto" height={24} /></span>
         </Link>
         <nav aria-label="Applications" className={cn("flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none]", expanded && "lg:items-stretch")}>
-          {row("home", "Today", Home, !app, hrefFor(null))}
+          {officerNavigation ? officerNavigation.map((entry) => row(entry.key, entry.label, entry.Icon, entry.current, entry.href)) : <>
+          {row("home", "Today", Home, !app, homeHref)}
           {sidebarAreas.map((area) => {
             const list = area.apps.map((id) => data.apps.find((entry) => entry.id === id)).filter((entry): entry is App => !!entry && !foldedIntoLead(entry.id, data.apps));
             if (!list.length) return null;
@@ -57,9 +60,9 @@ export function Sidebar({ app }: { app: App | null }) {
                 {list.map((entry) => row(entry.id, sidebarLabel(entry), iconFor(entry.icon), inDestination(entry, app), hrefFor(entry.id, entryNav(entry))))}
               </div>
             );
-          })}
+          })}</>}
         </nav>
-        {(admin || platformAdmin) && <div className={cn("mt-1.5 flex flex-col items-center gap-0.5", expanded && "lg:items-stretch")}>
+        {!officerNavigation && (admin || platformAdmin) && <div className={cn("mt-1.5 flex flex-col items-center gap-0.5", expanded && "lg:items-stretch")}>
           {admin && row("admin", sidebarLabel(admin), iconFor(admin.icon), app?.id === "admin", hrefFor("admin", entryNav(admin)))}
           {platformAdmin && row("platform-admin", "Platform admin", ShieldCheck, false, "/admin")}
         </div>}
@@ -113,6 +116,11 @@ export function MobileBar({ app, onMenu, onNew, onSearch }: { app: App | null; o
     messages ? { id: "messages", label: "Messages", icon: MessagesSquare, href: hrefFor("communications", entryNav(messages)), current: app?.id === "communications" } : { id: "search2", label: "Search", icon: Search, onSelect: onSearch },
     { id: "menu", label: "Menu", icon: Menu, onSelect: onMenu, current: !!app && app.id !== "workplace" && app.id !== "communications" },
   ];
+  return <WorkspaceMobileBar tabs={tabs} />;
+}
+
+/** The same responsive navigation control for the company and frontline workspaces. */
+export function WorkspaceMobileBar({ tabs }: { tabs: readonly PillTab[] }) {
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-[var(--z-nav)] rounded-t-[28px] bg-nav pb-[env(safe-area-inset-bottom)] text-nav-foreground shadow-[0_-8px_28px_-14px_rgb(0_0_0/0.35)] md:hidden">
       <ul className="grid grid-cols-5 items-end px-2 pt-1">
@@ -162,3 +170,4 @@ export function NewSheet({ open, onOpenChange, data, onNew }: { open: boolean; o
     </Drawer>
   );
 }
+
