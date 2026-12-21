@@ -1,6 +1,5 @@
 import "server-only";
 import { appOrigin, emailBrandFor, sendTemplate } from "./email";
-import { isCompanyAddress } from "@/domain/tenant-address";
 import {notifyOrganization} from "./notifications";
 import { chatAction, dbOf } from "./chat";
 import { randomBytes } from "node:crypto";
@@ -11,8 +10,7 @@ import type { Incident } from "@/services/mock/data/ops";
 import type { Json } from "@/lib/supabase/database.types";
 import { collectionKey } from "@/lib/collection-merge";
 import { context, organizations, canReadRecord, assertWrite, requireCapability, requireApproval, can, audit, type Context } from "./context";
-import { requireLocalUser, provisionIdentity, HttpError } from "./auth-session";
-import { database } from "./database";
+import { HttpError } from "./auth-session";
 import { evidenceList } from "./evidence";
 import { documentFileUnchanged } from "./document-integrity";
 import { documentSchema } from "@/domain/document";
@@ -200,21 +198,8 @@ async function syncCollection(ctx: Context, raw: unknown) {
 export async function workspaceAction(headers: Headers, action: string, input: unknown, organizationId?: string): Promise<unknown> {
   if (action.startsWith("access.")) return accessAction(headers, action, input);
   if (action === "session.organizations") return organizations(headers);
-  if (action === "session.createOrganization") {
-    const body = z.object({ name: z.string().trim().min(2).max(120), slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(120) }).parse(input);
-    if (!isCompanyAddress(body.slug)) throw new HttpError(400, "That company name is reserved or not a valid web address. Use 2 to 63 letters, numbers and hyphens.");
-    const { user } = await requireLocalUser(headers);
-    await provisionIdentity(user);
-    const db = database();
-    const { data: existing, error: lookupError } = await db.from("organizations").select("id, created_by").eq("slug", body.slug).maybeSingle();
-    check(lookupError);
-    if (existing && existing.created_by !== user.id) throw new HttpError(409, "This organization code is already in use.");
-    const id = existing?.id ?? crypto.randomUUID();
-    if (!existing) { const { error } = await db.from("organizations").insert({ id, ...body, created_by: user.id }); check(error); }
-    const { error } = await db.from("organization_members").upsert({ organization_id: id, user_id: user.id, role: "admin" }, { onConflict: "organization_id,user_id", ignoreDuplicates: true });
-    check(error);
-    return id;
-  }
+  // Companies are created only by Vardren platform administrators (see platform.createCompany). Nobody creates one for themselves.
+  if (action === "session.createOrganization") throw new HttpError(403, "Companies are created by Vardren. Contact your administrator if you require access.", { code: "REGISTRATION_CLOSED" });
   if (action === "session.bootstrap") return bootstrap(headers, organizationId);
   const ctx = await context(headers, organizationId);
   if (action.startsWith("chat.")) return chatAction(ctx, action, input);

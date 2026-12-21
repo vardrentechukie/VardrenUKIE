@@ -6,7 +6,7 @@ import { modules } from "./modules";
 const columns = [
   { title: "Frontline", links: modules.filter((m) => m.group === "frontline").map((m) => [m.name, `/modules/${m.slug}`] as const) },
   { title: "Workforce and business", links: modules.filter((m) => m.group !== "frontline").map((m) => [m.name, `/modules/${m.slug}`] as const) },
-  { title: "Company", links: [["Platform", "/platform"], ["Pricing", "/pricing"], ["Security", "/security"], ["Book a demo", "/contact"], ["Sign in", "/login"]] as const },
+  { title: "Company", links: [["Platform", "/platform"], ["Pricing", "/pricing"], ["Security", "/security"], ["Request a demo", "/contact?reason=demo"], ["Contact sales", "/contact?reason=sales"], ["Sign in", "/login"]] as const },
 ];
 
 export function SiteFooter() {

@@ -7,6 +7,7 @@ import { trustedClientIpHeaders } from "./client-ip.ts";
 import { describeAuthFailure } from "./diagnose.ts";
 import { trustedOrigins } from "./origins.ts";
 import { signupReservedForPlatform } from "./platform-admins.ts";
+import { registrationClosedMessage, registrationRefused } from "./registration.ts";
 import { breachCheckEnabled, breachCheckedPaths, isBreachedPassword } from "./breached-passwords.ts";
 import { describeDevice, isNewDevice } from "./device.ts";
 
@@ -96,7 +97,6 @@ export async function createLocalAuth(connectionString: string, secret: string, 
       enabled: true, storage: "database", window: 60, max: 60,
       customRules: {
         "/sign-in/email": { window: 60, max: 5 },
-        "/sign-up/email": { window: 3600, max: 3 },
         "/two-factor/*": { window: 60, max: 5 },
       },
     },
@@ -133,6 +133,9 @@ export async function createLocalAuth(connectionString: string, secret: string, 
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // No public registration. A request that arrived over HTTP (ctx.request is set) may never create an account; only Vardren's own
+        // invitation activation, which calls the API from the server after checking the invitation, gets through.
+        if (registrationRefused(ctx.path, Boolean(ctx.request))) throw new APIError("FORBIDDEN", { message: registrationClosedMessage });
         if ((breachCheckedPaths as readonly string[]).includes(ctx.path) && breachCheckEnabled()) {
           const body = (ctx.body ?? {}) as { password?: unknown; newPassword?: unknown };
           const chosen = typeof body.newPassword === "string" ? body.newPassword : typeof body.password === "string" ? body.password : "";

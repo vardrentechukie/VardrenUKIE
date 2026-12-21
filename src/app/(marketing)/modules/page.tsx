@@ -12,7 +12,7 @@ export default function ModulesPage() {
   return (
     <>
       <PageHero eyebrow={<Eyebrow>Ten modules, one platform</Eyebrow>} title="Everything a security operation runs on." lead="Start with the modules you need and add the rest when you are ready. They all share the same people, sites and records, so nothing is typed twice.">
-        <div className="mt-10 flex flex-wrap gap-3"><ButtonLink href="/contact" arrow>Book a demo</ButtonLink><ButtonLink href="/pricing" variant="secondaryLight">How pricing works</ButtonLink></div>
+        <div className="mt-10 flex flex-wrap gap-3"><ButtonLink href="/contact" arrow>Request a demo</ButtonLink><ButtonLink href="/pricing" variant="secondaryLight">How pricing works</ButtonLink></div>
       </PageHero>
       <Section><ModuleGroups headingLevel="h2" /></Section>
       <CtaBand />

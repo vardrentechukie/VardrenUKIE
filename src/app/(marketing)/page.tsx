@@ -78,7 +78,7 @@ export default function Home() {
             <Heading as="h1" className="mt-7"><span id="hero-title">Your workforce. Your operations. <Highlight>One platform.</Highlight></span></Heading>
             <Lead className="mx-auto mt-7 max-w-2xl">Vardren brings rostering, HR, compliance, frontline security operations and command and control together, so the people you deploy and the work they do live in one record.</Lead>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <ButtonLink href="/contact" arrow>Book a demo</ButtonLink>
+              <ButtonLink href="/contact" arrow>Request a demo</ButtonLink>
               <ButtonLink href="#modules" variant="secondaryLight">Explore the modules</ButtonLink>
             </div>
           </div>

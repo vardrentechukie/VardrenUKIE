@@ -38,7 +38,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
         lead={m.intro}
       >
         <div className="mt-10 flex flex-wrap gap-3">
-          <ButtonLink href={`/contact?module=${m.slug}`} arrow>Book a {m.name} demo</ButtonLink>
+          <ButtonLink href={`/contact?module=${m.slug}`} arrow>Request a {m.name} demo</ButtonLink>
           <ButtonLink href="/platform" variant="secondaryLight">See the whole platform</ButtonLink>
         </div>
       </PageHero>

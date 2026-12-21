@@ -1,9 +1,9 @@
 "use client";
 import * as React from "react";
-import { Building2, KeyRound, ShieldCheck, Smartphone, MapPin, ArrowRight, Check, Mail, Lock, Loader2, UserRound } from "lucide-react";
-import { AuthShell, Back, CheckingSession, Head, Notice, PasswordInput, StepPanel, StepRail } from "./auth-shell";
+import { Building2, KeyRound, ShieldCheck, Smartphone, MapPin, ArrowRight, Check, Lock, Loader2 } from "lucide-react";
+import { AccessNotice, AuthShell, Back, CheckingSession, Head, Notice, PasswordInput, StepPanel, StepRail } from "./auth-shell";
 import { isOfficeRole } from "./office-role";
-import { emailProblem, firstInvalidStep, passwordChecks, signupStepLabels, signupSteps, slugify, suggestSiteCode, validateSignupStep, type SignupDraft, type SignupField, type SignupStep, type StepErrors } from "@/domain/auth-steps";
+import { emailProblem, passwordChecks, suggestSiteCode } from "@/domain/auth-steps";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,6 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { roles } from "@/config/roles";
 import { services, dataSource } from "@/services";
-import { afterSignupFailure } from "@/domain/signup-outcome";
 import { OrganizationSelectionRequired, MfaEnrollmentRequired, PasswordChangeRequired, TemporaryPasswordExpired, type WorkspaceSession } from "@/services/contracts";
 import { AuthenticatorEnrolment } from "./authenticator-enrolment";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -20,7 +19,7 @@ import { useVardren, D } from "./store";
 import { applyWorkspaceSession } from "./apply-login";
 import { loadLaunchChecklist } from "./onboarding/api";
 
-type Step = "org" | "email" | "password" | "mfa" | "device" | "site" | "recover" | "recover-sent" | "recover-update" | "signup" | "signup-sent" | "locked" | "change-password";
+type Step = "org" | "email" | "password" | "mfa" | "device" | "site" | "recover" | "recover-sent" | "recover-update" | "locked" | "change-password";
 
 export function AuthFlow() {
   const s = useVardren();
@@ -32,7 +31,6 @@ export function AuthFlow() {
   const [pw, setPw] = React.useState("");
   const [code, setCode] = React.useState("");
   const [mfaFactorId, setMfaFactorId] = React.useState<string>();
-  const [newAccount, setNewAccount] = React.useState(false);
   const [recoveryCodes, setRecoveryCodes] = React.useState<string[]>([]);
   const [recoveryCode, setRecoveryCode] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -41,12 +39,6 @@ export function AuthFlow() {
   const authInteraction = React.useRef(false);
   const [err, setErr] = React.useState<string | null>(null);
   const [remember, setRemember] = React.useState(false);
-  const [fullName, setFullName] = React.useState("");
-  const [signupErrors,setSignupErrors]=React.useState<StepErrors>({});
-  const clearSignupError=(field:SignupField)=>setSignupErrors((errors)=>({...errors,[field]:undefined}));
-  const [signupStep, setSignupStep] = React.useState<SignupStep>("you");
-  const [passwordAgain, setPasswordAgain] = React.useState("");
-  const [codeEdited, setCodeEdited] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
   // Why the person is back at sign-in, when they were sent here (for example after being idle).
   const [leftBecause, setLeftBecause] = React.useState<{ title: string; body: string } | null>(null);
@@ -59,8 +51,6 @@ export function AuthFlow() {
   const [recovered, setRecovered] = React.useState(false);
   const [codesSaved, setCodesSaved] = React.useState(false);
   const [codesCopied, setCodesCopied] = React.useState(false);
-  const [organizationName, setOrganizationName] = React.useState("");
-  const [organizationCode, setOrganizationCode] = React.useState("");
   const [newPassword, setNewPassword] = React.useState("");
   const [tempPassword, setTempPassword] = React.useState("");
   const [newPasswordAgain, setNewPasswordAgain] = React.useState("");
@@ -94,16 +84,6 @@ export function AuthFlow() {
   const loginTrail: Record<string, number> = dataSource === "mock" ? { org: 0, email: 1, password: 1, mfa: 2, device: 2, site: 3 } : { email: 0, password: 1, mfa: 2, org: 2, device: 2, site: 3 };
   const loginLabels = dataSource === "mock" ? ["Organisation", "Sign in", "Verify", s.terms.site] : ["Email", "Password", "Verify", s.terms.site];
   const progress = loginTrail[step] ?? -1;
-  const draft: SignupDraft = { fullName, email: id, password: pw, passwordAgain, organizationName, organizationCode };
-  const nextSignupStep = (event?: React.FormEvent) => {
-    event?.preventDefault();
-    const errors = validateSignupStep(signupStep, draft);
-    setSignupErrors(errors); setErr(null);
-    if (Object.keys(errors).length) { document.getElementById("signup-" + Object.keys(errors)[0])?.focus(); return; }
-    if (signupStep === "review") { void createAccount(); return; }
-    setSignupStep(signupSteps[signupSteps.indexOf(signupStep) + 1]);
-  };
-  const backSignupStep = () => { setErr(null); setSignupErrors({}); const index = signupSteps.indexOf(signupStep); if (index === 0) setStep("email"); else setSignupStep(signupSteps[index - 1]); };
   const continueWithEmail = (event: React.FormEvent) => {
     event.preventDefault();
     const problem = emailProblem(id);
@@ -199,26 +179,6 @@ export function AuthFlow() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
 
-  const createAccount = async () => {
-    const invalid = firstInvalidStep(draft);
-    if (invalid) { setSignupStep(invalid); setSignupErrors(validateSignupStep(invalid, draft)); return; }
-    setBusy(true); setErr(null);
-    try {
-      const setup = { email: id.trim().toLowerCase(), name: organizationName.trim(), slug: organizationCode.trim().toLowerCase() };
-      localStorage.setItem("vardren.pending-organization-setup", JSON.stringify(setup));
-      const result = await services.session.signUp({ email: id, password: pw, fullName });
-      setRecoveryCodes(result.recoveryCodes ?? []);
-      if (result.recoveryWarning) setErr(result.recoveryWarning);
-      if (result.needsEmailConfirmation) { setStep("signup-sent"); return; }
-      const signedIn = await services.session.signIn({ email: id, password: pw });
-      if ("requiresMfa" in signedIn) { setMfaFactorId("local"); setStep("mfa"); }
-      else { applyLogin(signedIn); s.setAuthenticatedRoleId("org-admin"); if (D.sites.length >= 1) finish(D.sites[0].id); else setStep("site"); }
-    } catch (error) {
-      // The account and organisation exist; the workspace stays closed until an authenticator is enrolled. That is the next step, not a failure.
-      if (afterSignupFailure(error) === "enrol-authenticator") { setErr(null); setNewAccount(true); setStep("device"); }
-      else setErr(error instanceof Error ? error.message : "Could not create the account.");
-    } finally { setBusy(false); }
-  };
   const addFirstSite = async () => {
     setSavingSite(true); setSiteError(null);
     try {
@@ -229,23 +189,19 @@ export function AuthFlow() {
     finally { setSavingSite(false); }
   };
 
-  const openSignup = () => { setErr(null); setSignupErrors({}); setSignupStep("you"); setStep("signup"); };
-  const openSignin = () => { setErr(null); setStep("email"); };
-  const mode = dataSource === "api" && (step === "email" || (step === "signup" && signupStep === "you")) ? (step === "signup" ? "signup" : "signin") : undefined;
   const field = "h-12 text-base";
 
   return (
     <div onClickCapture={()=>{authInteraction.current=true;}} onChangeCapture={()=>{authInteraction.current=true;}} className="h-full">
-      <AuthShell mode={checking ? undefined : mode} onMode={(next) => (next === "signup" ? openSignup() : openSignin())}>
+      <AuthShell>
         {checking ? <CheckingSession /> : <>
           {progress >= 0 && <StepRail labels={loginLabels} current={progress} />}
-          {step === "signup" && <StepRail labels={signupSteps.map((item) => signupStepLabels[item])} current={signupSteps.indexOf(signupStep)} />}
 
           {step === "org" && <StepPanel key="org">
             <Head Icon={Building2} title={dataSource === "api" ? "Choose your organisation" : "Sign in to Vardren"} body={dataSource === "api" ? "Your account belongs to more than one organisation. Choose the one to open." : "Choose your organisation. Your administrator may have set this up for you."} />
             {(() => {
               const options = dataSource === "api" ? availableOrganizations.map((item) => ({ id: item.id, name: item.name, meta: item.slug })) : [{ id: "meridian", name: D.ORG.name, meta: "meridian.vardren.app" }, { id: "harbour", name: "Harbour Point Facilities", meta: "harbourpoint.vardren.app" }];
-              if (!options.length) return <Notice tone="info" title="No organisations found">This account is not a member of any organisation yet. Ask your administrator for an invitation, or set up a new organisation.</Notice>;
+              if (!options.length) return <Notice tone="info" title="No organisations found">This account is not a member of any organisation yet. Contact your administrator if you require access.</Notice>;
               return <div className="grid gap-2" role="radiogroup" aria-label="Organisations">{options.map((o) => (
                 <button key={o.id} type="button" role="radio" aria-checked={org === o.id} onClick={() => setOrg(o.id)} className={cn("flex min-h-16 items-center gap-3 rounded-2xl border p-3 text-left transition-colors", org === o.id ? "border-primary bg-primary-subtle/60 ring-1 ring-primary" : "border-border bg-surface hover:border-border-strong")}>
                   <span className="grid size-10 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{o.name[0]}</span>
@@ -267,7 +223,7 @@ export function AuthFlow() {
             <Field label="Work email" htmlFor="signin-email" required error={err ?? undefined}><Input id="signin-email" className={field} type="email" inputMode="email" autoFocus value={id} onChange={(e) => { setId(e.target.value); setErr(null); }} autoComplete="username" placeholder="name@organisation.com" aria-invalid={!!err} /></Field>
             <Button type="submit" size="lg" block>Continue <ArrowRight aria-hidden /></Button>
             {dataSource === "mock" && <button type="button" className="text-center text-xs text-fg-muted underline-offset-2 hover:underline" onClick={() => setStep("locked")}>Preview: locked account state</button>}
-            {dataSource === "api" && <p className="text-center text-sm text-fg-secondary">New to Vardren? <button type="button" className="font-semibold text-link hover:underline" onClick={openSignup}>Set up your organisation</button></p>}
+            {dataSource === "api" && <AccessNotice />}
           </StepPanel>}
 
           {step === "password" && <StepPanel key="password" onSubmit={(event) => { event.preventDefault(); void signIn(); }}>
@@ -290,48 +246,6 @@ export function AuthFlow() {
             <Button type="submit" size="lg" block loading={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
           </StepPanel>}
 
-          {step === "signup" && <StepPanel key={"signup-" + signupStep} onSubmit={nextSignupStep}>
-            <Back onClick={backSignupStep} label={signupStep === "you" ? "Back to sign in" : "Back"} />
-            {signupStep === "you" && <>
-              <Head Icon={UserRound} eyebrow="Create your organisation" title="Let's start with you" highlight="you" body="You become the first administrator. Invite the rest of your team once you are in." />
-              <Field label="Your name" htmlFor="signup-fullName" required error={signupErrors.fullName}><Input id="signup-fullName" className={field} autoFocus value={fullName} onChange={(e) => { setFullName(e.target.value); clearSignupError("fullName"); }} autoComplete="name" aria-invalid={!!signupErrors.fullName} /></Field>
-              <Field label="Work email" htmlFor="signup-email" required hint="You will sign in with this address." error={signupErrors.email}><Input id="signup-email" className={field} type="email" inputMode="email" value={id} onChange={(e) => { setId(e.target.value); clearSignupError("email"); }} autoComplete="email" aria-invalid={!!signupErrors.email} /></Field>
-            </>}
-            {signupStep === "password" && <>
-              <Head Icon={Lock} title="Choose a password" highlight="password" body="Use a long passphrase you do not use anywhere else." />
-              <input type="email" value={id} autoComplete="username" readOnly hidden />
-              <Field label="Password" htmlFor="signup-password" required error={signupErrors.password}><PasswordInput id="signup-password" autoFocus value={pw} onChange={(value) => { setPw(value); clearSignupError("password"); clearSignupError("passwordAgain"); }} autoComplete="new-password" shown={showPassword} onToggle={() => setShowPassword((value) => !value)} invalid={!!signupErrors.password} /></Field>
-              <Field label="Confirm password" htmlFor="signup-passwordAgain" required error={signupErrors.passwordAgain}><PasswordInput id="signup-passwordAgain" value={passwordAgain} onChange={(value) => { setPasswordAgain(value); clearSignupError("passwordAgain"); }} autoComplete="new-password" shown={showPassword} onToggle={() => setShowPassword((value) => !value)} invalid={!!signupErrors.passwordAgain} /></Field>
-              <PasswordStrength checks={passwordChecks(pw, passwordAgain)} />
-              <Notice tone="info">After your account is created you will see recovery codes once. Save them: they are the only way back in if you forget your password.</Notice>
-            </>}
-            {signupStep === "organisation" && <>
-              <Head Icon={Building2} title="Your organisation" highlight="organisation" body="The company your team works for. Its settings can be changed later in Administration." />
-              <Field label="Organisation name" htmlFor="signup-organizationName" required error={signupErrors.organizationName}><Input id="signup-organizationName" className={field} autoFocus value={organizationName} onChange={(e) => { setOrganizationName(e.target.value); clearSignupError("organizationName"); if (!codeEdited) { setOrganizationCode(slugify(e.target.value)); clearSignupError("organizationCode"); } }} autoComplete="organization" aria-invalid={!!signupErrors.organizationName} /></Field>
-              <Field label="Organisation code" htmlFor="signup-organizationCode" required hint="Letters, numbers and hyphens. Used in your organisation's sign-in address." error={signupErrors.organizationCode}>
-                <div className="flex h-12 items-center overflow-hidden rounded-2xl border border-border-strong bg-surface focus-within:border-focus focus-within:ring-4 focus-within:ring-focus/20">
-                  <span className="hidden h-full items-center border-r border-border bg-surface-sunken px-3 font-mono text-sm text-fg-muted sm:flex" aria-hidden>vardren.app/</span>
-                  <input id="signup-organizationCode" value={organizationCode} onChange={(e) => { setCodeEdited(true); setOrganizationCode(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-")); clearSignupError("organizationCode"); }} placeholder="northgate-security" autoCapitalize="none" spellCheck={false} aria-invalid={!!signupErrors.organizationCode} className="h-full min-w-0 flex-1 bg-transparent px-3 font-mono text-base outline-none" />
-                </div>
-              </Field>
-            </>}
-            {signupStep === "review" && <>
-              <Head Icon={ShieldCheck} title="Check and create" highlight="create" body="Make sure these are right. You become the organisation's first administrator." />
-              <dl className="grid min-w-0 grid-cols-1 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface text-sm">
-                {([["you", "Name", fullName], ["you", "Email", id], ["password", "Password", "•".repeat(Math.min(pw.length, 16))], ["organisation", "Organisation", organizationName], ["organisation", "Code", organizationCode]] as const).map(([target, label, value]) => (
-                  <div key={label} className="flex min-w-0 items-center gap-3 px-4 py-3"><dt className="w-20 shrink-0 text-fg-muted sm:w-24">{label}</dt><dd className="min-w-0 flex-1 truncate font-medium">{value}</dd><button type="button" className="shrink-0 rounded-full px-2 py-1 font-medium text-link hover:bg-surface-hover" onClick={() => setSignupStep(target)}>Edit<span className="sr-only"> {label}</span></button></div>
-                ))}
-              </dl>
-            </>}
-            {err && <Notice title={signupStep === "review" ? "The account was not created" : undefined}>{err}</Notice>}
-            <Button type="submit" size="lg" block loading={busy}>{signupStep === "review" ? (busy ? "Creating your organisation…" : "Create account") : <>Continue <ArrowRight aria-hidden /></>}</Button>
-          </StepPanel>}
-
-          {step === "signup-sent" && <StepPanel key="signup-sent">
-            <Head Icon={Mail} title="Confirm your email" body="Use the link in your email, then sign in on this device to finish setting up your organisation and first site." />
-            <Button variant="secondary" size="lg" block onClick={() => setStep("email")}>Back to sign in</Button>
-          </StepPanel>}
-
           {step === "mfa" && <StepPanel key="mfa" onSubmit={(event) => { event.preventDefault(); void verifyCode(); }}>
             <Back onClick={() => setStep("email")} />
             <Head Icon={ShieldCheck} title="Verify it's you" body="Enter the 6-digit code from your authenticator app." />
@@ -342,7 +256,7 @@ export function AuthFlow() {
           </StepPanel>}
 
           {step === "device" && (dataSource === "api" ? <StepPanel key="device">
-            <Head Icon={ShieldCheck} title="Set up your authenticator" body={newAccount ? "Your account and organisation have been created. Before the workspace opens, link an authenticator app. Two-step sign-in is required for every Vardren account." : "Two-step sign-in is required for every Vardren account. Link an authenticator app before you can open the workspace."}/>
+            <Head Icon={ShieldCheck} title="Set up your authenticator" body="Two-step sign-in is required for every Vardren account. Link an authenticator app before you can open the workspace."/>
             <AuthenticatorEnrolment onComplete={async()=>{applyLogin(await services.session.currentWorkspace());setStep("site");}}/>
             {err && <Notice>{err}</Notice>}
           </StepPanel> : <StepPanel key="device">

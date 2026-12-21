@@ -68,17 +68,8 @@ async function finishSignIn(email: string, organizationId?: string): Promise<Wor
     if (!match) throw new Error("This account does not have access to that company.");
     chosen = match.id;
   }
-  const raw = localStorage.getItem("vardren.pending-organization-setup");
-  if (!organizations.length && raw) {
-    let setup: { email: string; name: string; slug: string };
-    try { setup = JSON.parse(raw); } catch { localStorage.removeItem("vardren.pending-organization-setup"); throw new Error("Please start organization setup again."); }
-    if (setup.email === email.trim().toLowerCase()) {
-      chosen = await rpc<string>("session.createOrganization", { name: setup.name, slug: setup.slug });
-      sessionStorage.setItem(selectionKey, chosen);
-      await rememberOrganisation(chosen);
-      localStorage.removeItem("vardren.pending-organization-setup");
-    }
-  }
+  // A leftover setup request from the retired self-service sign-up is discarded: companies are created only by Vardren.
+  localStorage.removeItem("vardren.pending-organization-setup");
   if (!chosen && organizations.length > 1) throw new OrganizationSelectionRequired(organizations);
   if (chosen) { sessionStorage.setItem(selectionKey, chosen); await rememberOrganisation(chosen); }
   else { sessionStorage.removeItem(selectionKey); await rememberOrganisation(null); }
@@ -111,16 +102,6 @@ export const apiServices: VardrenServices = {
       if (!current.data) throw new Error("Sign in to Vardren.");
       return finishSignIn(current.data.user.email,organizationId??selectedOrganization());
     },
-    async signUp({ email, password, fullName }) {
-      const { error } = await authClient.signUp.email({ email: email.trim(), password, name: fullName.trim() });
-      if (error) throw new Error(authErrorMessage(error, "Account setup failed."));
-      try {
-        const recoveryCodes = await rpc<string[]>("session.recoveryCodes");
-        return { needsEmailConfirmation: false, recoveryCodes };
-      } catch {
-        return { needsEmailConfirmation:false, recoveryWarning:"Your account was created. Generate recovery codes from Account security after signing in." };
-      }
-    },
     async verifyMfa({ code }) {
       const { error } = await authClient.twoFactor.verifyTotp({ code, trustDevice: false });
       if (error) throw new Error(error.message ?? "Verification failed.");
@@ -141,7 +122,6 @@ export const apiServices: VardrenServices = {
     currentSite: () => rpc("session.currentSite"),
     currentShift: () => rpc("session.currentShift"),
     sites: () => rpc("session.sites"),
-    createOrganization: (input) => rpc("session.createOrganization", input),
     createSite: (input) => rpc("session.createSite", input),
     async loadOperationalData() { const session = await rpc<WorkspaceSession>("session.bootstrap"); return { incidents: session.incidents, evidence: session.evidence }; },
   },

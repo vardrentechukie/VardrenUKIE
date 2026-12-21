@@ -30,7 +30,7 @@ export default function PlatformPage() {
   return (
     <>
       <PageHero eyebrow={<Eyebrow>The platform</Eyebrow>} title={<>One platform for <Highlight>the whole operation.</Highlight></>} lead="Officers, control rooms, managers and clients each get a view built for their job. Underneath, they all read and write the same record.">
-        <div className="mt-10 flex flex-wrap gap-3"><ButtonLink href="/contact" arrow>Book a demo</ButtonLink><ButtonLink href="/modules" variant="secondaryLight">Browse the modules</ButtonLink></div>
+        <div className="mt-10 flex flex-wrap gap-3"><ButtonLink href="/contact" arrow>Request a demo</ButtonLink><ButtonLink href="/modules" variant="secondaryLight">Browse the modules</ButtonLink></div>
       </PageHero>
 
       <Section labelledBy="surfaces-title">

@@ -20,8 +20,6 @@ export interface SessionService {
   signIn(input: { email: string; password: string; organizationId?: string;rememberMe?:boolean }): Promise<SignInResult>;
   currentWorkspace(organizationId?: string): Promise<WorkspaceSession>;
   loadOperationalData(): Promise<{ incidents: Incident[]; evidence: Evidence[] }>;
-  signUp(input: { email: string; password: string; fullName: string }): Promise<{ needsEmailConfirmation: boolean; recoveryCodes?: string[]; recoveryWarning?: string }>;
-  createOrganization(input: { name: string; slug: string }): Promise<string>;
   createSite(input: { name: string; code: string; region?: string; address?: string }): Promise<Site>;
   verifyMfa(input: { factorId: string; code: string }): Promise<void>;
   signOut(): Promise<void>;

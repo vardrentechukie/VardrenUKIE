@@ -17,8 +17,7 @@ import { useDevice } from "@/lib/use-device";
 
 export const TAGLINE = ["Your workforce.", "Your operations.", "One platform."] as const;
 
-type Mode = "signin" | "signup";
-type ShellProps = { mode?: Mode; onMode?: (mode: Mode) => void; children: React.ReactNode; footer?: React.ReactNode };
+type ShellProps = { children: React.ReactNode; footer?: React.ReactNode };
 
 /**
  * Two separate designs, chosen from the device:
@@ -53,8 +52,8 @@ function LogoChip({ height, href }: { height: number; href?: string }) {
     : <span className={chip}>{logo}</span>;
 }
 
-function PhoneAuthShell({ mode, onMode, children, footer }: ShellProps) {
-  const intro = Boolean(mode);
+function PhoneAuthShell({ children, footer }: ShellProps) {
+  const intro = true;
   return (
     <div className="mk-auth relative flex h-full flex-col overflow-hidden bg-(--mk-yellow)">
       <header className={cn("relative z-10 flex shrink-0 flex-col items-start gap-4 px-6 pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.75rem))] transition-all duration-300", intro ? "pb-7" : "pb-5")}>
@@ -63,7 +62,6 @@ function PhoneAuthShell({ mode, onMode, children, footer }: ShellProps) {
       </header>
       <main className="relative z-10 flex min-h-0 flex-1 flex-col rounded-t-[32px] bg-white px-5 pt-2.5 text-fg animate-[auth-rise_0.35s_ease-out]">
         <span aria-hidden className="mx-auto mb-3 h-1 w-9 shrink-0 rounded-full bg-(--mk-line)" />
-        {mode && onMode && <div className="mb-3 shrink-0"><ModeSwitch mode={mode} onMode={onMode} block /></div>}
         <div className="mx-auto flex min-h-0 w-full max-w-[26rem] flex-1 flex-col justify-center gap-4 overflow-y-auto overscroll-contain pb-3 [scrollbar-width:none]">{children}</div>
         <footer className="mx-auto grid w-full max-w-[26rem] shrink-0 gap-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 text-center text-2xs text-(--mk-muted)">
           {footer}
@@ -74,7 +72,7 @@ function PhoneAuthShell({ mode, onMode, children, footer }: ShellProps) {
   );
 }
 
-function DesktopAuthShell({ mode, onMode, children, footer }: ShellProps) {
+function DesktopAuthShell({ children, footer }: ShellProps) {
   return (
     <div className="mk-auth h-full overflow-y-auto bg-white">
       <div className="mx-auto grid min-h-full w-full max-w-[96rem] gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] xl:grid-cols-[minmax(0,1.1fr)_minmax(0,38rem)]">
@@ -90,7 +88,6 @@ function DesktopAuthShell({ mode, onMode, children, footer }: ShellProps) {
                 <span className="inline-flex items-center gap-2"><Lock className="size-4" aria-hidden /> Secure sign-in</span>
                 <span className="text-(--mk-muted)">Authorised personnel only</span>
               </div>
-              {mode && onMode && <ModeSwitch mode={mode} onMode={onMode} block />}
               <div className="flex w-full flex-col gap-6">{children}</div>
             </div>
             <footer className="mt-8 grid w-full gap-2 text-center text-xs text-(--mk-muted)">
@@ -104,15 +101,17 @@ function DesktopAuthShell({ mode, onMode, children, footer }: ShellProps) {
   );
 }
 
-function ModeSwitch({ mode, onMode, block }: { mode: Mode; onMode: (mode: Mode) => void; block?: boolean }) {
+/** Shown under the sign-in form. Vardren accounts are created by the customer's own administrator, never by the person signing in. */
+export function AccessNotice() {
+  const link = "inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium text-(--mk-ink-soft) ring-1 ring-(--mk-line) transition-colors hover:bg-(--mk-canvas) hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black";
   return (
-    <div role="group" aria-label="Choose" className={cn("inline-grid grid-cols-2 rounded-full bg-(--mk-canvas) p-1 text-sm", block && "grid w-full")}>
-      {(["signin", "signup"] as const).map((item) => (
-        <button key={item} type="button" aria-pressed={mode === item} onClick={() => onMode(item)}
-          className={cn("min-h-10 rounded-full px-5 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black", mode === item ? "bg-black text-white" : "text-(--mk-muted) hover:text-black")}>
-          {item === "signin" ? "Sign in" : "Create organisation"}
-        </button>
-      ))}
+    <div className="grid gap-3 border-t border-black/10 pt-4 text-center">
+      <p className="text-sm text-fg-secondary">Vardren accounts are provided by your organisation. Contact your administrator if you require access.</p>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Link href="/contact?reason=demo" className={link}>Request a demo</Link>
+        <Link href="/contact?reason=sales" className={link}>Contact sales</Link>
+        <Link href="/contact?reason=support" className={link}>Contact support</Link>
+      </div>
     </div>
   );
 }

@@ -46,7 +46,7 @@ export function CtaBand({ title = <>See Vardren on <Highlight>your own sites.</H
           <Heading><span id="cta-title">{title}</span></Heading>
           <Lead className="mx-auto mt-6 max-w-xl">{body}</Lead>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <ButtonLink href={href} arrow>Book a demo</ButtonLink>
+            <ButtonLink href={href} arrow>Request a demo</ButtonLink>
             <ButtonLink href="/pricing" variant="secondaryLight">How pricing works</ButtonLink>
           </div>
         </div>
