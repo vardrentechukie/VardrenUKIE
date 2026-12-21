@@ -1,63 +1,12 @@
 import Link from "next/link";
-import { CalendarClock, Check, ClipboardCheck, HardHat, Headset, LayoutDashboard, Sparkles, UsersRound, Handshake, Wallet, type LucideIcon } from "lucide-react";
-import { Eyebrow, Highlight, Section, SectionIntro, TextLink } from "./ui";
-import { modules, tintClass } from "./modules";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import Image from "next/image";
+import { Check, Sparkles } from "lucide-react";
+import { ArrowChip, Eyebrow, Highlight, Section, SectionIntro, TextLink } from "./ui";
+import { tintClass } from "./modules";
+import { solutions } from "./solutions";
 import { cn } from "@/lib/utils";
-
-/** Every module with what is inside it. Content comes from modules.ts, so it cannot drift from the module pages. */
-export function InsideEveryModule() {
-  return (
-    <Section labelledBy="inside-title" className="pt-0 sm:pt-0">
-      <SectionIntro id="inside-title" eyebrow="What is inside" title={<>Every capability, <Highlight>in detail.</Highlight></>} lead="What each product covers today. Each has its own page with who uses it and how it connects to the rest of Vardren." />
-      <ul className="mt-14 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {modules.map((m) => (
-          <li key={m.slug} className="mk-glass flex flex-col rounded-[28px] p-6">
-            <div className="flex items-center gap-3">
-              <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-full text-(--mk-ink)", tintClass[m.tint])}><m.icon className="size-5" aria-hidden /></span>
-              <h3 className="font-brand text-xl font-semibold tracking-tight text-(--mk-ink)">{m.name}</h3>
-            </div>
-            <p className="mt-4 text-[15px] leading-relaxed">{m.summary}</p>
-            <ul className="mt-4 grid gap-2">
-              {m.features.map((f) => (
-                <li key={f} className="flex gap-2.5 text-[15px] leading-snug text-(--mk-ink-soft)"><Check className="mt-0.5 size-4 shrink-0 text-(--mk-signal)" aria-hidden />{f}</li>
-              ))}
-            </ul>
-            <Link href={`/modules/${m.slug}`} className="mt-auto pt-6 text-[15px] font-medium text-(--mk-ink) underline-offset-4 hover:underline">Read more about {m.name}</Link>
-          </li>
-        ))}
-      </ul>
-    </Section>
-  );
-}
-
-const roles: { icon: LucideIcon; name: string; body: string; tint: string }[] = [
-  { icon: HardHat, name: "Security officers", body: "Clock in, follow patrols, file incidents and notebook entries, and acknowledge briefings on their own phone.", tint: "bg-(--mk-peach)" },
-  { icon: ClipboardCheck, name: "Supervisors and managers", body: "Review incidents, statements and timesheets, approve what needs approval and see every site they are responsible for.", tint: "bg-(--mk-lavender)" },
-  { icon: Headset, name: "Control room", body: "Watch the live board, dispatch, run welfare checks and hand over to the next controller.", tint: "bg-(--mk-blush)" },
-  { icon: CalendarClock, name: "Schedulers", body: "Build rosters, fill open shifts and manage swaps against licences and availability.", tint: "bg-(--mk-butter)" },
-  { icon: Wallet, name: "Payroll", body: "Review approved timesheets and export hours, with sensitive pay information restricted to the people who need it.", tint: "bg-(--mk-mint)" },
-  { icon: UsersRound, name: "HR and compliance", body: "Employee records, recruitment, absence, licences, vetting and training in one place.", tint: "bg-(--mk-sky)" },
-  { icon: LayoutDashboard, name: "Administrators", body: "Set up the organisation, users, permissions and modules, and review the audit history.", tint: "bg-(--mk-lavender)" },
-  { icon: Handshake, name: "Your clients", body: "See the reports and updates you choose to publish, and raise requests that are tracked.", tint: "bg-(--mk-sky)" },
-];
-
-export function WhoItIsFor() {
-  return (
-    <Section labelledBy="roles-title" className="pt-0 sm:pt-0">
-      <SectionIntro id="roles-title" eyebrow="Who uses Vardren" title="Designed around the people who use it." lead="From the officer on the shop floor to the controller, operations manager and company director. Permissions follow the job, and people only see the sites they work at. Your administrators can adjust what each role can do." />
-      <ul className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {roles.map(({ icon: Icon, name, body, tint }) => (
-          <li key={name} className={cn("rounded-[24px] p-6", tint)}>
-            <span className="flex size-11 items-center justify-center rounded-full bg-(--mk-ink) text-white"><Icon className="size-5" aria-hidden /></span>
-            <h3 className="mt-8 font-brand text-xl font-semibold tracking-tight text-(--mk-ink)">{name}</h3>
-            <p className="mt-2 text-[15px] leading-relaxed text-(--mk-ink-soft)">{body}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6"><TextLink href="/platform">See how the platform fits together</TextLink></p>
-    </Section>
-  );
-}
 
 /** Theo is not live. This section says so plainly and promises nothing beyond what is planned. */
 export function TheoPreview() {
@@ -97,7 +46,8 @@ export function FounderSection() {
             <p>Having worked across retail loss prevention, football match security and static guarding, I’ve experienced how much time security officers spend completing reports and dealing with administrative processes.</p>
             <p>I started building Vardren in 2026 because I believe the industry deserves technology that makes the job easier, supports its officers and helps companies operate more effectively.</p>
           </blockquote>
-          <TextLink href="/our-story" className="mt-8">Read our story</TextLink>
+          <p className="mt-8 font-brand text-lg font-semibold tracking-tight text-(--mk-ink)">Less administration. Better-connected teams. More time for security.</p>
+          <TextLink href="/our-story" className="mt-6">Read our story</TextLink>
         </figure>
         <div className="flex flex-col justify-between rounded-[32px] bg-(--mk-ink) p-8 text-white sm:p-10">
           <span aria-hidden className="font-brand text-7xl font-semibold leading-none text-(--mk-yellow)">“</span>
@@ -106,6 +56,85 @@ export function FounderSection() {
             <p className="mt-2 text-[15px] leading-relaxed text-white/70">Founder, Vardren Technologies<br />SIA-licensed Security Officer</p>
           </div>
         </div>
+      </div>
+    </Section>
+  );
+}
+
+/** Real screenshots of the working product, with fictional demonstration data. Each file is shown only if it exists in public/product, so nothing is faked. */
+const shots = [
+  { file: "workforce-rostering.png", title: "Workforce rostering" },
+  { file: "officer-app.png", title: "Officer mobile app" },
+  { file: "incident-management.png", title: "Incident management" },
+  { file: "control-room.png", title: "Control room" },
+  { file: "hr-and-compliance.png", title: "HR and compliance" },
+  { file: "communications.png", title: "Communications" },
+  { file: "client-portal.png", title: "Client portal" },
+];
+
+export function ProductShowcase() {
+  const present = shots.filter((s) => existsSync(path.join(process.cwd(), "public", "product", s.file)));
+  if (present.length === 0) return null;
+  return (
+    <Section labelledBy="showcase-title">
+      <SectionIntro id="showcase-title" eyebrow="The product" title="See the software itself." lead="Screenshots from the working platform. All names, sites and figures are fictional demonstration data." />
+      <ul className="mt-12 grid gap-4 md:grid-cols-2">
+        {present.map((s) => (
+          <li key={s.file} className="mk-glass overflow-hidden rounded-[28px]">
+            <Image src={`/product/${s.file}`} alt={`${s.title} screen of Vardren, with fictional demonstration data`} width={1600} height={1000} className="h-auto w-full" />
+            <p className="p-5 font-brand text-lg font-semibold tracking-tight text-(--mk-ink)">{s.title}</p>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+export function SolutionsPreview() {
+  return (
+    <Section labelledBy="solutions-title">
+      <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+        <SectionIntro id="solutions-title" eyebrow="Solutions" title="Fits the way your security business works." />
+        <TextLink href="/solutions">All solutions</TextLink>
+      </div>
+      <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {solutions.map((s) => (
+          <li key={s.slug}>
+            <Link href={`/solutions/${s.slug}`} className={cn("group flex h-full flex-col rounded-[24px] p-6 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black", tintClass[s.tint])}>
+              <div className="flex items-start justify-between"><span className="flex size-11 items-center justify-center rounded-full bg-white/80 text-(--mk-ink)"><s.icon className="size-5" aria-hidden /></span><ArrowChip className="size-9" /></div>
+              <h3 className="mt-8 font-brand text-xl font-semibold tracking-tight text-(--mk-ink)">{s.name}</h3>
+              <p className="mt-1.5 text-[15px] leading-snug text-(--mk-ink-soft)">{s.focus}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+const faqs = [
+  { q: "Can we start with one product?", a: "Yes. Products are switched on according to your subscription, so you can start with the one you need most and add others later without a new integration." },
+  { q: "Do officers need company phones?", a: "No. The officer app runs on the phones your officers already carry, and records are tied to their own account." },
+  { q: "Can our clients see their reports?", a: "Yes, with Vardren Client. You choose what is published to each client, and their requests are timed and tracked." },
+  { q: "Is Theo available?", a: "Not yet. Theo is in development, nothing in Vardren depends on it, and it will never make employment, disciplinary or vetting decisions." },
+  { q: "Where is our data held?", a: "Each company’s records are kept separate from every other company’s. Full hosting and data location details are still being prepared, and we will share them with you in writing before you rely on Vardren." },
+  { q: "Which countries does Vardren support?", a: "Today Vardren is built for security companies in the United Kingdom, with SIA and Approved Contractor Scheme details." },
+];
+
+export function Faq() {
+  return (
+    <Section labelledBy="faq-title" className="pt-0 sm:pt-0">
+      <SectionIntro id="faq-title" title="Questions we are often asked." />
+      <div className="mt-10 grid gap-3">
+        {faqs.map(({ q, a }) => (
+          <details key={q} className="mk-glass group rounded-[24px] p-6 open:bg-white">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-brand text-xl font-semibold tracking-tight text-(--mk-ink) [&::-webkit-details-marker]:hidden">
+              {q}
+              <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--mk-ink) text-lg text-white transition-transform group-open:rotate-45">+</span>
+            </summary>
+            <p className="mt-4 max-w-3xl text-lg leading-relaxed">{a}</p>
+          </details>
+        ))}
       </div>
     </Section>
   );

@@ -25,7 +25,7 @@ const faqs = [
   { q: "Can we start with one module?", a: "Yes. Modules are switched on according to your subscription, so you can start with the one you need most and add others later without a new integration." },
   { q: "Do officers need company phones?", a: "No. The officer app runs on the phones your officers already carry, and records are tied to their own account." },
   { q: "Can our clients see their reports?", a: "Yes, with Vardren Client. You choose what is published to each client, and their requests are timed and tracked." },
-  { q: "Does Vardren support Ireland?", a: "Vardren is being built for security companies across the UK and Ireland. Today the set-up covers UK licensing, with SIA and Approved Contractor Scheme details. Tell us if you operate in Ireland and we will be straightforward about where we are." },
+  { q: "Is Vardren available outside the UK?", a: "Today Vardren is built for security companies in the United Kingdom, with SIA and Approved Contractor Scheme details. If you operate elsewhere, get in touch and we will be straightforward about where we are." },
 ];
 
 export default function PricingPage() {

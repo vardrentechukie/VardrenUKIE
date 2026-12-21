@@ -9,7 +9,7 @@ Source: Kyle Robb's brand brief, December 2026. This file is the working referen
 - Descriptor: Workforce and operations management for security companies.
 - Promise: Less administration. Better-connected teams. More time for security.
 - Development started in 2026. This is not an incorporation date, so do not write "founded in 2026" or "established 2026" as a company fact.
-- Market: United Kingdom and Ireland. Today the product is set up for UK regulation (SIA, Approved Contractor Scheme); say so when describing licensing.
+- Market: United Kingdom only for now (SIA, Approved Contractor Scheme). The Our story vision still says "United Kingdom and Ireland" as an ambition; do not describe Irish support as available until it is built.
 - Personality: professional, modern, confident, practical, approachable. Vardren is a security software company, not a security contractor.
 
 ## Products (one platform, not separate systems)
@@ -39,3 +39,9 @@ Manrope for headlines and marketing (`--font-brand`). Inter for the application,
 
 ## Photography (none shipped yet)
 Authentic only: frontline officers, control rooms, retail, football stadiums and events, corporate and industrial sites, operations managers using technology. No padlocks, shields, hackers, military imagery or stock-looking visuals. Slots needed: home hero visual, Our story, founder section (portrait), and one image per product page header.
+
+## Website structure (Dec 2026 refinement)
+Navigation: Product (dropdown of the nine products) | Solutions (dropdown of seven) | Pricing | About | Resources | Contact, with Sign in and Request a demo on the right.
+Solutions pages are in `src/components/marketing/solutions.ts`; every bullet there must describe something the product does today.
+`/resources` lists trust documents with an honest status. Only mark an item "Available" when the content exists and is true. Do not publish privacy, terms or data processing text until it has been properly written and reviewed.
+Product screenshots: drop real screenshots (fictional demo data only) into `public/product/` as `workforce-rostering.png`, `officer-app.png`, `incident-management.png`, `control-room.png`, `hr-and-compliance.png`, `communications.png`, `client-portal.png`. The homepage "See the software itself" section appears automatically for each file that exists.

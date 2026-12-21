@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CalendarClock, ClipboardCheck, FileLock2, Fingerprint, KeyRound, Layers3, Lock, Radio, ScrollText, ShieldCheck, Smartphone, Split, UsersRound, WifiOff } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarClock, ClipboardCheck, FileLock2, Fingerprint, KeyRound, Layers3, Lock, Radio, ScrollText, ShieldCheck, Split, UsersRound, WifiOff } from "lucide-react";
 import { ButtonLink, Container, Eyebrow, Heading, Highlight, Lead, Section, SectionIntro } from "@/components/marketing/ui";
 import { HeroVisual } from "@/components/marketing/hero-visual";
 import { modules, tintClass } from "@/components/marketing/modules";
 import { CtaBand, ModuleGroups } from "@/components/marketing/sections";
-import { FounderSection, InsideEveryModule, TheoPreview, WhoItIsFor } from "@/components/marketing/home-sections";
+import { Faq, FounderSection, ProductShowcase, SolutionsPreview, TheoPreview } from "@/components/marketing/home-sections";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -55,12 +55,10 @@ const compliance = [
   "Audit preparation views for inspections and tenders",
 ];
 
-const nations = ["England", "Scotland", "Wales", "Northern Ireland"];
-
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", name: "Vardren Technologies", brand: "Vardren", slogan: "Built from frontline experience.", areaServed: ["GB", "IE"], founder: { "@type": "Person", name: "Kyle Robb", jobTitle: "Founder" } },
+    { "@type": "Organization", name: "Vardren Technologies", brand: "Vardren", slogan: "Built from frontline experience.", areaServed: ["GB"], founder: { "@type": "Person", name: "Kyle Robb", jobTitle: "Founder" } },
     { "@type": "SoftwareApplication", name: "Vardren", applicationCategory: "BusinessApplication", operatingSystem: "Web browser", description: "The complete workforce and operations platform for security companies.", featureList: modules.map((m) => m.name).join(", ") },
   ],
 };
@@ -88,6 +86,8 @@ export default function Home() {
           <p className="mt-16 text-center text-xs text-(--mk-subtle) lg:mt-20">Illustrative interface. Names, sites and figures are placeholders.</p>
         </Container>
       </section>
+
+      <ProductShowcase />
 
       {/* Module marquee */}
       <section aria-label="The connected capabilities of Vardren" className="border-y border-white bg-white/50 py-6">
@@ -130,13 +130,13 @@ export default function Home() {
         </div>
       </Section>
 
+      <FounderSection />
+
       {/* Modules */}
       <Section id="modules" labelledBy="modules-title" className="scroll-mt-24">
         <SectionIntro id="modules-title" eyebrow="One platform" title="Everything a security operation runs on." lead="Eight connected capabilities, and Theo. They are parts of one product, so they share the same people, sites and records and adding the next never means another integration." />
         <div className="mt-14"><ModuleGroups /></div>
       </Section>
-
-      <InsideEveryModule />
 
       {/* How it works */}
       <Section labelledBy="how-title" tone="ink" className="mx-3 rounded-[40px] sm:mx-5">
@@ -159,9 +159,11 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* Frontline difference */}
+      <SolutionsPreview />
+
+      {/* Officer app and frontline difference */}
       <Section labelledBy="diff-title">
-        <SectionIntro id="diff-title" align="center" eyebrow="Built from frontline experience" title={<>Not another rostering tool with <Highlight>incidents bolted on.</Highlight></>} lead="Vardren is designed around what officers, supervisors and control rooms actually do on shift, with workforce management built in from the start." />
+        <SectionIntro id="diff-title" align="center" eyebrow="The officer app" title={<>Not another rostering tool with <Highlight>incidents bolted on.</Highlight></>} lead="Officers use Vardren on their own phone: clock in, follow patrols, file incidents and notebook entries, and acknowledge briefings. Supervisors and control see it as it happens." />
         <ul className="mt-14 grid gap-4 md:grid-cols-2">
           {frontline.map(({ icon: Icon, title, body }, i) => (
             <li key={title} className={cn("rounded-(--mk-radius) p-8", i === 0 ? "bg-(--mk-lavender)" : i === 1 ? "bg-(--mk-blush)" : i === 2 ? "bg-(--mk-mint)" : "bg-(--mk-sky)")}>
@@ -172,8 +174,6 @@ export default function Home() {
           ))}
         </ul>
       </Section>
-
-      <FounderSection />
 
       {/* Security and compliance */}
       <Section labelledBy="trust-title" className="pt-0 sm:pt-0">
@@ -202,39 +202,9 @@ export default function Home() {
         </div>
       </Section>
 
-      <WhoItIsFor />
-
       <TheoPreview />
 
-      {/* UK */}
-      <Section labelledBy="region-title" className="pt-0 sm:pt-0">
-        <div className="mk-glass grid gap-10 overflow-hidden rounded-[32px] p-8 sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-          <div>
-            <Eyebrow>Made for UK and Irish security</Eyebrow>
-            <h2 id="region-title" className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-5xl">Built around how security works here.</h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed">Vardren is built for security teams across the UK and Ireland, in British English and the language your officers already use. Today it is set up for UK regulation from the first day, with SIA licensing and Approved Contractor Scheme details.</p>
-            <div className="mt-8 flex flex-wrap gap-2">
-              {nations.map((n) => <span key={n} className="rounded-full bg-white px-4 py-2 text-[15px] font-medium text-(--mk-ink)">{n}</span>)}
-            </div>
-          </div>
-          <div aria-hidden className="relative grid grid-cols-2 gap-3">
-            <div className="rounded-[24px] bg-(--mk-lavender) p-5">
-              <p className="text-sm text-(--mk-ink-soft)">United Kingdom</p>
-              <p className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink)">SIA</p>
-              <p className="mt-1 text-sm text-(--mk-ink-soft)">Security Industry Authority</p>
-            </div>
-            <div className="rounded-[24px] bg-(--mk-mint) p-5">
-              <p className="text-sm text-(--mk-ink-soft)">United Kingdom</p>
-              <p className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink)">ACS</p>
-              <p className="mt-1 text-sm text-(--mk-ink-soft)">Approved Contractor Scheme</p>
-            </div>
-            <div className="col-span-2 flex items-center gap-4 rounded-[24px] bg-(--mk-ink) p-5 text-white">
-              <span className="flex size-11 items-center justify-center rounded-full bg-white text-(--mk-ink)"><Smartphone className="size-5" /></span>
-              <p className="text-[15px] leading-snug">One app for officers in England, Scotland, Wales and Northern Ireland, on the phones they already carry.</p>
-            </div>
-          </div>
-        </div>
-      </Section>
+      <Faq />
 
       <CtaBand />
     </>

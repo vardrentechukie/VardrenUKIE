@@ -6,7 +6,7 @@ Established as a development project in 2026 and founded by an SIA-licensed secu
 
 Our platform brings workforce management, operational reporting, HR, compliance and communications together in one connected system.
 
-Built for security teams across the UK and Ireland.
+Built for security teams across the UK.
 
 Built from frontline experience.
 
@@ -22,5 +22,6 @@ Specialties: Security workforce management; Security operations; Rostering; Inci
 Founded: leave blank. 2026 is when development started, not an incorporation date.
 
 Notes
+- Kyle's brief said "UK and Ireland". Changed to UK only because Ireland is not supported yet; change it back when it is.
 - This text makes no claims about customers, certifications, accreditation or industry position, on purpose. Add them only once they are established.
 - Do not add a personal licence number or any other personal detail to the company page.

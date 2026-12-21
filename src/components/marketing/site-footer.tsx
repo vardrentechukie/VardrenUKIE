@@ -2,11 +2,12 @@ import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
 import { Container } from "./ui";
 import { modules } from "./modules";
+import { solutions } from "./solutions";
 
 const columns = [
-  { title: "Operations and communications", links: modules.filter((m) => m.group === "frontline").map((m) => [m.name, `/modules/${m.slug}`] as const) },
-  { title: "People, clients and Theo", links: modules.filter((m) => m.group !== "frontline").map((m) => [m.name, `/modules/${m.slug}`] as const) },
-  { title: "Company", links: [["Platform", "/platform"], ["Our story", "/our-story"], ["Pricing", "/pricing"], ["Security", "/security"], ["Request a demo", "/contact"], ["Sign in", "/login"]] as const },
+  { title: "Product", links: modules.map((m) => [m.name, `/modules/${m.slug}`] as const) },
+  { title: "Solutions", links: solutions.map((s) => [s.name, `/solutions/${s.slug}`] as const) },
+  { title: "Company", links: [["Platform", "/platform"], ["Our story", "/our-story"], ["Pricing", "/pricing"], ["Security", "/security"], ["Resources", "/resources"], ["Request a demo", "/contact"], ["Sign in", "/login"]] as const },
 ];
 
 export function SiteFooter() {
@@ -17,7 +18,7 @@ export function SiteFooter() {
           <div className="max-w-sm">
             <Wordmark tone="default" height={64} className="-ml-5" />
             <p className="mt-5 font-brand text-2xl font-semibold tracking-tight text-(--mk-ink)">Built from frontline experience.</p>
-            <p className="mt-3 text-[15px] leading-relaxed">Workforce and operations management for security companies, built for teams across the UK and Ireland.</p>
+            <p className="mt-3 text-[15px] leading-relaxed">Workforce and operations management for security companies in the United Kingdom.</p>
           </div>
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
