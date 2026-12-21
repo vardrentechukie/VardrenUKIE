@@ -1,4 +1,5 @@
 "use client";
+import { Page, Panel } from "@/prototype/suite/collection-view";
 import * as React from "react";
 import {
   AlertTriangle, Users, Clock, HeartPulse, Download, FileBarChart, Paperclip, Lock, Check, Plus, ArrowUpRight,
@@ -93,17 +94,6 @@ export function LegacySection({ section, tab }: { section: PortalSection; tab?: 
   );
 }
 
-function Page({ title, sub, actions, children }: { title: string; sub?: string; actions?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div className="mx-auto grid max-w-[1600px] gap-4 p-3 sm:p-5 lg:px-8 lg:py-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4"><div><h1 className="text-xl font-semibold tracking-tight">{title}</h1>{sub && <p className="text-sm text-fg-secondary">{sub}</p>}</div>{actions && <div className="flex gap-2">{actions}</div>}</div>
-      {children}
-    </div>
-  );
-}
-function Panel({ title, action, children, className }: { title: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
-  return <section className={cn("grid content-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs sm:p-5", className)}><div className="flex items-center justify-between"><h2 className="text-base font-semibold">{title}</h2>{action}</div>{children}</section>;
-}
 const tip = { contentStyle: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }, cursor: { fill: "var(--surface-hover)" } };
 const axis = { tick: { fontSize: 11, fill: "var(--text-muted)" }, stroke: "var(--border)" };
 
@@ -126,7 +116,7 @@ function SecurityOverview(){
   ];
   const attention=[...critical,...review.filter((item)=>!critical.includes(item))].slice(0,6);
   return <Page title="Operations overview" sub={[D.ORG.name, new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})].filter(Boolean).join(" · ")} actions={<><Button variant="secondary" onClick={()=>s.setPortalSection("Daily occurrence")}><BookOpenText/>Occurrence book</Button><Button onClick={()=>s.setPortalSection("Incidents")}><AlertTriangle/>Incidents</Button></>}>
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{stats.map(({label,value,detail,Icon,go,tone})=><button key={label} type="button" onClick={()=>s.setPortalSection(go)} className="grid gap-1 rounded-lg border border-border bg-surface p-4 text-left hover:border-primary"><span className="flex items-center justify-between text-xs font-medium text-fg-secondary">{label}<Icon className="size-4 text-fg-muted"/></span><span className={cn("text-3xl font-semibold tabular",tone)}>{value}</span><span className="text-xs text-fg-muted">{detail}</span></button>)}</div>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{stats.map(({label,value,detail,Icon,go,tone})=><button key={label} type="button" onClick={()=>s.setPortalSection(go)} className="grid gap-1 rounded-[22px] bg-surface-raised shadow-xs p-4 text-left hover:border-primary"><span className="flex items-center justify-between text-xs font-medium text-fg-secondary">{label}<Icon className="size-4 text-fg-muted"/></span><span className={cn("text-3xl font-semibold tabular",tone)}>{value}</span><span className="text-xs text-fg-muted">{detail}</span></button>)}</div>
     <div className="grid gap-4 xl:grid-cols-3">
       <Panel title="Needs your attention" className="xl:col-span-2" action={<Button size="sm" variant="ghost" onClick={()=>s.setPortalSection("Incidents")}>View all</Button>}>
         {attention.length?<ul className="divide-y divide-border">{attention.map((item)=><li key={item.id}><button type="button" onClick={()=>s.setPortalSection("Incidents")} className="flex w-full items-center gap-3 py-2.5 text-left hover:bg-surface-hover"><PriorityBadge priority={item.priority}/><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.title}</span><span className="block truncate text-xs text-fg-muted">{siteOf(item.siteId)} · {item.zone}</span></span><Ref>{item.ref}</Ref><Timestamp iso={item.reportedAt}/></button></li>)}</ul>:<EmptyState title="Nothing needs attention" body="Urgent incidents and reports awaiting review will appear here."/>}
@@ -224,7 +214,7 @@ function Incidents() {
   return (
     <Page title="Incidents" sub="Every incident reported across your sites" actions={<Button variant="secondary" onClick={exportRows}><Download /> Export CSV</Button>}>
       <div className="grid gap-3 sm:grid-cols-3">
-        {[["Open", counts.open, AlertTriangle], ["Awaiting review", counts.review, Eye], ["Closed", counts.closed, Check]].map(([label, value, Icon]) => { const I = Icon as React.ElementType; return <div key={label as string} className="flex items-center justify-between rounded-lg border border-border bg-surface p-4"><span className="text-sm text-fg-secondary">{label as string}</span><span className="flex items-center gap-2 text-2xl font-semibold tabular"><I className="size-5 text-fg-muted" />{value as number}</span></div>; })}
+        {[["Open", counts.open, AlertTriangle], ["Awaiting review", counts.review, Eye], ["Closed", counts.closed, Check]].map(([label, value, Icon]) => { const I = Icon as React.ElementType; return <div key={label as string} className="flex items-center justify-between rounded-[22px] bg-surface-raised shadow-xs p-4"><span className="text-sm text-fg-secondary">{label as string}</span><span className="flex items-center gap-2 text-2xl font-semibold tabular"><I className="size-5 text-fg-muted" />{value as number}</span></div>; })}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <div className="w-full max-w-sm"><SearchField value={q} onValueChange={setQ} placeholder="Search reference, title, category or officer" /></div>
@@ -240,7 +230,7 @@ function Incidents() {
         <Button size="sm" variant="secondary" onClick={() => { const name = window.prompt("Name this view"); if (name?.trim()) persistViews([{ name: name.trim().slice(0, 40), q, view, urgentOnly, siteF, catF, hidden }, ...saved.filter((item) => item.name !== name.trim())]); }}>Save view</Button>
         {saved.length > 0 && <Button size="sm" variant="ghost" onClick={() => { const name = window.prompt("Delete which saved view?"); if (name) persistViews(saved.filter((item) => item.name !== name.trim())); }}>Delete view</Button>}
       </div>
-      {rows.length === 0 ? <EmptyState title={s.incidents.length ? "No incidents match" : "No incidents yet"} body={s.incidents.length ? "Try a different search or filter." : "Incidents reported from Vardren Mobile appear here as soon as they are saved."} /> : <div className={cn("grid items-start gap-4", wide && sel && "grid-cols-[minmax(0,1fr)_420px]")}><DataTable columns={shownCols} rows={rows} pageSize={10} onRowClick={setSel} activeId={sel?.id} />{wide && sel && <aside aria-label="Incident detail" className="sticky top-4 max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-lg border border-border bg-surface"><RecordHeader kind="Incident" reference={sel.ref} title={sel.title} onClose={() => setSel(null)} actions={[{ label: "Open full record", run: () => { s.setSurface("mobile"); s.nav.reset("home"); s.nav.push("incident", { id: sel.id }); } }]} />{detail}</aside>}</div>}
+      {rows.length === 0 ? <EmptyState title={s.incidents.length ? "No incidents match" : "No incidents yet"} body={s.incidents.length ? "Try a different search or filter." : "Incidents reported from Vardren Mobile appear here as soon as they are saved."} /> : <div className={cn("grid items-start gap-4", wide && sel && "grid-cols-[minmax(0,1fr)_420px]")}><DataTable columns={shownCols} rows={rows} pageSize={10} onRowClick={setSel} activeId={sel?.id} />{wide && sel && <aside aria-label="Incident detail" className="sticky top-4 max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-[22px] bg-surface-raised shadow-xs"><RecordHeader kind="Incident" reference={sel.ref} title={sel.title} onClose={() => setSel(null)} actions={[{ label: "Open full record", run: () => { s.setSurface("mobile"); s.nav.reset("home"); s.nav.push("incident", { id: sel.id }); } }]} />{detail}</aside>}</div>}
       {!wide && <Drawer open={!!sel} onOpenChange={(o) => !o && setSel(null)}>
         <DrawerContent side="right" title={sel?.title ?? ""} description={sel?.ref}>
           {sel && detail}
@@ -298,7 +288,7 @@ function Intelligence() {
         {(approver || pending.length > 0) && <Chip active={view === "pending"} onClick={() => setView("pending")}>Pending approval <span className="text-fg-muted">{pending.length}</span></Chip>}
         <Chip active={view === "all"} onClick={() => setView("all")}>Everything</Chip>
       </div>
-      {rows.length === 0 ? <EmptyState title="No intelligence here" body={s.intel.length ? "Nothing matches this view. Try another tab or search." : s.can("intel.write") ? "Create the first report with New intelligence." : "Approved intelligence for your sites will appear here."} /> : <div className={cn("grid items-start gap-4", wide && sel && "grid-cols-[minmax(0,1fr)_420px]")}><DataTable columns={cols} rows={rows} pageSize={10} onRowClick={(row) => setSelId(row.id)} activeId={sel?.id} />{wide && sel && <aside aria-label="Intelligence detail" className="sticky top-4 max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-lg border border-border bg-surface"><RecordHeader kind={sel.kind} reference={sel.ref} title={sel.title} onClose={() => setSelId(null)} />{detail}</aside>}</div>}
+      {rows.length === 0 ? <EmptyState title="No intelligence here" body={s.intel.length ? "Nothing matches this view. Try another tab or search." : s.can("intel.write") ? "Create the first report with New intelligence." : "Approved intelligence for your sites will appear here."} /> : <div className={cn("grid items-start gap-4", wide && sel && "grid-cols-[minmax(0,1fr)_420px]")}><DataTable columns={cols} rows={rows} pageSize={10} onRowClick={(row) => setSelId(row.id)} activeId={sel?.id} />{wide && sel && <aside aria-label="Intelligence detail" className="sticky top-4 max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-[22px] bg-surface-raised shadow-xs"><RecordHeader kind={sel.kind} reference={sel.ref} title={sel.title} onClose={() => setSelId(null)} />{detail}</aside>}</div>}
       {!wide && <Drawer open={!!sel} onOpenChange={(o) => !o && setSelId(null)}>
         <DrawerContent side="right" title={sel?.title ?? ""} description={sel ? `${sel.kind} · ${sel.ref}` : ""}>
           {sel && detail}

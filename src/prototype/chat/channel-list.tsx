@@ -94,7 +94,7 @@ export function ChannelList({ channels, selectedId, canLead, onOpen, onDirect, o
                 </span>
                 <span className="block truncate text-xs text-fg-muted">{kindLabel[channel.kind]}{channel.kind === "incident" && channel.incidentRef ? ` · ${channel.incidentRef}` : ""}</span>
               </span>
-              {channel.unread > 0 && <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground" aria-label={`${channel.unread} unread`}>{channel.unread > 99 ? "99+" : channel.unread}</span>}
+              {channel.unread > 0 && <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-tint-blush px-1.5 text-xs font-semibold text-black ring-1 ring-black/10" aria-label={`${channel.unread} unread`}>{channel.unread > 99 ? "99+" : channel.unread}</span>}
             </button>
           </li>
         ))}

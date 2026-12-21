@@ -173,3 +173,10 @@ Kyle asked for new layouts and page structures, not a recolour. Reference: the d
 - Shared pieces used by every module page: `Widget` (white card, large title, round arrow) and `PillFilter` (src/components/ui/widget.tsx), `Figures`, `Page`, record lists, tables, drawers (a floating rounded panel), badges as pastel pills, empty states, pill buttons.
 - Record collections now default to a readable list (title, reference, person, site, last change, status pill) with a Table switch that is remembered.
 - Pending in later stages: per-module pages that still use their own layouts (roster grid, command board, intelligence, documents, settings, officer phone screens).
+
+## Rebuild of layouts, stage 2: module pages (21 December)
+
+- Module overview pages open with a hero card in the module colour (lavender workforce, peach incidents, mint HR, ice scheduling, lilac messages, black command) above the stat cards.
+- Pill tabs everywhere (shared Tabs, registers, insights); underline tabs removed.
+- Settings landing is a grid of pastel cards by group. Messages use lilac bubbles and badges.
+- 28 files with the old bordered panel pattern now use the rounded card; legacy Page and Panel share the new components.

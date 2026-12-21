@@ -260,7 +260,7 @@ export function StatementFlow({ kind, incidentRef, partyId, taskId, continuation
 
   if (done) return (
     <div className="grid content-start gap-4 p-4">
-      <div className="grid justify-items-center gap-2 rounded-lg border border-border bg-surface p-6 text-center">
+      <div className="grid justify-items-center gap-2 rounded-[22px] bg-surface-raised shadow-xs p-6 text-center">
         <CircleCheck className="size-12 text-success" />
         <p className="text-lg font-semibold">{done.state === "awaiting-approval" ? dataSource === "api" ? "Witness approval link ready" : "Sent to the witness for approval" : done.state === "returned" ? "Witness requested correction" : done.state === "submitted" ? "Statement submitted" : "Statement saved on this device"}</p>
         <Ref className="text-base">{ref}</Ref>
@@ -307,7 +307,7 @@ export function StatementFlow({ kind, incidentRef, partyId, taskId, continuation
       <div className="grid flex-1 content-start gap-4 p-4">
         {step === "start" && <>
           <p className="flex items-center gap-2 text-xs text-fg-muted"><Sparkles className="size-3.5 text-primary" /> Filled in from {inc ? <Ref>{inc.ref}</Ref> : "your shift"}, your profile and this device. Check and continue.</p>
-          <dl className="divide-y divide-border rounded-lg border border-border bg-surface text-sm">
+          <dl className="divide-y divide-border rounded-[22px] bg-surface-raised shadow-xs text-sm">
             {[
               ["Statement type", `${kind === "witness" ? "Witness statement" : "Officer statement"}${continuationOf ? " (continuation)" : ""}`],
               ...(continuationOf ? [["Continues", <Ref key="c">{continuationOf}</Ref>]] : []),
@@ -384,7 +384,7 @@ export function StatementFlow({ kind, incidentRef, partyId, taskId, continuation
             <p className="mt-1 text-xs text-fg-muted">Basis: {J.basis}</p>
           </div>
           {kind === "witness" && needs.includes("Reading difficulty: statement read aloud") && <p className="text-sm text-fg-secondary">The declaration and statement will be read aloud. This is recorded on the statement.</p>}
-          <label className="flex items-start gap-3 rounded-lg border border-border bg-surface p-3.5 text-sm">
+          <label className="flex items-start gap-3 rounded-[22px] bg-surface-raised shadow-xs p-3.5 text-sm">
             <Switch checked={declAck} onCheckedChange={setDeclAck} className="mt-0.5" />
             <span>{kind === "witness" ? (scots ? `${w.forenames || "The witness"} has been given this information and understands it.` : `${w.forenames || "The witness"} has read, or had read to them, the declaration and understands it.`) : (scots ? "I understand this statement may be given to Police Scotland and the Procurator Fiscal." : "I have read the declaration and understand it.")}</span>
           </label>
@@ -422,7 +422,7 @@ export function StatementFlow({ kind, incidentRef, partyId, taskId, continuation
 
         {step === "exhibits" && <>
           <p className="text-xs text-fg-muted">{J.exhibitTerm}s come from Vardren Evidence: body-worn video, CCTV, photos and uploads. Labels use the maker&apos;s initials ({inits}) and a number.</p>
-          {exhibits.length > 0 && <ul className="divide-y divide-border rounded-lg border border-border bg-surface">{exhibits.map((x) => <li key={x.id} className="flex items-center gap-3 px-3.5 py-2.5 text-sm"><span className="rounded bg-brand px-1.5 py-0.5 font-mono text-xs font-semibold text-white dark:bg-primary">{x.label}</span><span className="flex-1">{x.title}<span className="block"><Ref>{x.ref}</Ref></span></span><button aria-label="Remove" onClick={() => setExhibits(exhibits.filter((e) => e.id !== x.id))}><X className="size-4 text-fg-muted" /></button></li>)}</ul>}
+          {exhibits.length > 0 && <ul className="divide-y divide-border rounded-[22px] bg-surface-raised shadow-xs">{exhibits.map((x) => <li key={x.id} className="flex items-center gap-3 px-3.5 py-2.5 text-sm"><span className="rounded bg-brand px-1.5 py-0.5 font-mono text-xs font-semibold text-white dark:bg-primary">{x.label}</span><span className="flex-1">{x.title}<span className="block"><Ref>{x.ref}</Ref></span></span><button aria-label="Remove" onClick={() => setExhibits(exhibits.filter((e) => e.id !== x.id))}><X className="size-4 text-fg-muted" /></button></li>)}</ul>}
           <Button variant="secondary" onClick={() => setSheet("exhibit")}><Plus /> Add from Vardren Evidence</Button>
           {exhibits.length === 0 && <p className="text-sm text-fg-muted">No exhibits. You can continue without any.</p>}
         </>}
@@ -476,7 +476,7 @@ export function StatementFlow({ kind, incidentRef, partyId, taskId, continuation
         </>}
 
         {step === "submit" && <>
-          <dl className="divide-y divide-border rounded-lg border border-border bg-surface text-sm">
+          <dl className="divide-y divide-border rounded-[22px] bg-surface-raised shadow-xs text-sm">
             {[
               ["Maker", fullName], ["Pages", `${pages.length}${kind === "witness" ? `, initialled ${Object.values(initials).filter(Boolean).length}/${pages.length}` : ""}`], ["Exhibits", exhibits.map((x) => x.label).join(", ") || "None"],
               ["Jurisdiction", J.name], ["Signed", kind === "officer" ? "By you" : declined ? (scots ? "Witness disputes accuracy" : "Declined by witness") : witnessSig ? "Witness and officer" : "Officer (witness agreed accuracy)"], ...(kind === "witness" ? [["Court", care.court], ["Share with police", care.share]] : []),

@@ -78,7 +78,7 @@ export function MyPayslips() {
   return (
     <Page title="Payslips" sub="Your payslips appear here once your employer has published them.">
       {error ? <EmptyState title="Your payslips could not be loaded" body={error} /> : loading && !data ? <p className="text-sm text-fg-muted">Loading…</p> : !data?.payslips.length ? <EmptyState title="No payslips yet" body="When a payslip is published you will see it here." /> :
-        <ul className="grid gap-2">{data.payslips.map((p) => <li key={p.id}><button className="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface p-3 text-left hover:bg-surface-hover" onClick={() => setOpen(p.id)}><span><span className="block font-medium">Pay date {longDate(p.payDate)}</span><span className="block text-xs text-fg-muted">{p.periodStart} to {p.periodEnd} · {p.reference}</span></span><span className="text-right tabular-nums"><span className="block text-xs text-fg-muted">Net pay</span><span className="font-semibold">{p.netPence === null ? "–" : gbp(p.netPence)}</span></span></button></li>)}</ul>}
+        <ul className="grid gap-2">{data.payslips.map((p) => <li key={p.id}><button className="flex w-full flex-wrap items-center justify-between gap-2 rounded-[28px] bg-surface-raised shadow-xs p-3 text-left hover:bg-surface-hover" onClick={() => setOpen(p.id)}><span><span className="block font-medium">Pay date {longDate(p.payDate)}</span><span className="block text-xs text-fg-muted">{p.periodStart} to {p.periodEnd} · {p.reference}</span></span><span className="text-right tabular-nums"><span className="block text-xs text-fg-muted">Net pay</span><span className="font-semibold">{p.netPence === null ? "–" : gbp(p.netPence)}</span></span></button></li>)}</ul>}
     </Page>
   );
 }

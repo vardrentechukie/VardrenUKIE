@@ -171,7 +171,7 @@ function TeamList() {
     <>
       <Header title="People" subtitle={`${s.staff.length} people at your sites`} />
       <Body>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or ID" aria-label="Search people" className="h-12 rounded-lg border border-border bg-surface px-3 text-sm" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or ID" aria-label="Search people" className="h-12 rounded-[22px] bg-surface-raised shadow-xs px-3 text-sm" />
         <Group>{s.staff.filter((m) => `${m.name} ${m.collar}`.toLowerCase().includes(needle)).map((m) => <ListRow key={m.id} icon={Users} title={m.name} meta={`${roles.find((r) => r.id === m.role)?.name ?? m.role} · ${m.collar}`} />)}</Group>
         <p className="text-xs text-fg-muted">Account changes need an administrator.</p>
       </Body>
@@ -189,7 +189,7 @@ function AdminPeople() {
     <>
       <Header title="People" subtitle={`${members.items.length} accounts`} />
       <Body>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or ID" aria-label="Search people" className="h-12 rounded-lg border border-border bg-surface px-3 text-sm" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or ID" aria-label="Search people" className="h-12 rounded-[22px] bg-surface-raised shadow-xs px-3 text-sm" />
         {members.error && <ErrorState title="People could not load" body={members.error} onRetry={members.reload} />}
         {members.loading && <EmptyState title="Loading people…" />}
         {!members.loading && !members.error && <Group>{list.map((m) => (
@@ -298,7 +298,7 @@ function DecisionSheet({ decision, onDone }: { decision: Decision; onDone: () =>
           {incident ? <><KV k="Reported by" v={incident.reportedBy} /><KV k="Priority" v={incident.priority} /><KV k="Category" v={`${incident.category} · ${incident.sub}`} /></> : intel ? <><KV k="Grade" v={intel.grade} /><KV k="Source" v={intel.source} /><KV k="Distribution" v={intel.distribution} /></> : null}
         </Group>
         {!allowed ? <p className="rounded-lg bg-surface-sunken p-3 text-sm text-fg-secondary">Your role cannot decide this item. Open it in Vardren Mobile to read it, then ask an approver.</p> : <>
-          {incident && <textarea value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note to the reporting officer" placeholder="Note (required to send back)" className="min-h-20 rounded-lg border border-border bg-surface p-3 text-sm" />}
+          {incident && <textarea value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note to the reporting officer" placeholder="Note (required to send back)" className="min-h-20 rounded-[22px] bg-surface-raised shadow-xs p-3 text-sm" />}
           <div className="grid grid-cols-2 gap-2">
             <Button size="lg" variant="secondary" disabled={Boolean(incident) && !note.trim()} onClick={sendBack}>{incident ? "Return" : "Reject"}</Button>
             <Button size="lg" onClick={approve}><CheckCircle2 /> Approve</Button>

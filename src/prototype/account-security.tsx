@@ -21,7 +21,7 @@ export function AccountSecurity() {
     try{await action();}catch(error){toast({tone:"critical",title:"Security setting not changed",description:error instanceof Error?error.message:"Try again."});}
     finally{setBusy(false);}
   };
-  return <section className="grid gap-3 rounded-lg border border-border bg-surface p-4">
+  return <section className="grid gap-3 rounded-[22px] bg-surface-raised shadow-xs p-4">
     <h2 className="font-semibold">Account security</h2>
     <p className="text-sm text-fg-secondary">Passwords and revocable sessions are managed by this Vardren server.</p>
     <Field label="Current password"><Input type="password" value={password} onChange={(event)=>setPassword(event.target.value)} autoComplete="current-password"/></Field>

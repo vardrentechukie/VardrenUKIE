@@ -1,4 +1,5 @@
 "use client";
+import { moduleTile, type ModuleColour } from "@/lib/modules";
 import * as React from "react";
 import { ChevronLeft, ChevronRight, Download, UserPlus, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,19 +32,23 @@ const effectiveTone = (tile: Tile) => (tile.tone === "warning" || tile.tone === 
 const attentionRank = (tile: Tile) => { const tone = effectiveTone(tile); return tone === "critical" ? 0 : tone === "warning" ? 1 : 2; };
 
 /** Figures for one application, or for every application that shares one overview. Each figure opens in the application it came from. */
-export function Tiles({ sources, title, sub }: { sources: { id: string; go: Go }[]; title: string; sub?: string }) {
+export function Tiles({ sources, title, sub, module }: { sources: { id: string; go: Go }[]; title: string; sub?: string; module?: ModuleColour }) {
   const key = sources.map((source) => source.id).join(",");
   const { data, error, loading } = useLoad<{ id: string; tiles: Tile[] }[]>(() => Promise.all(sources.map(async (source) => ({ id: source.id, tiles: (await suite<{ tiles: Tile[] }>("suite.dashboard", { app: source.id })).tiles }))), key);
   const tiles = (data ?? []).flatMap((entry) => entry.tiles.map((tile) => ({ ...tile, source: entry.id }))).sort((a, b) => attentionRank(a) - attentionRank(b));
   const attention = tiles.filter((tile) => attentionRank(tile) < 2).length;
   return (
-    <Page title={title} sub={sub}>
+    <div className="mx-auto grid w-full max-w-[1600px] gap-4 px-4 py-4 md:px-1 md:py-2">
+      <header className={cn("flex flex-wrap items-end justify-between gap-4 rounded-[32px] p-6 sm:p-8", moduleTile[module ?? "dashboard"])}>
+        <div className="grid max-w-2xl gap-2">
+          <h1 className="text-[2rem] font-medium leading-tight tracking-[-0.03em] sm:text-[2.5rem]">{title}</h1>
+          {sub && <p className="text-sm opacity-80 sm:text-base">{sub}</p>}
+        </div>
+        {!loading && !error && tiles.length > 0 && <p><span className={cn("inline-flex rounded-full px-4 py-2 text-sm font-medium", module === "command" ? "bg-white text-black" : "bg-black text-white")}>{attention ? `${attention} ${attention === 1 ? "figure needs" : "figures need"} attention` : "Nothing needs attention"}</span></p>}
+      </header>
       {error ? <EmptyState title="The overview could not be loaded" body={error} /> : loading && !data ? <FiguresSkeleton count={6} /> : !tiles.length ? <EmptyState title="Nothing to summarise yet" body="Figures appear here as records are added." /> : (
-        <>
-          <p className="px-1"><Badge tone={attention ? "warning" : "success"}>{attention ? `${attention} ${attention === 1 ? "figure needs" : "figures need"} attention` : "Nothing needs attention"}</Badge></p>
-          <Figures items={tiles.map((tile) => ({ key: `${tile.source}/${tile.label}`, label: tile.label, value: tile.value, tone: effectiveTone(tile), quiet: (tile.tone === "warning" || tile.tone === "critical") && Number(tile.value) === 0, onSelect: tile.to ? () => sources.find((source) => source.id === tile.source)?.go(tile.to!) : undefined }))} />
-        </>)}
-    </Page>
+        <Figures items={tiles.map((tile) => ({ key: `${tile.source}/${tile.label}`, label: tile.label, value: tile.value, tone: effectiveTone(tile), quiet: (tile.tone === "warning" || tile.tone === "critical") && Number(tile.value) === 0, onSelect: tile.to ? () => sources.find((source) => source.id === tile.source)?.go(tile.to!) : undefined }))} />)}
+    </div>
   );
 }
 
@@ -214,7 +219,7 @@ export function ComplianceMatrix({ gapsOnly: forced, title }: { gapsOnly?: boole
     <Page title={title ?? "Compliance matrix"} sub="Every person against every requirement. Records show what has been entered and verified in Vardren. They do not certify anything.">
       {!forced && <label className="flex w-fit items-center gap-2 text-sm"><input type="checkbox" checked={onlyGaps} onChange={(event) => setOnlyGaps(event.target.checked)} className="size-4" />Gaps and expiries only (for audit preparation)</label>}
       {error ? <EmptyState title="The matrix could not be loaded" body={error} /> : loading && !data ? <p className="text-sm text-fg-muted">Loading…</p> : !rows.length ? <EmptyState title={gapsOnly ? "No gaps found" : "No people to show"} body={gapsOnly ? "Everyone has a valid record for every requirement." : "Add employees to see their compliance status."} /> :
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface"><table className="w-full min-w-[760px] text-sm"><thead><tr className="border-b border-border text-left text-xs text-fg-muted"><th className="p-3 font-medium">Employee</th>{data!.columns.map((column) => <th key={column} className="p-3 font-medium">{column}</th>)}</tr></thead>
+        <div className="overflow-x-auto rounded-[28px] bg-surface-raised shadow-xs"><table className="w-full min-w-[760px] text-sm"><thead><tr className="border-b border-border text-left text-xs text-fg-muted"><th className="p-3 font-medium">Employee</th>{data!.columns.map((column) => <th key={column} className="p-3 font-medium">{column}</th>)}</tr></thead>
           <tbody>{rows.map((row) => <tr key={row.employeeId} className="border-b border-border last:border-0"><td className="p-3"><div className="font-medium">{row.name}</div><div className="text-xs text-fg-muted">{row.number}{row.status === "onboarding" ? " · onboarding" : ""}</div></td>{row.cells.map((cell) => <td key={cell.key} className="p-2"><span title={cell.detail} className={cn("inline-flex rounded-md px-2 py-1 text-xs font-medium", cellStyle[cell.state])}>{cellLabel[cell.state]}{cell.detail && cell.state !== "ok" ? ` · ${cell.detail}` : ""}</span></td>)}</tr>)}</tbody></table></div>}
     </Page>
   );
@@ -233,7 +238,7 @@ export function Pipeline() {
         <div className="grid gap-2 overflow-x-auto md:grid-cols-3 xl:grid-cols-6">{stages.map(([code, label]) => {
           const list = (data?.rows ?? []).filter((row) => row.status === code);
           return <section key={code} className="grid min-w-48 content-start gap-2 rounded-xl border border-border bg-surface-sunken p-2"><h3 className="flex justify-between px-1 text-xs font-semibold text-fg-secondary">{label}<span className="tabular-nums text-fg-muted">{list.length}</span></h3>
-            {list.map((row) => <div key={row.id} className="grid gap-1 rounded-lg border border-border bg-surface p-2 text-sm"><button type="button" className="text-left font-medium hover:underline" onClick={() => setOpenId(row.id)}>{String(row.data.firstName)} {String(row.data.lastName)}</button><span className="text-xs text-fg-muted">{String(row.data.vacancy ?? "") || row.reference}</span>{code === "vetting" && <Button size="sm" onClick={() => hire(row)}>Hire</Button>}</div>)}
+            {list.map((row) => <div key={row.id} className="grid gap-1 rounded-[22px] bg-surface-raised shadow-xs p-2 text-sm"><button type="button" className="text-left font-medium hover:underline" onClick={() => setOpenId(row.id)}>{String(row.data.firstName)} {String(row.data.lastName)}</button><span className="text-xs text-fg-muted">{String(row.data.vacancy ?? "") || row.reference}</span>{code === "vetting" && <Button size="sm" onClick={() => hire(row)}>Hire</Button>}</div>)}
           </section>; })}</div>}
       <p className="text-xs text-fg-muted">{col.statuses.length} stages. Applicants who are not progressed or are in the talent pool are listed under Applicants.</p>
       {openId && <RecordDrawerLazy id={openId} onClose={() => setOpenId(null)} onChanged={reload} />}
@@ -246,7 +251,7 @@ export function Sites({ go }: { go: Go }) {
   const dir = useDirectory();
   return (
     <Page title="Sites" sub="Each site's instructions, risk assessments and emergency procedures are linked from here. Create and edit sites in Administration.">
-      {!dir.sites.length ? <EmptyState title="No sites yet" body="Add sites in Administration." /> : <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{dir.sites.map((site) => <section key={site.id} className="grid gap-3 rounded-xl border border-border bg-surface p-4"><h2 className="font-semibold">{site.name}</h2><div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={() => go({ collection: "assignment-instructions" })}>Instructions</Button><Button size="sm" variant="secondary" onClick={() => go({ collection: "risk-assessments" })}>Risk</Button><Button size="sm" variant="secondary" onClick={() => go({ collection: "coverage" })}>Coverage</Button></div></section>)}</div>}
+      {!dir.sites.length ? <EmptyState title="No sites yet" body="Add sites in Administration." /> : <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{dir.sites.map((site) => <section key={site.id} className="grid gap-3 rounded-[28px] bg-surface-raised shadow-xs p-4"><h2 className="font-semibold">{site.name}</h2><div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={() => go({ collection: "assignment-instructions" })}>Instructions</Button><Button size="sm" variant="secondary" onClick={() => go({ collection: "risk-assessments" })}>Risk</Button><Button size="sm" variant="secondary" onClick={() => go({ collection: "coverage" })}>Coverage</Button></div></section>)}</div>}
     </Page>
   );
 }
@@ -260,7 +265,7 @@ export function LabourCosts() {
     <Page title="Labour costs" sub={data?.note ?? "Estimated from rostered shifts and your pay rates."}>
       <div className="flex flex-wrap gap-3"><Field label="From" htmlFor="lc-from" required><Input id="lc-from" type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></Field><Field label="To" htmlFor="lc-to" required><Input id="lc-to" type="date" value={to} onChange={(event) => setTo(event.target.value)} /></Field></div>
       {error ? <EmptyState title="Costs could not be loaded" body={error} /> : loading && !data ? <p className="text-sm text-fg-muted">Loading…</p> : !data?.rows.length ? <EmptyState title="No rostered shifts in this period" /> :
-        <><div className="overflow-x-auto rounded-xl border border-border bg-surface"><table className="w-full text-sm"><thead><tr className="border-b border-border text-left text-xs text-fg-muted"><th className="p-3 font-medium">Site</th><th className="p-3 font-medium">Hours</th><th className="p-3 font-medium">Estimated cost</th><th className="p-3 font-medium">Hours without a rate</th></tr></thead><tbody>{data.rows.map((row) => <tr key={row.siteId ?? "none"} className="border-b border-border last:border-0"><td className="p-3">{row.siteName}</td><td className="p-3 tabular-nums">{row.hours}</td><td className="p-3 tabular-nums">£{row.cost.toFixed(2)}</td><td className={cn("p-3 tabular-nums", row.unratedHours > 0 && "text-warning-text")}>{row.unratedHours}</td></tr>)}</tbody></table></div><p className="text-sm font-medium">Total estimated: £{total.toFixed(2)}</p></>}
+        <><div className="overflow-x-auto rounded-[28px] bg-surface-raised shadow-xs"><table className="w-full text-sm"><thead><tr className="border-b border-border text-left text-xs text-fg-muted"><th className="p-3 font-medium">Site</th><th className="p-3 font-medium">Hours</th><th className="p-3 font-medium">Estimated cost</th><th className="p-3 font-medium">Hours without a rate</th></tr></thead><tbody>{data.rows.map((row) => <tr key={row.siteId ?? "none"} className="border-b border-border last:border-0"><td className="p-3">{row.siteName}</td><td className="p-3 tabular-nums">{row.hours}</td><td className="p-3 tabular-nums">£{row.cost.toFixed(2)}</td><td className={cn("p-3 tabular-nums", row.unratedHours > 0 && "text-warning-text")}>{row.unratedHours}</td></tr>)}</tbody></table></div><p className="text-sm font-medium">Total estimated: £{total.toFixed(2)}</p></>}
     </Page>
   );
 }
@@ -281,7 +286,7 @@ export function PayrollReview() {
     <Page title="Payroll review" sub="Approve timesheets and expenses, approve the pay period, then create a pay run (Payroll > Pay runs) to calculate gross pay and export it with your own layout. This older hours-only export reads live figures and is not saved. Vardren does not calculate PAYE, National Insurance, pension or student loan.">
       <div className="grid gap-3 sm:grid-cols-3"><Panel title="1. Timesheets"><p className="text-sm text-fg-secondary">Approve every submitted timesheet. Only approved hours are exported.</p></Panel><Panel title="2. Expenses"><p className="text-sm text-fg-secondary">Approve or reject claims. Only approved claims are exported.</p></Panel><Panel title="3. Approve the period">  <p className="text-sm text-fg-secondary">Move the pay period to Approved, then export below.</p></Panel></div>
       {error ? <EmptyState title="Pay periods could not be loaded" body={error} /> : loading && !data ? <p className="text-sm text-fg-muted">Loading…</p> : !data?.rows.length ? <EmptyState title="No approved pay periods" body="Approve a pay period under Pay periods to export it." /> :
-        <div className="grid gap-2">{data.rows.map((row) => <div key={row.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3"><div><div className="font-medium">{String(row.data.name)}</div><div className="text-xs text-fg-muted">{String(row.data.start)} to {String(row.data.end)} · {row.status}</div></div><Button size="sm" loading={busy === row.id} onClick={() => download(row)}><Download /> Export CSV</Button></div>)}</div>}
+        <div className="grid gap-2">{data.rows.map((row) => <div key={row.id} className="flex items-center justify-between gap-3 rounded-[28px] bg-surface-raised shadow-xs p-3"><div><div className="font-medium">{String(row.data.name)}</div><div className="text-xs text-fg-muted">{String(row.data.start)} to {String(row.data.end)} · {row.status}</div></div><Button size="sm" loading={busy === row.id} onClick={() => download(row)}><Download /> Export CSV</Button></div>)}</div>}
     </Page>
   );
 }

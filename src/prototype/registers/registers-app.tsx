@@ -143,16 +143,16 @@ export function RegistersApp({ group }: { group: "control" | "records" }) {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const title = group === "control" ? "Control" : "Records";
   return (
-    <div className="mx-auto grid max-w-[1600px] gap-4 p-3 sm:p-5 lg:px-8 lg:py-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
-        <div><h1 className="text-xl font-semibold tracking-tight">{title}</h1><p className="text-sm text-fg-secondary">{group === "control" ? "Dispatch, welfare, patrols, briefings and handovers." : "Medical, evidence, statements, cases, exclusions and client requests."}</p></div>
+    <div className="mx-auto grid max-w-[1600px] gap-4 px-1 py-2">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><h1 className="text-[1.75rem] font-medium leading-tight tracking-[-0.03em] sm:text-[2rem]">{title}</h1><p className="text-sm text-fg-secondary">{group === "control" ? "Dispatch, welfare, patrols, briefings and handovers." : "Medical, evidence, statements, cases, exclusions and client requests."}</p></div>
         {group === "control" && <Button variant="critical" onClick={() => { setKindId("emergency"); setOpen({ record: null, initial: { title: `${D.me.name} at ${s.site.name}`, location: s.site.name } }); }}>Raise emergency</Button>}
         {canWrite && !showBoard && !showForms && <Button onClick={() => setOpen({ record: null })}><Plus />New {kind.label.toLowerCase()}</Button>}
       </div>
-      <div role="tablist" aria-label={`${title} registers`} className="flex gap-1 overflow-x-auto border-b border-border">
-        {group === "control" && <button type="button" role="tab" aria-selected={showBoard} onClick={() => setKindId("board")} className={cn("-mb-px min-h-11 shrink-0 border-b-2 px-3 text-sm font-medium", showBoard ? "border-primary text-primary" : "border-transparent text-fg-secondary hover:text-fg")}>Live board</button>}
-        {kinds.map((item) => <button key={item.id} type="button" role="tab" aria-selected={!showBoard && !showForms && kind.id === item.id} onClick={() => { setKindId(item.id); setFilter(""); }} className={cn("-mb-px min-h-11 shrink-0 border-b-2 px-3 text-sm font-medium", !showBoard && !showForms && kind.id === item.id ? "border-primary text-primary" : "border-transparent text-fg-secondary hover:text-fg")}>{item.plural}<span className="ml-1.5 rounded-full bg-surface-sunken px-1.5 py-0.5 text-2xs text-fg-muted">{s.registers.filter((record) => record.kind === item.id).length}</span></button>)}
-        {group === "records" && <button type="button" role="tab" aria-selected={showForms} onClick={() => setKindId("forms")} className={cn("-mb-px min-h-11 shrink-0 border-b-2 px-3 text-sm font-medium", showForms ? "border-primary text-primary" : "border-transparent text-fg-secondary hover:text-fg")}>Forms</button>}
+      <div role="tablist" aria-label={`${title} registers`} className="flex gap-1.5 overflow-x-auto py-0.5">
+        {group === "control" && <button type="button" role="tab" aria-selected={showBoard} onClick={() => setKindId("board")} className={cn("h-10 shrink-0 rounded-full px-4 text-sm font-medium", showBoard ? "bg-action text-action-foreground" : "bg-surface-raised text-fg ring-1 ring-border hover:ring-border-strong")}>Live board</button>}
+        {kinds.map((item) => <button key={item.id} type="button" role="tab" aria-selected={!showBoard && !showForms && kind.id === item.id} onClick={() => { setKindId(item.id); setFilter(""); }} className={cn("h-10 shrink-0 rounded-full px-4 text-sm font-medium", !showBoard && !showForms && kind.id === item.id ? "bg-action text-action-foreground" : "bg-surface-raised text-fg ring-1 ring-border hover:ring-border-strong")}>{item.plural}<span className="ml-1.5 rounded-full bg-surface-sunken px-1.5 py-0.5 text-2xs text-fg-muted">{s.registers.filter((record) => record.kind === item.id).length}</span></button>)}
+        {group === "records" && <button type="button" role="tab" aria-selected={showForms} onClick={() => setKindId("forms")} className={cn("h-10 shrink-0 rounded-full px-4 text-sm font-medium", showForms ? "bg-action text-action-foreground" : "bg-surface-raised text-fg ring-1 ring-border hover:ring-border-strong")}>Forms</button>}
       </div>
       {showForms ? <FormsPanel /> : showBoard ? <LiveBoard records={s.registers} onOpen={(ref, id) => { const found = s.registers.find((item) => item.ref === ref); if (found) { setKindId(id); setOpen({ record: found }); } }} /> : <>
       {kind.note && <p className="rounded-lg bg-primary-subtle p-3 text-sm text-primary-subtle-foreground">{kind.note}</p>}
@@ -162,7 +162,7 @@ export function RegistersApp({ group }: { group: "control" | "records" }) {
       </div>
       <SavedViews storageKey={`vardren.register-views.${kind.id}`} current={{ query, filter }} onApply={(view) => { setQuery(view.query); setFilter(view.filter); }} isDefault={(view) => !view.query && !view.filter} />
       {rows.length === 0 ? <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-fg-muted">No {kind.plural.toLowerCase()} yet.{canWrite ? ` Choose “New ${kind.label.toLowerCase()}” to add the first.` : ""}</p> : (
-        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+        <div className="overflow-x-auto rounded-[22px] bg-surface-raised shadow-xs">
           <table className="w-full text-sm">
             <thead><tr className="border-b border-border bg-surface-sunken text-left text-xs font-semibold text-fg-secondary"><th className="h-9 px-3">Reference</th><th className="px-3">{kind.label}</th><th className="px-3">Status</th><th className="px-3">Recorded by</th><th className="px-3">Created</th></tr></thead>
             <tbody>{rows.map((record) => (

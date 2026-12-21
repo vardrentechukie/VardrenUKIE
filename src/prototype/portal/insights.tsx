@@ -9,7 +9,7 @@ import { useVardren } from "../store";
 function Bars({ title, rows }: { title: string; rows: Count[] }) {
   const max = Math.max(1, ...rows.map((row) => row.value));
   return (
-    <section className="rounded-xl border border-border bg-surface p-4"><h3 className="mb-3 text-sm font-semibold">{title}</h3>
+    <section className="rounded-[28px] bg-surface-raised shadow-xs p-4"><h3 className="mb-3 text-sm font-semibold">{title}</h3>
       {rows.length === 0 ? <p className="text-sm text-fg-muted">No data yet.</p> : <ul className="grid gap-2">{rows.map((row) => (
         <li key={row.label} className="grid grid-cols-[8rem_1fr_2rem] items-center gap-2 text-sm"><span className="truncate">{row.label}</span><span className="h-2 rounded-full bg-surface-sunken"><span className="block h-2 rounded-full bg-primary" style={{ width: `${(row.value / max) * 100}%` }} /></span><span className="text-right font-medium">{row.value}</span></li>))}</ul>}
     </section>
@@ -24,12 +24,12 @@ export function InsightsApp() {
   const incidents = React.useMemo(() => incidentInsights(s.incidents, now), [s.incidents, now]);
   const records = React.useMemo(() => registerInsights(s.registers), [s.registers]);
   const hits = React.useMemo(() => searchAll(query, s.incidents, s.registers), [query, s.incidents, s.registers]);
-  const tile = (label: string, value: number) => <div className="rounded-xl border border-border bg-surface p-4"><p className="text-xs text-fg-muted">{label}</p><p className="text-2xl font-semibold">{value}</p></div>;
+  const tile = (label: string, value: number) => <div className="rounded-[28px] bg-surface-raised shadow-xs p-4"><p className="text-xs text-fg-muted">{label}</p><p className="text-2xl font-semibold">{value}</p></div>;
   return (
     <div className="mx-auto grid max-w-[1400px] gap-4 p-3 sm:gap-5 sm:p-5 lg:p-6">
-      <div><h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Insights</h1><p className="text-sm text-fg-secondary">Trends from the last 30 days, and search across incidents and records you can access.</p></div>
+      <div><h1 className="text-[1.75rem] font-medium leading-tight tracking-[-0.03em] sm:text-[2rem]">Insights</h1><p className="text-sm text-fg-secondary">Trends from the last 30 days, and search across incidents and records you can access.</p></div>
       <div role="tablist" className="flex gap-1 border-b border-border">
-        {(["analytics", "search"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={tab === item} onClick={() => setTab(item)} className={cn("-mb-px min-h-11 border-b-2 px-3 text-sm font-medium capitalize", tab === item ? "border-primary text-primary" : "border-transparent text-fg-secondary hover:text-fg")}>{item}</button>)}
+        {(["analytics", "search"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={tab === item} onClick={() => setTab(item)} className={cn("h-10 rounded-full px-4 text-sm font-medium capitalize", tab === item ? "bg-action text-action-foreground" : "bg-surface-raised text-fg ring-1 ring-border hover:ring-border-strong")}>{item}</button>)}
       </div>
       {tab === "analytics" ? (
         <div className="grid gap-4">
@@ -41,7 +41,7 @@ export function InsightsApp() {
         <div className="grid gap-3">
           <SearchField value={query} onValueChange={setQuery} placeholder="Search references, names, titles and notes" aria-label="Search everything" className="max-w-xl" />
           {query.trim().length < 2 ? <p className="text-sm text-fg-muted">Type at least two characters.</p> : hits.length === 0 ? <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-fg-muted">Nothing found.</p> : (
-            <ul className="grid gap-2">{hits.map((hit) => <li key={hit.ref} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface p-3"><span className="grid gap-0.5"><span className="text-sm font-semibold">{hit.title}</span><code className="font-mono text-xs text-primary">{hit.ref}</code></span><span className="flex items-center gap-2"><Badge tone="neutral">{hit.kind}</Badge><span className="text-xs text-fg-muted">{hit.detail}</span></span></li>)}</ul>)}
+            <ul className="grid gap-2">{hits.map((hit) => <li key={hit.ref} className="flex flex-wrap items-center justify-between gap-2 rounded-[28px] bg-surface-raised shadow-xs p-3"><span className="grid gap-0.5"><span className="text-sm font-semibold">{hit.title}</span><code className="font-mono text-xs text-primary">{hit.ref}</code></span><span className="flex items-center gap-2"><Badge tone="neutral">{hit.kind}</Badge><span className="text-xs text-fg-muted">{hit.detail}</span></span></li>)}</ul>)}
         </div>
       )}
     </div>

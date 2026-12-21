@@ -149,7 +149,7 @@ export function CommandApp() {
               <div className="grid gap-4 xl:grid-cols-2">
                 <div className="grid content-start gap-2">
                   <h3 className="text-2xs font-semibold uppercase tracking-wide text-fg-muted">Assigned resources ({assigned.length})</h3>
-                  <div className="divide-y divide-border rounded-lg border border-border bg-surface">
+                  <div className="divide-y divide-border rounded-[22px] bg-surface-raised shadow-xs">
                     {assigned.map((p) => (
                       <div key={p.id} className="flex items-center gap-2 px-3 py-2">
                         <StatusDot tone={statusTone[p.status]} label="" />
@@ -164,7 +164,7 @@ export function CommandApp() {
                     {assigned.length === 0 && <p className="p-3 text-sm text-fg-muted">No resources assigned. <button className="font-medium text-link" onClick={() => setAssignOpen(true)}>Assign now</button></p>}
                   </div>
                   <h3 className="mt-2 text-2xs font-semibold uppercase tracking-wide text-fg-muted">Linked records ({inc.linked.length})</h3>
-                  <div className="divide-y divide-border rounded-lg border border-border bg-surface text-sm">
+                  <div className="divide-y divide-border rounded-[22px] bg-surface-raised shadow-xs text-sm">
                     {inc.linked.map((l) => (
                       <div key={l.id} className="flex items-center gap-2 px-3 py-2">
                         <span className="min-w-0 flex-1 truncate">{l.access === "medical" && !s.can("medical.clinical") ? "Medical assistance provided" : l.title}</span>
@@ -258,7 +258,7 @@ function Timeline({ inc, onAdd }: { inc: Incident; onAdd: (t: string) => void })
     <div className="grid content-start gap-2">
       <h3 className="text-2xs font-semibold uppercase tracking-wide text-fg-muted">Log</h3>
       <div className="flex gap-2"><Input value={t} onChange={(e) => setT(e.target.value)} placeholder="Add log entry" onKeyDown={(e) => { if (e.key === "Enter" && t) { onAdd(t); setT(""); } }} /><Button size="icon" aria-label="Add log entry" disabled={!t} onClick={() => { onAdd(t); setT(""); }}><Plus /></Button></div>
-      <ol className="grid max-h-72 overflow-y-auto rounded-lg border border-border bg-surface">
+      <ol className="grid max-h-72 overflow-y-auto rounded-[22px] bg-surface-raised shadow-xs">
         {[...inc.timeline].reverse().map((e, i) => (
           <li key={i} className="grid grid-cols-[48px_1fr] gap-2 border-b border-border px-3 py-2 text-sm last:border-0">
             <Timestamp iso={e.at} /><span>{e.text}<span className="block text-xs text-fg-muted">{e.by}</span></span>

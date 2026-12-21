@@ -42,7 +42,7 @@ export function EvidenceCard({ e, onUnlink, onPick, pickLabel, linkedAt }: { e: 
   const Icon = typeIcon[e.kind];
   const pending = e.status === "On camera" || e.status === "Awaiting upload";
   return (
-    <div className="grid min-w-0 gap-2 rounded-lg border border-border bg-surface p-3">
+    <div className="grid min-w-0 gap-2 rounded-[22px] bg-surface-raised shadow-xs p-3">
       <div className="flex min-w-0 items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand text-white dark:bg-primary"><Icon className="size-5" /></span>
         <div className="min-w-0 flex-1">

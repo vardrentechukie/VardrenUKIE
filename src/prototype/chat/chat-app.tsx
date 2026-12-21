@@ -59,7 +59,7 @@ export function ChatApp({ compact = false, className, initialChannelId, initialI
   if (!channels) return <div className={cn("grid gap-2 p-4", className)} aria-busy="true"><Skeleton className="h-12" /><Skeleton className="h-12" /><Skeleton className="h-12" /></div>;
 
   return (
-    <div className={cn("flex min-h-0 overflow-hidden rounded-lg border border-border bg-surface", className ?? "h-full")}>
+    <div className={cn("flex min-h-0 overflow-hidden rounded-[28px] bg-surface-raised shadow-xs", className ?? "h-full")}>
       <ChannelList channels={channels} selectedId={channel?.id} canLead={canLead}
         className={compact ? (showThread ? "hidden" : "flex w-full") : cn("w-full md:w-80 md:shrink-0 md:border-r md:border-border", showThread ? "hidden md:flex" : "flex")}
         onOpen={open} onDirect={() => setDialog("direct")} onGroup={() => setDialog("group")} onAlert={() => setDialog("alert")} onBroadcast={() => setDialog("broadcast")} onClients={canLead ? () => setDialog("clients") : undefined} />

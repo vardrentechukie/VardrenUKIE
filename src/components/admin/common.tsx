@@ -19,7 +19,7 @@ export function Async<T>({ state, children }: { state: Loaded<T>; children: (dat
     {status !== 404 && <Button className="w-fit" onClick={state.reload}>Retry</Button>}</div>;
 }
 
-export const Panel = ({ children, className }: { children: React.ReactNode; className?: string }) => <div className={cn("overflow-hidden rounded-xl border border-border bg-surface", className)}>{children}</div>;
+export const Panel = ({ children, className }: { children: React.ReactNode; className?: string }) => <div className={cn("overflow-hidden rounded-[28px] bg-surface-raised shadow-xs", className)}>{children}</div>;
 export const Empty = ({ children }: { children: React.ReactNode }) => <li className="px-4 py-10 text-center text-sm text-fg-muted list-none">{children}</li>;
 
 const detailText = (detail: Record<string, unknown>) => Object.entries(detail).map(([key, value]) => `${key}: ${typeof value === "object" ? JSON.stringify(value) : String(value)}`).join(" · ");

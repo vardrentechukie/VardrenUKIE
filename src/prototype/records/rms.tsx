@@ -279,7 +279,7 @@ function PropertyPanel({ r }: { r: MasterRecord }) {
     <section className="grid gap-2">
       <SectionTitle>Property · {p.status}</SectionTitle>
       <Group><KV k="Status" v={<Badge tone={done ? "neutral" : "info"}>{p.status}</Badge>} /><KV k="Stored in" v={p.storage} />{p.seal && <KV k="Seal number" v={p.seal} mono />}</Group>
-      <ol className="grid gap-2 rounded-lg border border-border bg-surface p-3 text-sm">{p.txns.map((t, i) => <li key={i} className="grid gap-0.5"><span>{t.action}</span><span className="font-mono text-2xs text-fg-muted">{new Date(t.at).toISOString().slice(0, 16).replace("T", " ")} · {t.by}{t.signedBy ? ` · signed by ${t.signedBy}` : ""}</span></li>)}</ol>
+      <ol className="grid gap-2 rounded-[22px] bg-surface-raised shadow-xs p-3 text-sm">{p.txns.map((t, i) => <li key={i} className="grid gap-0.5"><span>{t.action}</span><span className="font-mono text-2xs text-fg-muted">{new Date(t.at).toISOString().slice(0, 16).replace("T", " ")} · {t.by}{t.signedBy ? ` · signed by ${t.signedBy}` : ""}</span></li>)}</ol>
       {!done && <div className="grid grid-cols-2 gap-2">
         {p.status === "In store" ? <Button variant="secondary" onClick={() => setAction("Checked out")}>Check out</Button> : <Button variant="secondary" onClick={() => setAction("In store")}>Check back in</Button>}
         <Button variant="secondary" onClick={() => setAction("Returned to owner")}>Return to owner</Button>
@@ -444,7 +444,7 @@ export function ReviewQueue() {
       <ScreenHeader title="Review queue" subtitle={`${awaiting.length} waiting for you`} />
       <Body>
         {awaiting.map((rv) => (
-          <div key={rv.id} className="grid gap-2 rounded-lg border border-border bg-surface p-3.5">
+          <div key={rv.id} className="grid gap-2 rounded-[22px] bg-surface-raised shadow-xs p-3.5">
             <p className="flex items-center justify-between gap-2"><Ref>{rv.recordRef}</Ref><Badge tone="outline">{rv.recordType}</Badge></p>
             <p className="font-medium">{rv.title}</p>
             <p className="font-mono text-2xs text-fg-muted">Submitted by {rv.by} · <Timestamp iso={rv.submitted} className="text-2xs" /></p>
@@ -482,7 +482,7 @@ export function Problems() {
       <ScreenHeader title="Problems" subtitle="Repeat issues with a plan to fix them" />
       <Body>
         {s.problems.map((p) => (
-          <button key={p.id} onClick={() => s.nav.push("problem", { id: p.id })} className="grid gap-1.5 rounded-lg border border-border bg-surface p-3.5 text-left hover:border-border-strong">
+          <button key={p.id} onClick={() => s.nav.push("problem", { id: p.id })} className="grid gap-1.5 rounded-[22px] bg-surface-raised shadow-xs p-3.5 text-left hover:border-border-strong">
             <span className="flex items-center justify-between gap-2"><Ref>{p.ref}</Ref><Badge tone={p.status === "open" ? "warning" : p.status === "monitoring" ? "info" : "neutral"}>{p.status}</Badge></span>
             <span className="font-medium">{p.title}</span>
             <span className="text-sm text-fg-secondary">{p.summary}</span>

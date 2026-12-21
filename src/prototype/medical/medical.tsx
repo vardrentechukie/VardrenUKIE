@@ -63,7 +63,7 @@ export function MedicalDashboard() {
             { label: "Ambulances", v: amb.length, Icon: Ambulance },
             { label: "Docs outstanding", v: outstanding.length, Icon: ClipboardList },
           ].map(({ label, v, Icon, tone }) => (
-            <div key={label} className="grid gap-1 rounded-lg border border-border bg-surface p-3">
+            <div key={label} className="grid gap-1 rounded-[22px] bg-surface-raised shadow-xs p-3">
               <Icon className={cn("size-4 text-fg-muted", tone === "warning" && "text-warning")} />
               <span className="font-mono text-2xl font-semibold tabular">{v}</span>
               <span className="text-xs text-fg-muted">{label}</span>
@@ -301,7 +301,7 @@ export function Eprf() {
       <Body>
         <div className="flex flex-wrap items-center gap-1.5"><RestrictionBadge level="restricted" /><Badge tone="outline"><EyeOff /> Separate from security records</Badge>
           <Badge tone={r.state === "finalised" ? "success" : r.state === "awaiting-review" ? "warning" : "info"}>{r.state === "finalised" ? <><Lock /> Finalised</> : r.state === "awaiting-review" ? "Awaiting clinical review" : writeStatus === "failed" ? "Draft · not synced" : writeStatus === "queued" ? "Draft · saved on device" : writeStatus === "saving" ? "Draft · saving…" : "Draft · saved"}</Badge></div>
-        <div className="grid gap-1.5 rounded-lg border border-border bg-surface p-3.5">
+        <div className="grid gap-1.5 rounded-[22px] bg-surface-raised shadow-xs p-3.5">
           <div className="flex items-center justify-between text-sm"><span className="font-medium">{r.patient.unknown ? "Unknown patient" : r.patient.name || "Patient not yet recorded"}</span><span className="text-xs text-fg-muted">{completed} of {sections.length} sections</span></div>
           <div className="h-1.5 overflow-hidden rounded-full bg-neutral-subtle"><div className="h-full bg-primary" style={{ width: `${(completed / sections.length) * 100}%` }} /></div>
           <p className="text-xs text-fg-muted">{r.complaint || "No presenting complaint yet"}{r.obs.length > 0 && ` · last obs ${hm(r.obs[r.obs.length - 1].at)}`}</p>
@@ -385,7 +385,7 @@ export function Eprf() {
             } as const;
             const [label, opts] = cfg[k];
             return (
-              <div key={k} className="grid gap-2 rounded-lg border border-border bg-surface p-3">
+              <div key={k} className="grid gap-2 rounded-[22px] bg-surface-raised shadow-xs p-3">
                 <p className="text-sm font-semibold">{label}</p>
                 <Opts value={r.abcde[k].finding} onChange={(v) => up("abcde", { ...r.abcde, [k]: { ...r.abcde[k], finding: v } })} options={[...opts]} />
                 <Input placeholder="Notes" value={r.abcde[k].notes} onChange={(e) => up("abcde", { ...r.abcde, [k]: { ...r.abcde[k], notes: e.target.value } })} />
@@ -506,7 +506,7 @@ function Observations({ obs, onChange, locked }: { obs: Obs[]; onChange: (o: Obs
   return (
     <>
       {obs.length > 1 && (
-        <div className="rounded-lg border border-border bg-surface p-3">
+        <div className="rounded-[22px] bg-surface-raised shadow-xs p-3">
           <p className="mb-2 text-sm font-semibold">Trend</p>
           <div className="h-48"><ResponsiveContainer width="100%" height="100%">
             <LineChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
@@ -524,7 +524,7 @@ function Observations({ obs, onChange, locked }: { obs: Obs[]; onChange: (o: Obs
           <p className="mt-1 text-2xs text-fg-muted">Displayed as recorded. Vardren does not interpret observations or calculate early-warning scores.</p>
         </div>
       )}
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+      <div className="overflow-x-auto rounded-[22px] bg-surface-raised shadow-xs">
         <table className="w-full text-sm">
           <thead className="bg-surface-sunken text-2xs uppercase tracking-wide text-fg-muted"><tr>{["Time", "RR", "SpO₂", "HR", "BP", "Temp", "GCS", "Pain"].map((h) => <th key={h} className="whitespace-nowrap px-2.5 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
           <tbody className="font-mono text-[13px] tabular">

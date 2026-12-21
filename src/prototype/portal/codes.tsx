@@ -27,9 +27,9 @@ export function CodesApp() {
   };
   return (
     <div className="mx-auto grid max-w-[1400px] gap-5 p-3 sm:p-5 lg:p-6">
-      <div><h1 className="text-xl font-semibold tracking-tight sm:text-2xl">References and codes</h1><p className="text-sm text-fg-secondary">The shared language used across every Vardren record, {s.role.name.toLowerCase()} view.</p></div>
+      <div><h1 className="text-[1.75rem] font-medium leading-tight tracking-[-0.03em] sm:text-[2rem]">References and codes</h1><p className="text-sm text-fg-secondary">The shared language used across every Vardren record, {s.role.name.toLowerCase()} view.</p></div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="grid content-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs sm:p-5">
+        <section className="grid content-start gap-3 rounded-[28px] bg-surface-raised shadow-xs p-4 shadow-xs sm:p-5">
           <h2 className="text-base font-semibold">Reference format</h2>
           <p className="text-sm text-fg-secondary">Every record gets one permanent reference, allocated by the server: TYPE-ORG-YEAR-SEQUENCE. Sequences are per organisation, per type and reset each year. A reference is never reused and never grants access.</p>
           <label className="grid gap-1 text-sm font-medium">Record type
@@ -43,7 +43,7 @@ export function CodesApp() {
           </div>
           <p className="text-xs text-fg-muted">Illustrative only. Real references are allocated by the server when a record is registered.</p>
         </section>
-        <section className="grid content-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs sm:p-5">
+        <section className="grid content-start gap-3 rounded-[28px] bg-surface-raised shadow-xs p-4 shadow-xs sm:p-5">
           <h2 className="flex items-center gap-2 text-base font-semibold"><Link2 className="size-4" />Linked records</h2>
           <p className="text-sm text-fg-secondary">Look up a reference to see every record connected to it, such as the occurrence entry, evidence and dispatch task for one incident.</p>
           <div className="flex gap-2"><Input value={lookup} onChange={(event) => setLookup(event.target.value.toUpperCase())} placeholder="INC-OCS-2026-000142" aria-label="Vardren reference" onKeyDown={(event) => { if (event.key === "Enter") void find(); }} /><Button variant="secondary" onClick={() => void find()}>Find</Button></div>
@@ -54,7 +54,7 @@ export function CodesApp() {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {libraries.length === 0 && <p className="text-sm text-fg-muted">No codes match &ldquo;{query}&rdquo;.</p>}
         {libraries.map((library) => (
-          <section key={library.id} className="grid content-start gap-2 rounded-xl border border-border bg-surface p-4 shadow-xs">
+          <section key={library.id} className="grid content-start gap-2 rounded-[28px] bg-surface-raised shadow-xs p-4 shadow-xs">
             <h2 className="text-sm font-semibold">{library.title}</h2>
             {library.note && <p className="text-xs text-fg-muted">{library.note}</p>}
             <ul className="grid divide-y divide-border">{library.rows.map((row) => <li key={row.code} className="flex gap-3 py-1.5 text-sm"><code className="w-20 shrink-0 font-mono text-xs font-semibold text-primary">{row.code}</code><span className="min-w-0 text-fg-secondary">{row.label}</span></li>)}</ul>

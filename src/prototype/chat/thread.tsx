@@ -89,7 +89,7 @@ function PendingRow({ item, onRetry, onDiscard }: { item: Pending; onRetry: (id:
   const failed = item.state === "failed";
   return (
     <li className="flex justify-end">
-      <div className={cn("max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 text-sm", failed ? "border border-critical/40 bg-critical-subtle text-fg" : "bg-primary/70 text-primary-foreground")}>
+      <div className={cn("max-w-[85%] rounded-[22px] rounded-br-md px-4 py-2.5 text-sm", failed ? "border border-critical/40 bg-critical-subtle text-fg" : "bg-tint-blush text-black")}>
         <p className="whitespace-pre-wrap break-words">{item.body}</p>
         <p className="mt-1 flex items-center justify-end gap-1.5 text-xs opacity-80">
           {failed ? <><TriangleAlert size={12} aria-hidden /> {item.error ?? "Not sent"} <button className="font-semibold underline" onClick={() => onRetry(item.clientMsgId)}><RefreshCcw size={12} className="mr-0.5 inline" aria-hidden />Retry</button><button className="underline" onClick={() => onDiscard(item.clientMsgId)}>Discard</button></> : <><Clock size={12} aria-hidden /> Sending…</>}
@@ -107,7 +107,7 @@ function MessageRow({ message, grouped, quoted, canLead, isClientSide, channelKi
   const mine = message.mine;
   const alert = message.kind === "alert", broadcast = message.kind === "broadcast", status = message.kind === "status";
   if (message.kind === "system") return <li className="my-1 text-center text-xs text-fg-muted">{message.body}</li>;
-  const tone = alert ? "border-critical bg-critical-subtle" : broadcast ? "border-primary/40 bg-primary-subtle" : message.priority === "urgent" ? "border-warning/50 bg-warning-subtle" : mine ? "border-transparent bg-primary text-primary-foreground" : "border-border bg-surface";
+  const tone = alert ? "border-critical bg-critical-subtle" : broadcast ? "border-primary/40 bg-primary-subtle" : message.priority === "urgent" ? "border-warning/50 bg-warning-subtle" : mine ? "border-transparent bg-tint-blush text-black" : "border-border bg-surface-raised";
   const showSender = !mine && !grouped;
   return (
     <li className={cn("group flex gap-2", mine ? "justify-end" : "justify-start", grouped && "mt-0")}>

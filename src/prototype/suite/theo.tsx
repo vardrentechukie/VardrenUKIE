@@ -108,8 +108,8 @@ export function TheoBubble({ context }: { context: string }) {
           </header>
           <p className="mx-4 mt-3 rounded-lg bg-surface-sunken px-3 py-1.5 text-xs text-fg-secondary">Looking at: {context}</p>
           <div className="flex-1 overflow-y-auto px-4 py-4 text-sm" aria-live="polite" aria-busy={busy}>
-            {state.loading ? <p className="text-fg-muted">Checking Theo…</p> : state.error ? <p role="alert" className="rounded-xl border border-border bg-surface p-3 text-critical-text">{state.error}</p> : state.status && !state.status.enabled ? (
-              <div className="grid gap-3 rounded-xl border border-border bg-surface p-4">
+            {state.loading ? <p className="text-fg-muted">Checking Theo…</p> : state.error ? <p role="alert" className="rounded-[28px] bg-surface-raised shadow-xs p-3 text-critical-text">{state.error}</p> : state.status && !state.status.enabled ? (
+              <div className="grid gap-3 rounded-[28px] bg-surface-raised shadow-xs p-4">
                 <div className="flex items-center gap-2 font-medium"><Lock className="size-4 text-fg-muted" aria-hidden />Theo is not switched on yet</div>
                 <p className="text-fg-secondary">{state.status.reason}</p>
                 <p className="text-fg-secondary">Everything else in Vardren works as normal.</p>
@@ -128,7 +128,7 @@ export function TheoBubble({ context }: { context: string }) {
                 })}
                 {busy && tools.length > 0 && <p className="text-xs text-fg-muted">Looked at: {tools.join(", ")}</p>}
                 {actions.map((action) => (
-                  <div key={action.id} className="grid gap-2 rounded-xl border border-border bg-surface p-3">
+                  <div key={action.id} className="grid gap-2 rounded-[28px] bg-surface-raised shadow-xs p-3">
                     <div className="text-xs font-medium uppercase tracking-wide text-fg-muted">Proposed change · {stateLabel[action.status]}</div>
                     <p>{action.summary}</p>
                     {action.failure && <p role="alert" className="text-critical-text">{action.failure}</p>}
@@ -140,13 +140,13 @@ export function TheoBubble({ context }: { context: string }) {
                     )}
                   </div>
                 ))}
-                {notice && <p role="alert" className="rounded-xl border border-border bg-surface p-3 text-critical-text">{notice}</p>}
+                {notice && <p role="alert" className="rounded-[28px] bg-surface-raised shadow-xs p-3 text-critical-text">{notice}</p>}
                 <div ref={end} />
               </div>
             ) : null}
           </div>
           <form onSubmit={send} className="border-t border-border p-3">
-            <div className={cn("flex items-end gap-2 rounded-xl border border-border bg-surface px-3 py-1.5", !enabled && "opacity-70")}>
+            <div className={cn("flex items-end gap-2 rounded-[28px] bg-surface-raised shadow-xs px-3 py-1.5", !enabled && "opacity-70")}>
               <textarea ref={input} value={text} onChange={(event) => setText(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} disabled={!enabled || busy} maxLength={limit} rows={1} aria-label="Message Theo" placeholder={enabled ? "Ask Theo" : "Theo is not available yet"} className="max-h-28 min-h-8 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-sm outline-none placeholder:text-fg-muted" />
               <button type="submit" disabled={!enabled || busy || !text.trim()} aria-label="Send" className="mb-0.5 grid size-8 place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-40"><ArrowUp className="size-4" /></button>
             </div>

@@ -58,7 +58,7 @@ export function FormBuilder() {
   const update = (patch: Partial<BField>) => setFields((xs) => xs.map((f) => (f.id === sel ? { ...f, ...patch } : f)));
 
   return (
-    <div className="grid min-h-[420px] grid-cols-[200px_1fr_240px] overflow-hidden rounded-lg border border-border bg-surface text-sm">
+    <div className="grid min-h-[420px] grid-cols-[200px_1fr_240px] overflow-hidden rounded-[22px] bg-surface-raised shadow-xs text-sm">
       <aside className="border-r border-border bg-surface-sunken p-3">
         <p className="mb-2 text-2xs font-semibold uppercase tracking-wide text-fg-muted">Field types</p>
         <ul className="grid gap-1">

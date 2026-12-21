@@ -55,29 +55,28 @@ export function LiveAdministration() {
   const current = all.find((item) => item.id === section);
   return (
     <AdminProvider>
-      <div className="grid content-start gap-5 p-4 sm:p-6">
+      <div className="grid content-start gap-5 px-4 py-4 md:px-1 md:py-2">
         {current ? (
           <>
             <div className="grid gap-2">
               <button type="button" onClick={home} className="inline-flex h-9 items-center gap-1.5 justify-self-start rounded-full bg-surface-raised px-3.5 text-sm font-medium text-fg-secondary shadow-xs hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"><ArrowLeft className="size-4" aria-hidden />All settings</button>
-              <h1 className="text-2xl font-semibold tracking-tight">{current.label}</h1>
+              <h1 className="text-[1.75rem] font-medium leading-tight tracking-[-0.03em] sm:text-[2rem]">{current.label}</h1>
               <p className="text-sm text-fg-secondary">{current.about}</p>
             </div>
             <div className="grid min-w-0 content-start gap-5"><current.Content /></div>
           </>
         ) : (
           <>
-            <div><h1 className="text-2xl font-semibold tracking-tight">Settings</h1><p className="text-sm text-fg-secondary">Everything that controls how your company uses Vardren. Changes apply to the whole organisation.</p></div>
+            <div><h1 className="text-[1.75rem] font-medium leading-tight tracking-[-0.03em] sm:text-[2rem]">Settings</h1><p className="text-sm text-fg-secondary">Everything that controls how your company uses Vardren. Changes apply to the whole organisation.</p></div>
             {groups.map((group) => (
               <section key={group.label} aria-labelledby={`settings-${group.tint}`} className="grid gap-2.5">
-                <h2 id={`settings-${group.tint}`} className="text-xs font-semibold uppercase tracking-wide text-fg-muted">{group.label}</h2>
+                <h2 id={`settings-${group.tint}`} className="px-1 text-sm font-medium text-fg-secondary">{group.label}</h2>
                 <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {group.sections.map(({ id, label, about, Icon }) => (
                     <li key={id}>
-                      <button type="button" onClick={() => open(id)} className="flex h-full w-full items-start gap-3 rounded-xl bg-surface-raised p-4 text-left shadow-xs transition-transform hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus motion-reduce:transition-none">
-                        <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-lg [&_svg]:size-5", tintClass[group.tint])}><Icon /></span>
-                        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{label}</span><span className="mt-0.5 block text-xs text-fg-secondary">{about}</span></span>
-                        <ChevronRight aria-hidden className="mt-1 size-4 shrink-0 text-fg-muted" />
+                      <button type="button" onClick={() => open(id)} className={cn("flex h-full min-h-36 w-full flex-col justify-between gap-5 rounded-[24px] p-5 text-left text-black transition-transform hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus motion-reduce:transition-none", tintClass[group.tint])}>
+                        <span className="flex items-start justify-between"><span aria-hidden className="grid size-11 place-items-center rounded-2xl bg-white/75 [&_svg]:size-5"><Icon /></span><ChevronRight aria-hidden className="size-5" /></span>
+                        <span className="min-w-0"><span className="block text-base font-semibold tracking-[-0.01em]">{label}</span><span className="mt-1 block text-sm text-black/70">{about}</span></span>
                       </button>
                     </li>
                   ))}

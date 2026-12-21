@@ -34,7 +34,7 @@ export function Attachment({ messageId, file }: { messageId: string; file: unkno
     } catch (cause) { toast({ tone: "critical", title: "Attachment unavailable", description: cause instanceof Error ? cause.message : "Try again." }); }
   };
   return (
-    <div className="mt-1 flex max-w-xs flex-col gap-2 rounded-lg border border-border bg-surface p-2 text-fg">
+    <div className="mt-1 flex max-w-xs flex-col gap-2 rounded-[22px] bg-surface-raised shadow-xs p-2 text-fg">
       {image && thumb && (
         <button onClick={() => void open("preview")} aria-label={`Open ${info.name}`} className="overflow-hidden rounded-md">
           {/* eslint-disable-next-line @next/next/no-img-element */}

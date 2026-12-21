@@ -6,7 +6,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function RecordSkeleton() {
   return (
-    <div role="status" aria-label="Loading" className="flex gap-3 rounded-lg border border-border bg-surface p-4">
+    <div role="status" aria-label="Loading" className="flex gap-3 rounded-[22px] bg-surface-raised shadow-xs p-4">
       <Skeleton className="size-10 rounded-md" />
       <div className="flex-1 space-y-2">
         <Skeleton className="h-3.5 w-2/5" />

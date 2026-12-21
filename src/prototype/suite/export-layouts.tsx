@@ -34,7 +34,7 @@ export function ExportLayouts() {
       actions={data?.canEdit ? <Button onClick={() => setEditing({ definition: { name: "", rows: "employee", delimiter: ",", header: true, quoteAll: false, lineEnding: "crlf", bom: false, columns: [{ header: "Employee number", field: "employeeNumber" }] } })}><Plus /> New layout</Button> : undefined}>
       {error ? <EmptyState title="Layouts could not be loaded" body={error} /> : loading && !data ? <p className="text-sm text-fg-muted">Loading…</p> :
         <div className="grid gap-3">{data?.templates.map((t) => (
-          <div key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
+          <div key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-surface-raised shadow-xs p-4">
             <div className="min-w-0"><div className="flex items-center gap-2 font-medium">{t.name}{t.builtIn && <Badge tone="outline">Built in</Badge>}</div><p className="text-sm text-fg-secondary">{t.builtIn ? t.description : `${t.definition.columns.length} columns, ${t.definition.rows === "employee" ? "one row per employee" : "one row per pay element"}`}</p></div>
             {data.canEdit && <div className="flex gap-2">
               <Button variant="secondary" size="sm" onClick={() => setEditing({ definition: { ...t.definition, name: t.builtIn ? `${t.name} copy` : t.name }, id: t.builtIn ? undefined : t.id })}>{t.builtIn ? <><Copy /> Copy and edit</> : "Edit"}</Button>

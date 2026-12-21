@@ -17,6 +17,7 @@ import { Calibration, MyReviews } from "@/prototype/suite/reviews";
 import { MyPolicies, PolicyCoverage } from "@/prototype/suite/policies";
 import { ProbationView } from "@/prototype/suite/probation";
 import { CandidateData } from "@/prototype/suite/candidate-data";
+import { moduleOf } from "@/lib/modules";
 import { useCompany } from "./context";
 import { LegacyHost } from "./legacy-host";
 
@@ -40,7 +41,7 @@ export function SectionView({ app, item }: { app: App; item: NavItem }) {
 
 function ViewSwitch({ app, view, title, inApp, overview }: { app: App; view: string; title: string; inApp: Go; overview: { id: string; go: Go }[] }) {
   switch (view) {
-    case "dashboard": return app.id === "operations" ? <LegacyHost section="Overview" /> : <Tiles sources={overview.length ? overview : [{ id: app.id, go: inApp }]} title={overview.length > 1 ? destinationLabel(app.id, app.name) : app.name} sub={overview.length > 1 ? undefined : app.description} />;
+    case "dashboard": return app.id === "operations" ? <LegacyHost section="Overview" /> : <Tiles module={moduleOf(app.id)} sources={overview.length ? overview : [{ id: app.id, go: inApp }]} title={overview.length > 1 ? destinationLabel(app.id, app.name) : app.name} sub={overview.length > 1 ? undefined : app.description} />;
     case "employees": return <Employees />;
     case "roster": return <Schedule go={inApp} />;
     case "open-shifts": return <OpenShifts />;
@@ -66,9 +67,9 @@ function ViewSwitch({ app, view, title, inApp, overview }: { app: App; view: str
     case "probation": return <ProbationView go={inApp} />;
     case "reporting": return <PeopleReport />;
     case "retention": return <CandidateData />;
-    case "analytics-workforce": return <Tiles sources={[{ id: "workforce", go: inApp }]} title="Workforce analytics" />;
-    case "analytics-hr": return <Tiles sources={[{ id: "hr", go: inApp }]} title="HR analytics" />;
-    case "analytics-compliance": return <Tiles sources={[{ id: "compliance", go: inApp }]} title="Compliance analytics" />;
+    case "analytics-workforce": return <Tiles module="workforce" sources={[{ id: "workforce", go: inApp }]} title="Workforce analytics" />;
+    case "analytics-hr": return <Tiles module="hr" sources={[{ id: "hr", go: inApp }]} title="HR analytics" />;
+    case "analytics-compliance": return <Tiles module="workforce" sources={[{ id: "compliance", go: inApp }]} title="Compliance analytics" />;
     case "attendance-exceptions": return <CollectionView collection="attendance" statuses={["disputed", "clocked-in"]} title="Attendance exceptions" />;
     case "applications": return <Applications />;
     default: return <Page title={title}><EmptyState title="Not available" body="This section is not available." /></Page>;

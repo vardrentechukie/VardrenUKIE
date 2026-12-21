@@ -36,8 +36,8 @@ export function LegacyHost({ section, tab, screen, title, children }: { section?
   if (children) return <>{children}</>;
   if (screen) return <div className="mx-auto h-[calc(100dvh-7rem)] w-full max-w-[430px] overflow-hidden border-x border-border md:my-3 md:rounded-xl md:border"><MobileApp /></div>;
   return (
-    <div className="min-w-0">
-      {D.sites.length > 1 && <div className="flex justify-end px-4 pt-3"><select aria-label="Site" value={s.siteId} onChange={(event) => s.setSiteId(event.target.value)} className="h-8 max-w-48 rounded-md border border-border bg-surface px-2 text-xs">{D.sites.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}</select></div>}
+    <div className="min-w-0 px-4 pt-2 md:px-1 md:pt-0">
+      {D.sites.length > 1 && <div className="flex justify-end px-1 pb-1"><select aria-label="Site" value={s.siteId} onChange={(event) => s.setSiteId(event.target.value)} className="h-10 max-w-56 rounded-full bg-surface-raised px-4 text-sm ring-1 ring-border">{D.sites.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}</select></div>}
       <LegacySection section={section as PortalSection} tab={tab} />
     </div>
   );

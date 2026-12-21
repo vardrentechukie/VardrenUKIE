@@ -44,7 +44,7 @@ export function StatementApproval() {
       <EmptyState title={approval.status==="approved"?"Your signed response has been recorded":"Your request for correction has been recorded"} body="You can close this page. The officer can see your response in Vardren."/> :
       <>
         <p className="text-sm text-fg-secondary">Read the full statement before responding. Only approve it if it accurately records what you said.</p>
-        <article className="whitespace-pre-wrap rounded-lg border border-border bg-surface p-5 text-base leading-relaxed">{approval.text}</article>
+        <article className="whitespace-pre-wrap rounded-[22px] bg-surface-raised shadow-xs p-5 text-base leading-relaxed">{approval.text}</article>
         <Field label="Your full name" required><Input value={name} onChange={(event)=>setName(event.target.value)} autoComplete="name"/></Field>
         <label className="flex items-start gap-3 rounded-md border border-border bg-surface p-3 text-sm"><input type="checkbox" className="mt-1 size-4 accent-primary" checked={accepted} onChange={(event)=>setAccepted(event.target.checked)}/>I have read this statement and confirm that it accurately records what I said.</label>
         <SignaturePad value={signature} onChange={setSignature} signer={name}/>

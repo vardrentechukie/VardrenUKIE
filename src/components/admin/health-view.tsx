@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { Overview } from "./types";
 
 function Health({ label, ok, detail, neutral }: { label: string; ok: boolean; detail: string; neutral?: boolean }) {
-  return <div className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4"><span className={cn("mt-1.5 size-2 shrink-0 rounded-full", ok ? "bg-success" : neutral ? "bg-warning" : "bg-critical")} aria-hidden /><div><p className="text-sm font-medium">{label} <span className="sr-only">{ok ? "OK" : "Needs attention"}</span></p><p className="text-xs text-fg-muted">{detail}</p></div></div>;
+  return <div className="flex items-start gap-3 rounded-[28px] bg-surface-raised shadow-xs p-4"><span className={cn("mt-1.5 size-2 shrink-0 rounded-full", ok ? "bg-success" : neutral ? "bg-warning" : "bg-critical")} aria-hidden /><div><p className="text-sm font-medium">{label} <span className="sr-only">{ok ? "OK" : "Needs attention"}</span></p><p className="text-xs text-fg-muted">{detail}</p></div></div>;
 }
 
 export function HealthPage() {

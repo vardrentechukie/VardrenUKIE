@@ -20,7 +20,7 @@ export function LaunchChecklistCard({ open }: { open: (target: "onboarding" | "a
     else open("admin");
   };
   return (
-    <section aria-labelledby="launch-title" className="overflow-hidden rounded-lg border border-border bg-surface">
+    <section aria-labelledby="launch-title" className="overflow-hidden rounded-[22px] bg-surface-raised shadow-xs">
       <div className="grid gap-2 border-b border-border p-4">
         <div className="flex items-center gap-2"><Rocket className="size-4 text-primary" aria-hidden /><h2 id="launch-title" className="text-sm font-semibold">Launch checklist</h2><span className="ml-auto text-xs text-fg-muted">{done} of {list.items.length} done</span></div>
         <div className="h-1.5 overflow-hidden rounded-full bg-border" role="progressbar" aria-label="Launch progress" aria-valuenow={done} aria-valuemin={0} aria-valuemax={list.items.length}><div className="h-full rounded-full bg-primary" style={{ width: `${(done / list.items.length) * 100}%` }} /></div>

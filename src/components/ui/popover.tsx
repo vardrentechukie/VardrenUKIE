@@ -15,7 +15,7 @@ export function PopoverContent({ className, sideOffset = 6, align = "start", ...
         sideOffset={sideOffset}
         align={align}
         collisionPadding={12}
-        className={cn("z-(--z-dropdown) w-72 rounded-lg border border-border bg-surface-raised p-3 text-sm text-fg shadow-overlay outline-none", className)}
+        className={cn("z-(--z-dropdown) w-72 rounded-[22px] bg-surface-raised shadow-xs p-3 text-sm text-fg shadow-overlay outline-none", className)}
         {...props}
       />
     </P.Portal>
