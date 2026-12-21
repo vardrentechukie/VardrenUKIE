@@ -49,10 +49,10 @@ test("emails do not carry record content", () => {
   }
 });
 
-test("all templates use the new single-brand, responsive email frame", () => {
+test("all templates use the signature single-brand, responsive email frame", () => {
   for (const id of Object.keys(templates)) {
     const { html, text } = renderTemplate(id, samples[id], brand);
-    assert.match(html, /bgcolor="#FAF101"/, `${id}: electric-yellow header`);
+    assert.match(html, /bgcolor="#FAF101"/, `${id}: electric-yellow brand accent`);
     assert.match(html, /width="198" height="48"/, `${id}: explicit logo dimensions`);
     assert.match(html, /<meta name="viewport" content="width=device-width/);
     assert.match(html, /@media only screen and \(max-width:480px\)/);
@@ -93,4 +93,20 @@ test("status notices retain written meaning and account codes use a dedicated pa
   const temporary = renderTemplate("accountCredentials", samples.accountCredentials, brand);
   assert.match(temporary.html, /Temporary password/);
   assert.ok(temporary.text.includes(samples.accountCredentials.password));
+});
+
+test("email families use distinct hero palettes with priority overriding the family", () => {
+  const expected = {
+    invitation: "#FAF101", passwordChanged: "#000000", shiftAssigned: "#B8BCEA",
+    leaveRequested: "#CEF0E4", payslipReady: "#FBDFB7", statementReview: "#C2EDF1",
+    interviewInvite: "#EBDCF3", demoRequestReceived: "#FAF101", incidentEscalation: "#000000",
+  };
+  for (const [id, colour] of Object.entries(expected)) {
+    const { html } = renderTemplate(id, samples[id], brand);
+    assert.ok(html.includes(`class="email-hero" bgcolor="${colour}"`), `${id}: correct family colour`);
+    assert.match(html, /class="email-title" style="margin:0;font-size:40px/);
+    assert.match(html, /class="email-art"/);
+    assert.match(html, /class="email-footer" bgcolor="#000000"/);
+  }
+  assert.match(renderTemplate("incidentEscalation", samples.incidentEscalation, brand).html, /Priority notice/);
 });

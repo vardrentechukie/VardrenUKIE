@@ -10,7 +10,7 @@ Vardren is one product with one identity. Every organisation, application, manif
 
 ## Transactional emails
 
-All email types share the renderer in `src/server/email-templates.ts`. The original Vardren email wordmark sits on white with an electric-yellow header, black action buttons, neutral detail panels, lavender code panels and explicitly labelled confirmation, warning and priority notices. Organisations appear by name only. Platform emails use the Vardren Technologies sender context.
+All email types share the renderer in `src/server/email-templates.ts`. The signature email design pairs the original Vardren wordmark with large editorial headlines, full-colour category heroes, interlocking geometric motifs, themed detail panels, electric-yellow action buttons, dark code panels and a black signature footer. Getting started and platform mail use yellow, account security uses black, workforce lavender, people mint, payroll peach, operations ice and recruitment lilac. Critical notices override the category with a black hero and a red labelled priority indicator; status always has a written meaning. Artwork is built with solid-colour presentation tables and works without downloading additional images. Organisations appear by name only. Platform emails use the Vardren Technologies sender context.
 
 The layout uses presentation tables, inline styles, a narrow-screen media query and a fixed-width Outlook fallback. Every template also has a plain-text alternative. Keep subjects, links, expiry instructions and access restrictions intact when making visual changes.
 
