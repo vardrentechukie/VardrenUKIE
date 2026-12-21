@@ -157,7 +157,7 @@ async function openMembersChannel(ctx: Context, spec: { reference: string; kind:
       channelId = (again as { id: string }).id;
     } else {
       channelId = (created as { id: string }).id;
-      const { error: memberError } = await db.from("chat_members").insert(spec.members.map((userId) => ({ organization_id: ctx.organization.id, channel_id: channelId, member_kind: "staff", user_id: userId, role: "member", notify: true })));
+      const { error: memberError } = await db.from("chat_members").insert(spec.members.map((userId) => ({ organization_id: ctx.organization.id, channel_id: channelId, member_kind: "staff", user_id: userId, role: "member", notify: "all" })));
       fail(memberError);
       await audit(ctx, spec.audit, "channel", channelId);
     }
@@ -172,6 +172,17 @@ export async function verifyChain(db: Db, channel: { id: string }) {
   const { data, error } = await db.rpc("chat_verify_chain", { p_channel_id: channel.id });
   fail(error);
   return data as { checked: number; ok: boolean; firstBadSeq: number | null; gaps: number };
+}
+
+/**
+ * This person's own rows in chat_members. Pin, archive and mute columns come from a later migration; until it is applied the
+ * list still loads, just without them.
+ */
+async function memberPrefs(ctx: Context) {
+  const db = dbOf(ctx);
+  const full = await db.from("chat_members").select("channel_id,role,notify,pinned_at,archived_at,muted_until").eq("organization_id", ctx.organization.id).eq("user_id", ctx.user.id).is("left_at", null);
+  if (!full.error) return full;
+  return db.from("chat_members").select("channel_id,role,notify").eq("organization_id", ctx.organization.id).eq("user_id", ctx.user.id).is("left_at", null);
 }
 
 export async function chatAction(ctx: Context, action: string, input: unknown): Promise<unknown> {
@@ -342,12 +353,13 @@ export async function chatAction(ctx: Context, action: string, input: unknown): 
     case "chat.channels": {
       const [{ data: channels, error }, { data: memberships, error: memberError }, { data: reads, error: readError }] = await Promise.all([
         db.from("chat_channels").select("*").eq("organization_id", ctx.organization.id).is("archived_at", null).order("created_at"),
-        db.from("chat_members").select("channel_id,role,notify").eq("organization_id", ctx.organization.id).eq("user_id", ctx.user.id).is("left_at", null),
+        memberPrefs(ctx),
         db.from("chat_reads").select("channel_id,read_seq").eq("organization_id", ctx.organization.id).eq("user_id", ctx.user.id),
       ]);
       fail(error); fail(memberError); fail(readError);
       const memberOf = new Map(((memberships ?? []) as { channel_id: string; role: string }[]).map((row) => [row.channel_id, row.role]));
       const notifyOf = new Map(((memberships ?? []) as { channel_id: string; notify: string }[]).map((row) => [row.channel_id, row.notify]));
+      const prefsOf = new Map(((memberships ?? []) as { channel_id: string; pinned_at?: string | null; archived_at?: string | null; muted_until?: string | null }[]).map((row) => [row.channel_id, row]));
       const readAt = new Map(((reads ?? []) as { channel_id: string; read_seq: number }[]).map((row) => [row.channel_id, row.read_seq]));
       const base = { supervisor: can(ctx, "ops.supervise"), command: can(ctx, "command"), permittedSites: ctx.sites.map((site) => site.id) };
       const directIds = ((channels ?? []) as ChatChannelRow[]).filter((channel) => channel.kind === "direct" && memberOf.has(channel.id)).map((channel) => channel.id);
@@ -369,6 +381,7 @@ export async function chatAction(ctx: Context, action: string, input: unknown): 
             id: channel.id, kind: channel.kind, name: channel.kind === "direct" ? peerName.get(channel.id) ?? "Direct message" : channel.name ?? "Conversation", legalHold: Boolean((channel as { legal_hold?: boolean }).legal_hold), access: channel.access, siteId: channel.site_id, incidentRef: channel.incident_ref,
             restricted: channel.restricted, canPost: staffMayPost(channel, { ...base, isMember: memberOf.has(channel.id), memberRole: memberOf.get(channel.id) }),
             lastSeq: channel.last_seq, readSeq, unread: Math.max(0, channel.last_seq - readSeq), notify: notifyOf.get(channel.id) ?? "all",
+            lastAt: (channel as { last_message_at?: string | null }).last_message_at ?? null, pinned: Boolean(prefsOf.get(channel.id)?.pinned_at), archived: Boolean(prefsOf.get(channel.id)?.archived_at), mutedUntil: prefsOf.get(channel.id)?.muted_until ?? null,
           };
         });
     }
@@ -417,6 +430,52 @@ export async function chatAction(ctx: Context, action: string, input: unknown): 
       return { setting: body.setting };
     }
 
+    case "chat.prefs": {
+      const body = z.object({ channelId: id, pinned: z.boolean().optional(), archived: z.boolean().optional(), mutedUntil: z.iso.datetime().nullable().optional() }).parse(input);
+      const { channel } = await readableChannel(ctx, body.channelId);
+      const now = new Date().toISOString();
+      const fields: Record<string, string | null> = {};
+      if (body.pinned !== undefined) fields.pinned_at = body.pinned ? now : null;
+      if (body.archived !== undefined) fields.archived_at = body.archived ? now : null;
+      if (body.mutedUntil !== undefined) fields.muted_until = body.mutedUntil;
+      if (!Object.keys(fields).length) throw new HttpError(400, "Nothing to change.");
+      const { data: row, error } = await db.from("chat_members").select("channel_id").eq("organization_id", ctx.organization.id).eq("channel_id", channel.id).eq("user_id", ctx.user.id).maybeSingle();
+      fail(error);
+      const write = row
+        ? await db.from("chat_members").update(fields).eq("organization_id", ctx.organization.id).eq("channel_id", channel.id).eq("user_id", ctx.user.id)
+        : await db.from("chat_members").insert({ organization_id: ctx.organization.id, channel_id: channel.id, member_kind: "staff", user_id: ctx.user.id, role: "member", notify: "all", ...fields });
+      fail(write.error, "That setting could not be saved. If this keeps happening, ask an administrator to check the messaging update has been applied.");
+      return { ...fields };
+    }
+
+    case "chat.details": {
+      const body = z.object({ channelId: id }).parse(input);
+      const { channel } = await readableChannel(ctx, body.channelId);
+      const audienceIds = await audience(ctx, channel);
+      const listed = audienceIds.slice(0, 60);
+      const [{ data: profiles, error: profileError }, { data: fileRows, error: fileError }, { data: pinRows, error: pinError }] = await Promise.all([
+        listed.length ? db.from("profiles").select("id,full_name").in("id", listed) : { data: [], error: null },
+        db.from("chat_messages").select("*").eq("organization_id", ctx.organization.id).eq("channel_id", channel.id).not("file", "is", null).is("withdrawn_at", null).order("seq", { ascending: false }).limit(20),
+        db.from("chat_pins").select("message_id").eq("organization_id", ctx.organization.id).eq("channel_id", channel.id).is("unpinned_at", null),
+      ]);
+      fail(profileError); fail(fileError); fail(pinError);
+      const names = new Map(((profiles ?? []) as { id: string; full_name: string | null }[]).map((row) => [row.id, row.full_name || "Vardren user"]));
+      const files = await present(ctx, (fileRows ?? []) as MessageRow[]);
+      const pinnedIds = ((pinRows ?? []) as { message_id: string }[]).map((row) => row.message_id);
+      const pinnedRows = pinnedIds.length ? await db.from("chat_messages").select("*").eq("organization_id", ctx.organization.id).in("id", pinnedIds).order("seq", { ascending: false }).limit(10) : { data: [], error: null };
+      fail(pinnedRows.error);
+      return {
+        channelId: channel.id,
+        memberTotal: audienceIds.length,
+        members: listed.map((userId) => ({ id: userId, name: names.get(userId) ?? "Vardren user" })).sort((a, b) => a.name.localeCompare(b.name)),
+        audience: channel.access === "members" ? "Only the people listed" : channel.access === "site" ? "Staff assigned to this site" : channel.restricted ? "Supervisors and control" : "Everyone in the organisation",
+        files: files.map((message) => ({ messageId: message.id, at: message.at, from: message.from.name, file: message.file })),
+        pinned: await present(ctx, (pinnedRows.data ?? []) as MessageRow[]),
+        incidentRef: (channel as ChatChannelRow & { incident_ref?: string | null }).incident_ref ?? null,
+        legalHold: Boolean((channel as { legal_hold?: boolean }).legal_hold),
+      };
+    }
+
     case "chat.message": {
       const body = z.object({ messageId: id }).parse(input);
       const { message } = await requireMessage(ctx, body.messageId);
@@ -459,10 +518,14 @@ export async function chatAction(ctx: Context, action: string, input: unknown): 
         try {
           if (body.priority !== "normal" || body.kind === "broadcast" || mentions.length) {
             const everyone = (await audience(ctx, channel)).filter((userId) => userId !== ctx.user.id);
-            const { data: prefs, error: prefError } = await db.from("chat_members").select("user_id,notify").eq("organization_id", ctx.organization.id).eq("channel_id", channel.id).in("user_id", everyone.length ? everyone : [ctx.user.id]);
+            const recipients = everyone.length ? everyone : [ctx.user.id];
+            let { data: prefs, error: prefError } = await db.from("chat_members").select("user_id,notify,muted_until").eq("organization_id", ctx.organization.id).eq("channel_id", channel.id).in("user_id", recipients);
+            // Before the pin, archive and mute migration is applied, fall back to the notify setting alone.
+            if (prefError) ({ data: prefs, error: prefError } = await db.from("chat_members").select("user_id,notify").eq("organization_id", ctx.organization.id).eq("channel_id", channel.id).in("user_id", recipients));
             fail(prefError);
             const setting = new Map(((prefs ?? []) as { user_id: string; notify: NotifySetting }[]).map((row) => [row.user_id, row.notify]));
-            const targets = everyone.filter((userId) => pushWanted(setting.get(userId), { priority: body.priority, kind: body.kind, mentioned: mentions.includes(userId) }));
+            const mutedUntil = new Map(((prefs ?? []) as { user_id: string; muted_until?: string | null }[]).map((row) => [row.user_id, row.muted_until ?? null]));
+            const targets = everyone.filter((userId) => pushWanted(setting.get(userId), { priority: body.priority, kind: body.kind, mentioned: mentions.includes(userId) }, mutedUntil.get(userId)));
             await sendPush(ctx.db, ctx.organization.id, targets, body.kind === "broadcast" ? "Broadcast" : body.priority === "critical" ? "Critical message" : body.priority === "urgent" ? "Urgent message" : "You were mentioned", body.priority === "critical");
           }
         } catch (error) { console.error("Chat push failed", error instanceof Error ? error.message : "Unknown error"); }
