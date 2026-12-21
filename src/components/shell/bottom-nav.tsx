@@ -30,7 +30,7 @@ export function BottomNav({ active, onChange, activityCount, chatUnread, classNa
     );
   };
   return (
-    <nav aria-label="Primary" className={cn("relative z-20 rounded-t-[28px] bg-surface-raised pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_-12px_rgb(60_72_120_/_0.35)]", className)}>
+    <nav aria-label="Primary" className={cn("relative z-20 rounded-t-[28px] bg-surface-raised pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_-12px_rgb(0_0_0_/_0.3)]", className)}>
       <ul className="grid grid-cols-5 items-end px-2 pt-1">
         {left.map(tab)}
         <li className="grid place-items-center">

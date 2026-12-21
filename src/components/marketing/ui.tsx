@@ -13,7 +13,7 @@ export function Container({ children, className }: { children: ReactNode; classN
 export function Eyebrow({ children, tone = "light", className }: { children: ReactNode; tone?: Tone; className?: string }) {
   return (
     <p className={cn("inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium", tone === "dark" ? "bg-white/10 text-white/80 ring-1 ring-white/15" : "mk-glass text-(--mk-ink-soft)", className)}>
-      <span aria-hidden className={cn("size-1.5 rounded-full", tone === "dark" ? "bg-(--vardren-light-blue)" : "bg-(--mk-signal)")} />
+      <span aria-hidden className={cn("size-1.5 rounded-full", tone === "dark" ? "bg-(--mk-yellow)" : "bg-(--mk-ink)")} />
       {children}
     </p>
   );
@@ -27,9 +27,9 @@ export function Heading({ children, tone = "light", as: Tag = "h2", className }:
   );
 }
 
-/** A word or phrase set in a dark rounded pill inside a heading. */
+/** A word or phrase set in an Electric Yellow pill with black lettering inside a heading. */
 export function Highlight({ children, tone = "light" }: { children: ReactNode; tone?: Tone }) {
-  return <span className={cn("rounded-[0.32em] px-[0.2em] [-webkit-box-decoration-break:clone] [box-decoration-break:clone]", tone === "dark" ? "bg-white text-(--mk-ink)" : "bg-(--mk-ink) text-white")}>{children}</span>;
+  return <span className={cn("rounded-[0.32em] px-[0.2em] [-webkit-box-decoration-break:clone] [box-decoration-break:clone]", tone === "dark" ? "bg-(--mk-yellow) text-black" : "bg-(--mk-yellow) text-black")}>{children}</span>;
 }
 
 export function Lead({ children, tone = "light", className }: { children: ReactNode; tone?: Tone; className?: string }) {
@@ -37,8 +37,10 @@ export function Lead({ children, tone = "light", className }: { children: ReactN
 }
 
 const button = {
-  base: "group inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--mk-signal) active:scale-[0.98]",
-  primary: "bg-(--mk-ink) text-white shadow-[0_12px_30px_-12px_rgba(25,25,29,0.6)] hover:bg-black hover:shadow-[0_16px_36px_-12px_rgba(25,25,29,0.7)]",
+  base: "group inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black active:scale-[0.98]",
+  primary: "bg-black text-white hover:bg-[#262626]",
+  outline: "bg-white text-black ring-1 ring-black hover:bg-(--mk-canvas)",
+  yellow: "bg-(--mk-yellow) text-black hover:brightness-95",
   secondaryLight: "mk-glass text-(--mk-ink) hover:bg-white",
   secondaryDark: "bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/15",
   light: "bg-white text-(--mk-ink) hover:bg-white/90",
@@ -56,7 +58,7 @@ export function ButtonLink({ href, children, variant = "primary", arrow, classNa
 /** Round arrow chip used on linked cards. */
 export function ArrowChip({ className, tone = "light" }: { className?: string; tone?: Tone }) {
   return (
-    <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-full transition-transform duration-300 group-hover:rotate-45", tone === "dark" ? "bg-white text-(--mk-ink)" : "bg-(--mk-ink) text-white", className)}>
+    <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-full transition-transform duration-300 group-hover:rotate-45", tone === "dark" ? "bg-(--mk-yellow) text-black" : "bg-(--mk-yellow) text-black", className)}>
       <ArrowUpRight className="size-4" />
     </span>
   );

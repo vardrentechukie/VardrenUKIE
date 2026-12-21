@@ -57,13 +57,17 @@ test("dark and control define every semantic colour the light theme defines", ()
   assert.deepEqual(missing, []);
 });
 
-test("the brand gradient stops match the one brand configuration", () => {
-  for (const [name, value] of Object.entries(brand.colours.gradient)) assert.match(css.toLowerCase(), new RegExp(`--vardren-gradient-${name}:\\s*${value.toLowerCase()}`));
+test("every module colour comes from the one brand configuration", () => {
+  const names = { dashboard: "--vardren-yellow", workforce: "--pastel-lavender", incidents: "--pastel-peach", hr: "--pastel-mint", scheduling: "--pastel-ice", theo: "--pastel-lilac", command: "--vardren-black" };
+  for (const [module, variable] of Object.entries(names)) {
+    assert.match(css, new RegExp(`--module-${module}:\\s*var\\(${variable}\\)`));
+    assert.equal(light[variable], brand.colours.modules[module].toLowerCase());
+  }
 });
 
 test("brand identity colours are unchanged by the dark appearance", () => {
-  assert.equal(light["--vardren-midnight-navy"], brand.colours.ink.toLowerCase());
-  assert.equal(light["--vardren-signal-blue"], brand.colours.signal.toLowerCase());
+  assert.equal(light["--vardren-black"], brand.colours.black.toLowerCase());
+  assert.equal(light["--vardren-yellow"], brand.colours.yellow.toLowerCase());
 });
 
 test("system preference resolves from the device; explicit choices win", () => {

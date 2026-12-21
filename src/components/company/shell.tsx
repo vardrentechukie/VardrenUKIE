@@ -1,4 +1,5 @@
 "use client";
+import { Wordmark } from "@/components/brand/wordmark";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -115,7 +116,7 @@ function Header({ app, item, special, onSearch, onSignOut }: { app: App | null; 
   else trail.push({ label: "Today" });
   return (
     <header ref={headerRef} className="flex min-h-[var(--header-h)] shrink-0 items-center gap-2 px-3 pt-[env(safe-area-inset-top)]">
-      <Link href={hrefFor(null)} aria-label="Vardren, Today" className="flex shrink-0 items-center"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="size-7 rounded-md" /></Link>
+      <Link href={hrefFor(null)} aria-label="Vardren, Today" className="flex shrink-0 items-center"><Wordmark tone="auto" height={22} /></Link>
       <Breadcrumbs items={trail} className="min-w-0 flex-1 max-sm:[&_li:first-child]:hidden max-sm:[&_li:nth-child(2)>svg]:hidden" />
       <button type="button" onClick={onSearch} className="flex h-9 items-center gap-2 rounded-full bg-surface-raised px-3 text-sm text-fg-muted shadow-xs hover:bg-surface-hover md:w-56">
         <Search className="size-4 shrink-0" aria-hidden /><span className="sr-only flex-1 truncate text-left md:not-sr-only">Search</span><Kbd aria-hidden className="hidden md:inline-flex">⌘K</Kbd>

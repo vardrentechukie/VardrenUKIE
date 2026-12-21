@@ -21,9 +21,9 @@ const mondayOf = (ms: number) => { const d = new Date(ms); d.setUTCHours(0, 0, 0
 export const navIdFor = (apps: App[], appId: string, collection: string) => apps.find((app) => app.id === appId)?.nav.find((entry) => (entry.kind === "collection" && entry.collection === collection) || (entry.kind === "view" && entry.view === collection))?.id ?? entryNav(apps.find((app) => app.id === appId) ?? { id: "admin", nav: [] }) ?? "";
 
 function barStyle(item: { kind: string; label: string; status: string }) {
-  if (item.kind === "absence") return "bg-(--pastel-peach) dark:bg-(--pastel-peach)/20 text-[#19191d] dark:text-fg ring-1 ring-black/5";
-  if (item.status === "submitted") return "bg-(--pastel-sky) dark:bg-(--pastel-sky)/20 text-[#19191d] dark:text-fg ring-1 ring-black/5";
-  return item.label === "Annual leave" ? "bg-(--pastel-mint) dark:bg-(--pastel-mint)/20 text-[#19191d] dark:text-fg ring-1 ring-black/5" : "bg-(--pastel-lavender) dark:bg-(--pastel-lavender)/20 text-[#19191d] dark:text-fg ring-1 ring-black/5";
+  if (item.kind === "absence") return "bg-(--pastel-peach) text-black ring-1 ring-black/5";
+  if (item.status === "submitted") return "bg-(--pastel-sky) text-black ring-1 ring-black/5";
+  return item.label === "Annual leave" ? "bg-(--pastel-mint) text-black ring-1 ring-black/5" : "bg-(--pastel-lavender) text-black ring-1 ring-black/5";
 }
 
 export function AbsenceTimeline({ data, onOpen }: { data: SuiteApps; onOpen?: () => void }) {

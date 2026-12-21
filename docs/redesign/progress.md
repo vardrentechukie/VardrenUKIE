@@ -152,3 +152,14 @@ Every application's section list is now a top bar in the same dark pill as the a
 ## Settings (20 December)
 
 Settings opens on a landing page of tiles grouped by what they do (Your organisation, People and access, How work runs, Records and connections). Each tile opens one of the sixteen real administration screens (organisation, sites, modules, terminology, users, roles, sessions and devices, security, forms, incident categories, notification rules, approval workflows, communications, retention and legal holds, audit log, integrations); nothing was added. A section has a back button and its own address (`#users`) so it can be linked and the browser back button works. The save bar only appears when there are unsaved changes (with Discard and Save). The empty single-entry section bar is hidden. Cards use the warm style.
+
+## Yellow, black and white direction (21 December)
+
+Kyle replaced the warm cream and violet direction with his own palette, logo and three references (dashboard, landing, PWA). This supersedes the warm direction above.
+
+- Palette (src/config/brand.ts, src/styles/tokens.css): Electric Yellow #FAF101, black, white, light grey #E4E4E4, lavender #B8BCEA, peach #FBDFB7, mint #CEF0E4, ice #C2EDF1, lilac #EBDCF3. Old token names are aliased to the new values so nothing references a removed colour.
+- Module colours (src/lib/modules.ts): Today yellow, workforce lavender, incidents/intelligence/evidence peach, HR/recruitment/My work mint, rostering ice, messages lilac, command and patrols black.
+- Rules: yellow is only ever a background with black text (yellow on white is about 1.1:1); light grey is never text; buttons are black in light mode and yellow with black text in dark mode; red, amber and green status colours are kept for safety; colour is never the only signal.
+- Logo: the supplied PNG, cropped and resized (not redrawn). App icon is the V on white. On yellow the logo sits on a white chip so its yellow stroke stays visible.
+- Done: tokens, emails/PDF accent, company sidebar (white, black active pill, module-colour icon tiles), header logo, sign in/sign up (yellow brand panel with the four module cards; yellow header and white sheet on phones), officer phone Today (big yellow card, round black shortcuts, 2x2 pastel cards), phone bottom bar (white, raised black New button), public website (dotted grey canvas, yellow highlight, outlined Book a demo), platform admin active state.
+- Not yet restyled individually: inner suite pages inherit the tokens but were not each reviewed; the unrouted prototype phone screens keep their black header.

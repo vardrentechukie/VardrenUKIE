@@ -32,7 +32,7 @@ test("without a public address the email falls back to the Vardren name in text"
 
 test("the Vardren colour is used and status colours are fixed", () => {
   const neutral = renderTemplate("leaveRequested", samples.leaveRequested, brand);
-  assert.ok(neutral.html.includes("#635BDF"), "default tone uses the Vardren colour");
+  assert.ok(neutral.html.toUpperCase().includes("#000000"), "default tone uses the Vardren black");
   assert.ok(renderTemplate("accountReady", samples.accountReady, brand).html.includes("#12805C"), "success keeps its own colour");
   assert.ok(renderTemplate("incidentEscalation", samples.incidentEscalation, brand).html.includes("#C0262D"), "critical stays red");
 });

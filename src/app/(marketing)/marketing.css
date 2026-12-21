@@ -1,7 +1,7 @@
 /*
  * Vardren marketing site tokens and surfaces.
  * Scoped to the public website (the (marketing) route group) so the signed-in app is untouched.
- * Palette: soft pastel washes, frosted glass cards, dark ink pills, signal indigo accent.
+ * Palette: Electric Yellow, black and white on a light grey dotted canvas, with pastel module cards.
  */
 
 /* Tokens, .mk-glass, .mk-wash and .mk-grid live in src/styles/brand-surfaces.css, shared with the sign-in screens. */

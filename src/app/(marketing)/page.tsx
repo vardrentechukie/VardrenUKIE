@@ -148,7 +148,7 @@ export default function Home() {
           <ol className="grid gap-3">
             {steps.map((step) => (
               <li key={step.n} className="group grid gap-4 rounded-[28px] bg-white/[0.06] p-7 ring-1 ring-white/10 transition-colors hover:bg-white/[0.09] sm:grid-cols-[88px_1fr] sm:p-8">
-                <span className="font-brand text-5xl font-semibold tracking-tight text-white/25 transition-colors group-hover:text-(--vardren-light-blue)">{step.n}</span>
+                <span className="font-brand text-5xl font-semibold tracking-tight text-white/25 transition-colors group-hover:text-(--mk-yellow)">{step.n}</span>
                 <div>
                   <h3 className="font-brand text-2xl font-semibold tracking-tight text-white">{step.title}</h3>
                   <p className="mt-2 leading-relaxed">{step.body}</p>

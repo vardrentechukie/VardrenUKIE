@@ -23,25 +23,19 @@ export const brand = {
     iconMaskable: "/icons/icon-maskable-512.png",
     appleTouchIcon: "/icons/apple-touch-icon.png",
   },
+  /** Kyle's palette (December 2026). Yellow is a background colour that always carries black text; light grey is never text. */
   colours: {
-    ink: "#19191D",
-    deepInk: "#0F0F12",
-    signal: "#635BDF",
-    signalSoft: "#ECEBFD",
-    signalStrong: "#4A42C0",
-    electric: "#7F78E8",
-    light: "#A5A0F0",
-    cloud: "#E8EBF2",
-    canvas: "#F5F4F9",
-    border: "#E2E8F0",
+    yellow: "#FAF101",
+    black: "#000000",
     white: "#FFFFFF",
-    pastel: { lavender: "#E7E4FB", blush: "#F9E6E8", mint: "#DFF1EC", sky: "#E0EBF7", butter: "#F6EDC9", peach: "#F6E4D8" },
-    /** The three stops of the violet to blue gradient, sampled from the approved application icon. */
-    gradient: { violet: "#6B3CD9", indigo: "#3E30EE", blue: "#0F5AD6" },
+    grey: "#E4E4E4",
+    pastel: { lavender: "#B8BCEA", peach: "#FBDFB7", mint: "#CEF0E4", ice: "#C2EDF1", lilac: "#EBDCF3" },
+    /** One colour per module. */
+    modules: { dashboard: "#FAF101", workforce: "#B8BCEA", incidents: "#FBDFB7", hr: "#CEF0E4", scheduling: "#C2EDF1", theo: "#EBDCF3", command: "#000000" },
     status: { success: "#16A34A", warning: "#D97706", critical: "#DC2626" },
   },
   /** Browser, installed-app and email chrome. */
-  chrome: { themeColour: "#F5F4F9", themeColourDark: "#0F0F12", manifestThemeColour: "#080F1F", backgroundColour: "#E8EBF2" },
+  chrome: { themeColour: "#FFFFFF", themeColourDark: "#000000", manifestThemeColour: "#000000", backgroundColour: "#FFFFFF" },
   pwa: { startUrl: "/officer/", scope: "/officer/", display: "standalone" },
 } as const;
 

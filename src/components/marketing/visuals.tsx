@@ -40,7 +40,7 @@ export function ConsoleMock() {
   return (
     <div aria-hidden className="w-full max-w-[520px] overflow-hidden rounded-2xl border border-white/10 bg-(--navy-850) shadow-2xl shadow-black/40">
       <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-        <Radio className="size-4 text-(--vardren-light-blue)" /><p className="text-sm font-semibold text-white">Portal · open incidents</p>
+        <Radio className="size-4 text-(--mk-yellow)" /><p className="text-sm font-semibold text-white">Portal · open incidents</p>
         <span className="ml-auto flex items-center gap-1 text-[11px] text-fg-muted"><MapPin className="size-3" />3 sites</span>
       </div>
       <ul className="divide-y divide-white/5">
@@ -61,7 +61,7 @@ export function IntegrityMock() {
   return (
     <div aria-hidden className="rounded-2xl border border-white/10 bg-(--navy-850) p-5 shadow-xl">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-lg bg-(--vardren-signal-blue)/20 text-(--vardren-light-blue)"><ShieldCheck className="size-5" /></span>
+        <span className="flex size-10 items-center justify-center rounded-lg bg-white/10 text-(--mk-yellow)"><ShieldCheck className="size-5" /></span>
         <div><p className="text-sm font-semibold text-white">Original · locked</p><p className="text-xs text-fg-muted">Hashed on upload with SHA-256</p></div>
       </div>
       <ol className="mt-5 grid gap-4 border-l border-white/10 pl-5 text-sm">

@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, CalendarClock, Check, CheckCircle2, Eye, EyeOff, Info, Lock, MapPin, Route, ShieldCheck, Timer, Users } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarClock, Check, CheckCircle2, Eye, EyeOff, Info, Lock, MapPin, Briefcase, ShieldCheck, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Wordmark } from "@/components/brand/wordmark";
 import { Input } from "@/components/ui/input";
@@ -9,9 +9,9 @@ import { useDevice } from "@/lib/use-device";
 
 /*
  * Visual building blocks for the sign-in and signup screens.
- * They wear the public website's look (src/styles/brand-surfaces.css): a pastel wash with a faint grid, frosted glass cards,
- * dark ink pills and a big heading with one phrase set in a pill. Light and dark follow the app theme.
- * Layout: the brand story beside a glass form card on wide screens; a short brand header above a glass sheet on phones.
+ * Electric Yellow brand panel, black type and pills, white form surfaces and the four pastel module cards (src/styles/brand-surfaces.css).
+ * Always light: the yellow panel and black ink do not change with the app theme.
+ * Layout: the yellow brand panel beside the form on wide screens; a yellow header above a white sheet on phones.
  * Everything here is presentation only. The auth flow and its calls live in ./auth.tsx.
  */
 
@@ -22,42 +22,50 @@ type ShellProps = { mode?: Mode; onMode?: (mode: Mode) => void; children: React.
 
 /**
  * Two separate designs, chosen from the device:
- *  - Phone / installed app: the logo and tagline on the wash, and the form on a glass sheet that rises from the bottom, clear of the notch and home bar.
- *  - Desktop and tablet: the brand story on one side and the form on a floating glass card on the other.
+ *  - Phone / installed app: a full-bleed Electric Yellow header with the logo and tagline, and the form on a white sheet that rises from the bottom, clear of the notch and home bar.
+ *  - Desktop and tablet: a yellow brand panel with the four module cards on one side and the form on plain white on the other.
  */
 export function AuthShell(props: ShellProps) {
   const device = useDevice();
   return device === "phone" ? <PhoneAuthShell {...props} /> : <DesktopAuthShell {...props} />;
 }
 
-/** The tagline with its last line in a pill, as on the website. Identical for every organisation. */
+/** The tagline in black, with its last line in a black pill. Identical for every organisation. */
 function Tagline({ className }: { className?: string }) {
   return (
-    <h2 className={cn("font-brand font-semibold tracking-[-0.035em] text-balance text-(--mk-ink)", className)}>
+    <h2 className={cn("font-brand font-semibold tracking-[-0.04em] text-balance text-black", className)}>
       {TAGLINE[0]} {TAGLINE[1]} <Pill>{TAGLINE[2]}</Pill>
     </h2>
   );
 }
 
-/** A word or phrase set in a dark rounded pill. In the dark theme the pill turns white. */
+/** A word or phrase set in a black rounded pill with white lettering. */
 export function Pill({ children }: { children: React.ReactNode }) {
-  return <span className="whitespace-nowrap rounded-[0.32em] bg-(--mk-ink) px-[0.2em] text-(--mk-canvas) [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">{children}</span>;
+  return <span className="whitespace-nowrap rounded-[0.32em] bg-black px-[0.2em] text-white [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">{children}</span>;
+}
+
+/** The logo on a white chip, so its yellow stroke and full stop stay visible on the yellow panel. */
+function LogoChip({ height, href }: { height: number; href?: string }) {
+  const logo = <Wordmark height={height} priority />;
+  const chip = "inline-flex w-fit items-center rounded-full bg-white px-4 py-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.06)]";
+  return href
+    ? <Link href={href} aria-label="Vardren home" className={cn(chip, "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black")}>{logo}</Link>
+    : <span className={chip}>{logo}</span>;
 }
 
 function PhoneAuthShell({ mode, onMode, children, footer }: ShellProps) {
   const intro = Boolean(mode);
   return (
-    <div className="mk-auth mk-wash relative flex h-full flex-col overflow-hidden">
-      <div aria-hidden className="mk-grid pointer-events-none absolute inset-0" />
-      <header className={cn("relative z-10 flex shrink-0 flex-col items-center gap-3 px-6 pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.75rem))] text-center transition-all duration-300", intro ? "pb-6" : "pb-4")}>
-        <Wordmark tone="auto" height={intro ? 30 : 24} priority />
-        {intro && <Tagline className="max-w-[20rem] text-[1.65rem] leading-[1.15]" />}
+    <div className="mk-auth relative flex h-full flex-col overflow-hidden bg-(--mk-yellow)">
+      <header className={cn("relative z-10 flex shrink-0 flex-col items-start gap-4 px-6 pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.75rem))] transition-all duration-300", intro ? "pb-7" : "pb-5")}>
+        <LogoChip height={intro ? 24 : 20} />
+        {intro && <Tagline className="max-w-[20rem] text-[1.9rem] leading-[1.08]" />}
       </header>
-      <main className="relative z-10 flex min-h-0 flex-1 flex-col rounded-t-[var(--mk-radius)] border-t border-(--mk-glass-line) bg-(--mk-glass-strong) px-5 pt-2.5 text-fg shadow-[0_-24px_60px_-30px_rgb(25_25_29/0.35)] backdrop-blur-xl animate-[auth-rise_0.35s_ease-out]">
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col rounded-t-[32px] bg-white px-5 pt-2.5 text-fg animate-[auth-rise_0.35s_ease-out]">
         <span aria-hidden className="mx-auto mb-3 h-1 w-9 shrink-0 rounded-full bg-(--mk-line)" />
         {mode && onMode && <div className="mb-3 shrink-0"><ModeSwitch mode={mode} onMode={onMode} block /></div>}
         <div className="mx-auto flex min-h-0 w-full max-w-[26rem] flex-1 flex-col justify-center gap-4 overflow-y-auto overscroll-contain pb-3 [scrollbar-width:none]">{children}</div>
-        <footer className="mx-auto grid w-full max-w-[26rem] shrink-0 gap-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 text-center text-2xs text-(--mk-subtle)">
+        <footer className="mx-auto grid w-full max-w-[26rem] shrink-0 gap-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 text-center text-2xs text-(--mk-muted)">
           {footer}
           <p className="flex items-center justify-center gap-1.5"><Lock className="size-3" aria-hidden /> Every sign-in is recorded</p>
         </footer>
@@ -68,21 +76,20 @@ function PhoneAuthShell({ mode, onMode, children, footer }: ShellProps) {
 
 function DesktopAuthShell({ mode, onMode, children, footer }: ShellProps) {
   return (
-    <div className="mk-auth mk-wash relative h-full overflow-y-auto">
-      <div aria-hidden className="mk-grid pointer-events-none absolute inset-0 min-h-full" />
-      <div className="relative mx-auto flex min-h-full w-full max-w-7xl flex-col px-6 sm:px-8">
-        <header className="mt-5 flex items-center justify-between rounded-full mk-glass py-3 pl-6 pr-3">
-          <Link href="/" aria-label="Vardren home" className="inline-flex rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--mk-signal)"><Wordmark tone="auto" height={26} priority /></Link>
-          <Link href="/" className="group inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-(--mk-ink-soft) transition-colors hover:bg-(--mk-glass) hover:text-(--mk-ink)"><ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" aria-hidden /> Back to website</Link>
-        </header>
-        <div className="grid flex-1 items-center gap-12 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] xl:gap-20 xl:py-10">
-          <BrandStory />
-          <main className="mx-auto flex w-full max-w-[30rem] min-w-0 flex-col">
-            <div className="mk-glass flex w-full flex-col gap-6 rounded-[var(--mk-radius)] p-8 xl:p-10">
-              {mode && onMode && <div className="flex justify-center"><ModeSwitch mode={mode} onMode={onMode} /></div>}
+    <div className="mk-auth h-full overflow-y-auto bg-white">
+      <div className="mx-auto grid min-h-full w-full max-w-[96rem] gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] xl:grid-cols-[minmax(0,1.1fr)_minmax(0,38rem)]">
+        <BrandPanel />
+        <div className="flex min-w-0 flex-col">
+          <header className="flex items-center justify-between gap-3 py-2 lg:justify-end">
+            <span className="lg:hidden"><Wordmark height={24} priority /></span>
+            <Link href="/" className="group inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-(--mk-ink-soft) ring-1 ring-(--mk-line) transition-colors hover:bg-(--mk-canvas) hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"><ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" aria-hidden /> Back to website</Link>
+          </header>
+          <main className="mx-auto flex w-full max-w-[28rem] min-w-0 flex-1 flex-col justify-center py-10">
+            <div className="flex w-full flex-col gap-6">
+              {mode && onMode && <ModeSwitch mode={mode} onMode={onMode} block />}
               <div className="flex w-full flex-col gap-6">{children}</div>
             </div>
-            <footer className="mt-5 grid w-full gap-2 text-center text-xs text-(--mk-subtle)">
+            <footer className="mt-8 grid w-full gap-2 text-center text-xs text-(--mk-muted)">
               {footer}
               <p className="flex items-center justify-center gap-1.5"><Lock className="size-3" aria-hidden /> Secure access for authorised personnel. Every sign-in is recorded.</p>
             </footer>
@@ -95,10 +102,10 @@ function DesktopAuthShell({ mode, onMode, children, footer }: ShellProps) {
 
 function ModeSwitch({ mode, onMode, block }: { mode: Mode; onMode: (mode: Mode) => void; block?: boolean }) {
   return (
-    <div role="group" aria-label="Choose" className={cn("inline-grid grid-cols-2 rounded-full bg-(--mk-glass) p-1 text-sm ring-1 ring-(--mk-line)", block && "grid w-full")}>
+    <div role="group" aria-label="Choose" className={cn("inline-grid grid-cols-2 rounded-full bg-(--mk-canvas) p-1 text-sm", block && "grid w-full")}>
       {(["signin", "signup"] as const).map((item) => (
         <button key={item} type="button" aria-pressed={mode === item} onClick={() => onMode(item)}
-          className={cn("min-h-10 rounded-full px-5 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--mk-signal)", mode === item ? "bg-(--mk-ink) text-(--mk-canvas) shadow-[0_10px_24px_-12px_rgb(25_25_29/0.6)]" : "text-(--mk-muted) hover:text-(--mk-ink)")}>
+          className={cn("min-h-10 rounded-full px-5 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black", mode === item ? "bg-black text-white" : "text-(--mk-muted) hover:text-black")}>
           {item === "signin" ? "Sign in" : "Create organisation"}
         </button>
       ))}
@@ -106,46 +113,44 @@ function ModeSwitch({ mode, onMode, block }: { mode: Mode; onMode: (mode: Mode) 
   );
 }
 
-/** Wide screens: the brand story, a glimpse of the product, and how access is protected. */
-function BrandStory() {
+/** Wide screens: the yellow brand panel with the tagline, the four module cards and how access is protected. */
+function BrandPanel() {
   return (
-    <aside className="hidden min-w-0 lg:grid lg:gap-8" aria-label="About Vardren">
-      <div className="grid gap-6">
-        <p className="mk-glass inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium text-(--mk-ink-soft)">
-          <span aria-hidden className="size-1.5 rounded-full bg-(--mk-signal)" />
-          Security workforce and operations software · UK and Ireland
-        </p>
-        <Tagline className="text-5xl leading-[1.08] xl:text-[3.6rem]" />
-        <p className="max-w-lg text-lg leading-relaxed text-pretty text-(--mk-muted)">{"Rostering, HR, compliance, frontline operations and command and control for security teams across the UK and Ireland."}</p>
+    <aside aria-label="About Vardren" className="hidden min-w-0 flex-col justify-between gap-8 rounded-[32px] bg-(--mk-yellow) p-9 lg:flex xl:p-10">
+      <LogoChip height={26} href="/" />
+      <div className="grid gap-8">
+        <div className="grid gap-5">
+          <Tagline className="max-w-2xl text-[2.8rem] leading-[1.04] xl:text-[3.5rem]" />
+          <p className="max-w-lg text-lg leading-relaxed text-pretty text-black/75">{"Rostering, HR, compliance, frontline operations and command and control for security teams across the UK."}</p>
+        </div>
+        <ModuleCards />
       </div>
-      <OpsPreview />
-      <ul className="grid gap-2.5 text-sm text-(--mk-muted)">
-        <li className="flex items-center gap-2.5"><ShieldCheck className="size-4 text-(--mk-signal)" aria-hidden /> Two-factor sign-in and step-up checks for sensitive records</li>
-        <li className="flex items-center gap-2.5"><MapPin className="size-4 text-(--mk-signal)" aria-hidden /> Data held in London</li>
-        <li className="flex items-center gap-2.5"><Lock className="size-4 text-(--mk-signal)" aria-hidden /> Every sign-in and record view is audited</li>
+      <ul className="flex flex-wrap gap-2 text-sm font-medium text-black">
+        <li className="inline-flex items-center gap-2 rounded-full bg-white/60 px-3.5 py-2"><ShieldCheck className="size-4" aria-hidden /> Two-factor sign-in for everyone</li>
+        <li className="inline-flex items-center gap-2 rounded-full bg-white/60 px-3.5 py-2"><MapPin className="size-4" aria-hidden /> Data held in London</li>
+        <li className="inline-flex items-center gap-2 rounded-full bg-white/60 px-3.5 py-2"><Lock className="size-4" aria-hidden /> Every sign-in is audited</li>
       </ul>
     </aside>
   );
 }
 
-/** Decorative: three product moments on glass, staggered in. Hidden from assistive technology because it is illustration, not data. */
-function OpsPreview() {
+/** Decorative: the four core modules in their module colours. Hidden from assistive technology because it is illustration, not data. */
+function ModuleCards() {
   const cards = [
-    { Icon: CalendarClock, title: "Tonight's roster", meta: "Officers on duty · gaps flagged", wash: "bg-(--mk-lavender)" },
-    { Icon: Route, title: "Patrol · Loading bay route", meta: "6 of 8 checkpoints scanned", wash: "bg-(--mk-sky)", progress: 75 },
-    { Icon: Timer, title: "Lone worker check-in", meta: "Checked in safe · 02:14", wash: "bg-(--mk-mint)", done: true },
+    { Icon: Users, title: "Workforce", meta: "Officers, licences and sites", wash: "bg-(--mk-lavender)" },
+    { Icon: CalendarClock, title: "Scheduling", meta: "Rosters, gaps and cover", wash: "bg-(--mk-ice)" },
+    { Icon: AlertTriangle, title: "Incidents", meta: "Reports, evidence and follow-up", wash: "bg-(--mk-peach)" },
+    { Icon: Briefcase, title: "Human resources", meta: "Leave, absence and reviews", wash: "bg-(--mk-mint)" },
   ];
   return (
-    <div aria-hidden className="grid max-w-md gap-2.5">
-      {cards.map(({ Icon, title, meta, wash, progress, done }, index) => (
-        <div key={title} style={{ animationDelay: `${120 + index * 110}ms` }} className={cn("auth-rise mk-glass flex items-center gap-3 rounded-[22px] p-3.5", index === 1 && "ml-6", index === 2 && "ml-12")}>
-          <span className={cn("grid size-10 shrink-0 place-items-center rounded-full text-(--mk-ink)", wash)}><Icon className="size-[18px]" /></span>
-          <span className="grid min-w-0 flex-1 gap-1">
-            <span className="truncate text-sm font-medium text-(--mk-ink)">{title}</span>
-            <span className="truncate text-xs text-(--mk-muted)">{meta}</span>
-            {progress !== undefined && <span className="h-1 overflow-hidden rounded-full bg-(--mk-line)"><span className="block h-full rounded-full bg-(--mk-ink)" style={{ width: `${progress}%` }} /></span>}
+    <div aria-hidden className="grid max-w-2xl grid-cols-2 gap-3">
+      {cards.map(({ Icon, title, meta, wash }, index) => (
+        <div key={title} style={{ animationDelay: `${120 + index * 90}ms` }} className={cn("auth-rise flex min-h-28 flex-col justify-between gap-4 rounded-[24px] p-4 xl:p-5 text-black", wash)}>
+          <span className="grid size-10 place-items-center rounded-full bg-black text-white"><Icon className="size-[18px]" /></span>
+          <span className="grid gap-1">
+            <span className="text-lg font-semibold tracking-[-0.02em]">{title}</span>
+            <span className="text-sm text-black/70">{meta}</span>
           </span>
-          {done ? <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-300" /> : index === 0 ? <Users className="size-4 text-(--mk-subtle)" /> : null}
         </div>
       ))}
     </div>
@@ -170,7 +175,7 @@ export function StepRail({ labels, current }: { labels: string[]; current: numbe
           return (
             <li key={label} aria-current={state === "current" ? "step" : undefined} className="flex flex-1 items-center gap-1.5 last:flex-none">
               <span title={label} className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold transition-colors duration-200",
-                state === "done" && "bg-(--mk-ink) text-(--mk-canvas)", state === "current" && "bg-(--mk-glass-strong) text-(--mk-ink) ring-2 ring-(--mk-ink)", state === "todo" && "text-(--mk-subtle) ring-1 ring-(--mk-line)")}>
+                state === "done" && "bg-(--mk-ink) text-(--mk-canvas)", state === "current" && "bg-(--mk-yellow) text-black ring-2 ring-black", state === "todo" && "text-(--mk-subtle) ring-1 ring-(--mk-line)")}>
                 {state === "done" ? <Check className="size-3.5" aria-hidden /> : index + 1}
                 <span className="sr-only">{label}{state === "done" ? " (complete)" : ""}</span>
               </span>
@@ -203,8 +208,8 @@ export function Head({ Icon, title, body, eyebrow, highlight }: { Icon: React.El
   return (
     <div className="grid gap-3.5">
       {!phone && <div className="flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-full bg-(--mk-ink) text-(--mk-canvas) shadow-[0_10px_24px_-12px_rgb(25_25_29/0.6)]"><Icon className="size-5" aria-hidden /></span>
-        {eyebrow && <p className="inline-flex items-center gap-2 rounded-full bg-(--mk-glass) px-3 py-1 text-xs font-medium text-(--mk-ink-soft) ring-1 ring-(--mk-line)"><span aria-hidden className="size-1.5 rounded-full bg-(--mk-signal)" />{eyebrow}</p>}
+        <span className="grid size-11 place-items-center rounded-full bg-(--mk-yellow) text-black"><Icon className="size-5" aria-hidden /></span>
+        {eyebrow && <p className="inline-flex items-center gap-2 rounded-full bg-(--mk-lilac) px-3 py-1 text-xs font-medium text-black">{eyebrow}</p>}
       </div>}
       <div className="grid gap-2">
         <h1 ref={ref} tabIndex={-1} className={cn("font-brand font-semibold leading-[1.12] tracking-[-0.035em] text-(--mk-ink) outline-none", phone ? "text-[1.6rem]" : "text-[2rem]")}>

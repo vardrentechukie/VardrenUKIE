@@ -18,7 +18,7 @@ export function SlideToConfirm({ label, onConfirm, busy, disabled, className }: 
   const inactive = disabled || busy;
   const finish = () => { setOffset(0); onConfirm(); };
   return (
-    <div ref={track} className={cn("relative h-14 select-none overflow-hidden rounded-full bg-rail p-1 text-rail-foreground", inactive && "opacity-60", className)}>
+    <div ref={track} className={cn("relative h-14 select-none overflow-hidden rounded-full bg-black p-1 text-white", inactive && "opacity-60", className)}>
       <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center pl-12 text-sm font-semibold">{busy ? "Please wait…" : `${label} →`}</span>
       <button
         type="button"
@@ -36,7 +36,7 @@ export function SlideToConfirm({ label, onConfirm, busy, disabled, className }: 
         onPointerUp={() => { const current = start.current; start.current = null; setDragging(false); if (current && offset >= current.max * 0.9) finish(); else setOffset(0); }}
         onPointerCancel={() => { start.current = null; setDragging(false); setOffset(0); }}
         style={{ transform: `translateX(${offset}px)` }}
-        className={cn("relative z-10 grid size-12 touch-none place-items-center rounded-full bg-surface-raised text-fg shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus", !dragging && "transition-transform motion-reduce:transition-none")}
+        className={cn("relative z-10 grid size-12 touch-none place-items-center rounded-full bg-tint-amber text-black shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white", !dragging && "transition-transform motion-reduce:transition-none")}
       >
         {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <ArrowRight className="size-5" aria-hidden />}
       </button>

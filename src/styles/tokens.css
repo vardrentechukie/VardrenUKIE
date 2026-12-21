@@ -8,27 +8,43 @@
  */
 
 :root {
-  /* ---- Primitives: brand ---- */
-  --vardren-midnight-navy: #19191D;
-  --vardren-deep-navy: #0F0F12;
-  --vardren-signal-blue: #635BDF;
-  --vardren-electric-blue: #7F78E8;
-  --vardren-light-blue: #A5A0F0;
-  --vardren-cloud-grey: #e8ebf2;
-  --vardren-border-grey: #e2e8f0;
-  --vardren-slate: #64748b;
-  --vardren-white: #ffffff;
+  /* ---- Primitives: brand (Kyle's palette, December 2026) ---- */
+  --vardren-yellow: #faf101;   /* Electric Yellow: primary brand colour, backgrounds. Never text on white. */
+  --vardren-black: #000000;    /* Pure Black: buttons, headings, icons */
+  --vardren-white: #ffffff;    /* Pure White: main surfaces, navigation */
+  --vardren-grey: #e4e4e4;     /* Light Grey: inactive elements, borders. Never text. */
   --vardren-success: #16a34a;
   --vardren-warning: #d97706;
   --vardren-critical: #dc2626;
 
-  /* ---- Primitives: marketing pastels (washes behind the app and the website) ---- */
-  --pastel-lavender: #e7e4fb;
-  --pastel-blush: #f9e6e8;
-  --pastel-mint: #dff1ec;
-  --pastel-sky: #e0ebf7;
-  --pastel-butter: #f6edc9;
-  --pastel-peach: #f6e4d8;
+  /* ---- Primitives: feature-card pastels ---- */
+  --pastel-lavender: #b8bcea;  /* Workforce management */
+  --pastel-peach: #fbdfb7;     /* Incident management */
+  --pastel-mint: #cef0e4;      /* Human resources */
+  --pastel-ice: #c2edf1;       /* Scheduling and rostering */
+  --pastel-lilac: #ebdcf3;     /* Secondary surfaces; Theo */
+
+  /* Older names, kept so nothing breaks: they now point at the new palette. */
+  --vardren-midnight-navy: var(--vardren-black);
+  --vardren-deep-navy: var(--vardren-black);
+  --vardren-signal-blue: var(--vardren-black);
+  --vardren-electric-blue: var(--pastel-lavender);
+  --vardren-light-blue: var(--pastel-lavender);
+  --vardren-cloud-grey: var(--vardren-grey);
+  --vardren-border-grey: var(--vardren-grey);
+  --vardren-slate: #5f5f5f;
+  --pastel-blush: var(--pastel-lilac);
+  --pastel-sky: var(--pastel-ice);
+  --pastel-butter: var(--vardren-yellow);
+
+  /* Module colours: each application is recognisable by one colour. */
+  --module-dashboard: var(--vardren-yellow);
+  --module-workforce: var(--pastel-lavender);
+  --module-incidents: var(--pastel-peach);
+  --module-hr: var(--pastel-mint);
+  --module-scheduling: var(--pastel-ice);
+  --module-theo: var(--pastel-lilac);
+  --module-command: var(--vardren-black);
 
   /* ---- Primitives: supporting ramps (derived, used sparingly) ---- */
   --navy-950: #080f1f;
@@ -79,11 +95,8 @@
   --duration-base: 180ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
-  /* ---- Brand gradient: the three stops sampled from the approved application icon (violet to blue). Use sparingly: logo moments, one accent line. ---- */
-  --vardren-gradient-violet: #6b3cd9;
-  --vardren-gradient-indigo: #3e30ee;
-  --vardren-gradient-blue: #0f5ad6;
-  --brand-gradient: linear-gradient(135deg, var(--vardren-gradient-violet) 0%, var(--vardren-gradient-indigo) 52%, var(--vardren-gradient-blue) 100%);
+  /* ---- Brand gradient: retired. Kept as a flat yellow so older references render in the new palette. ---- */
+  --brand-gradient: linear-gradient(135deg, var(--vardren-yellow), var(--vardren-yellow));
 
   /* ---- Scale tokens (appearance independent) ---- */
   --control-h-xs: 1.5rem;     /* 24 compact chips, table inline controls */
@@ -109,43 +122,43 @@
   --duration-slow: 280ms;
 }
 
-/* ===== Semantic tokens: LIGHT (default; matches the marketing site) ===== */
+/* ===== Semantic tokens: LIGHT (default) — white surfaces, black type and buttons, yellow as the brand colour ===== */
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  --background: #fbf2e6;
-  --surface: #fffbf5;
-  --surface-sunken: #f4e8d8;
+  --background: #f4f4f4;
+  --surface: #ffffff;
+  --surface-sunken: #f4f4f4;
   --surface-raised: #ffffff;
-  --surface-hover: #f7ecdd;
-  --overlay: rgb(28 20 12 / 0.5);
+  --surface-hover: #f0f0f0;
+  --overlay: rgb(0 0 0 / 0.45);
 
-  --text-primary: #19191d;
-  --text-secondary: #3d3832;
-  --text-muted: #675f55;
-  --text-disabled: #a39a8e;
+  --text-primary: #000000;
+  --text-secondary: #2e2e2e;
+  --text-muted: #5f5f5f;
+  --text-disabled: #9a9a9a;
   --text-inverse: #ffffff;
-  --text-link: #5249c9;
+  --text-link: #000000;
 
-  --border: rgb(80 55 25 / 0.1);
-  --border-strong: rgb(80 55 25 / 0.2);
-  --border-focus: #635bdf;
+  --border: #e4e4e4;
+  --border-strong: #c9c9c9;
+  --border-focus: #000000;
 
-  --brand: #19191d;
-  --brand-accent: #635bdf;
+  --brand: #000000;
+  --brand-accent: #faf101;
 
-  --primary: #19191d;
-  --primary-hover: #000000;
+  --primary: #000000;
+  --primary-hover: #262626;
   --primary-foreground: #ffffff;
-  --primary-subtle: #ecebfd;
-  --primary-subtle-foreground: #4a42c0;
+  --primary-subtle: #ebdcf3;
+  --primary-subtle-foreground: #000000;
 
   --info: #0369a1;
-  --info-subtle: #e0f2fe;
+  --info-subtle: #e6f7f9;
 
-  --neutral-subtle: #f1e5d4;
-  --neutral-subtle-foreground: #3d3832;
+  --neutral-subtle: #f0f0f0;
+  --neutral-subtle-foreground: #2e2e2e;
 
   --success: #15803d;
   --success-text: var(--green-700);
@@ -164,49 +177,48 @@
   --critical-subtle: #fef3f2;
   --critical-subtle-foreground: #912018;
 
-  /* Navigation chrome: a light sidebar in light mode */
-  --nav: #fffbf5;
-  --nav-foreground: #19191d;
-  --nav-muted: #675f55;
-  --nav-hover: #f4e8d8;
-  --nav-active: #4a42c0;
-  --nav-border: rgb(80 55 25 / 0.1);
+  --nav: #ffffff;
+  --nav-foreground: #000000;
+  --nav-muted: #5f5f5f;
+  --nav-hover: #f0f0f0;
+  --nav-active: #000000;
+  --nav-border: #e4e4e4;
 
-  /* The primary call to action, in the Vardren logo violet. White text on it is AA; as text it uses --action-text. */
-  --action: #5b50e0;
-  --action-hover: #4a3fcb;
+  /* Buttons are black with white text. Yellow is a background colour that always carries black text. */
+  --action: #000000;
+  --action-hover: #262626;
   --action-foreground: #ffffff;
-  --action-subtle: #ecebfd;
-  --action-text: #4a42c0;
+  --action-subtle: #faf101;
+  --action-text: #000000;
 
-  /* The floating dark rail (desktop) and tab bar (phone). */
-  --rail: #2b241d;
-  --rail-foreground: #f6eee3;
-  --rail-muted: #c2b6a5;
-  --rail-hover: #3a3128;
+  /* Navigation: white, with the current item as a black pill. */
+  --rail: #ffffff;
+  --rail-foreground: #000000;
+  --rail-muted: #5f5f5f;
+  --rail-hover: #f0f0f0;
 
-  /* Soft colour coding for people, shift types and stat tiles. Each tint is a fill with its own readable ink; never rely on the colour alone. */
-  --tint-amber: #fbe7b0;  --tint-amber-ink: #5a4000;
-  --tint-mint: #cbeee0;   --tint-mint-ink: #0a5440;
-  --tint-peach: #f9d5c2;  --tint-peach-ink: #7e2f0c;
-  --tint-lavender: #dcd5fa; --tint-lavender-ink: #392f8f;
-  --tint-sky: #d2e5f7;    --tint-sky-ink: #0e4676;
-  --tint-blush: #f5d3da;  --tint-blush-ink: #7f1d38;
+  /* Feature-card colours. Every fill carries black text. Names are historical: amber is the yellow, sky the ice blue, blush the lilac. */
+  --tint-amber: #faf101;  --tint-amber-ink: #000000;
+  --tint-mint: #cef0e4;   --tint-mint-ink: #000000;
+  --tint-peach: #fbdfb7;  --tint-peach-ink: #000000;
+  --tint-lavender: #b8bcea; --tint-lavender-ink: #000000;
+  --tint-sky: #c2edf1;    --tint-sky-ink: #000000;
+  --tint-blush: #ebdcf3;  --tint-blush-ink: #000000;
 
-  --shadow-xs: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 14px 34px -22px rgb(110 70 20 / 0.32);
-  --shadow-overlay: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 40px 90px -40px rgb(60 35 10 / 0.42), 0 0 0 1px rgb(80 55 25 / 0.06);
-  --glow: radial-gradient(60% 50% at 50% 0%, rgb(253 227 210 / 0.9), transparent 70%);
-  --panel-border: rgb(255 255 255 / 0.85);
-  --wash-1: var(--pastel-lavender);
-  --wash-2: var(--pastel-blush);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px -18px rgb(0 0 0 / 0.18);
+  --shadow-overlay: 0 30px 80px -30px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.06);
+  --glow: none;
+  --panel-border: #e4e4e4;
+  --wash-1: var(--pastel-lilac);
+  --wash-2: var(--pastel-peach);
   --wash-3: var(--pastel-mint);
-  --wash-4: var(--pastel-sky);
+  --wash-4: var(--pastel-ice);
 
-  --chart-1: #635BDF;
-  --chart-2: #19191D;
-  --chart-3: #9ba3ec;
-  --chart-4: #6b6f76;
-  --chart-5: #b45309;
+  --chart-1: #000000;
+  --chart-2: #7a80d4;
+  --chart-3: #d9a24c;
+  --chart-4: #3f9e7c;
+  --chart-5: #8a8a8a;
 }
 
 
@@ -221,38 +233,38 @@
 [data-theme="control"] {
   color-scheme: dark;
 
-  --background: #14110e;
-  --surface: #1b1713;
-  --surface-sunken: #100d0a;
-  --surface-raised: #231e19;
-  --surface-hover: #2c2620;
-  --overlay: rgb(0 0 0 / 0.62);
+  --background: #000000;
+  --surface: #111111;
+  --surface-sunken: #0a0a0a;
+  --surface-raised: #1a1a1a;
+  --surface-hover: #242424;
+  --overlay: rgb(0 0 0 / 0.7);
 
-  --text-primary: #f6efe6;
-  --text-secondary: #d8cec1;
-  --text-muted: #ada195;
-  --text-disabled: #72685d;
-  --text-inverse: #19191d;
-  --text-link: #a5a0f0;
+  --text-primary: #ffffff;
+  --text-secondary: #d6d6d6;
+  --text-muted: #a8a8a8;
+  --text-disabled: #6b6b6b;
+  --text-inverse: #000000;
+  --text-link: #faf101;
 
-  --border: rgb(255 235 210 / 0.1);
-  --border-strong: rgb(255 235 210 / 0.22);
-  --border-focus: #a5a0f0;
+  --border: rgb(255 255 255 / 0.12);
+  --border-strong: rgb(255 255 255 / 0.26);
+  --border-focus: #faf101;
 
-  --brand: #f6efe6;
-  --brand-accent: #8b84ee;
+  --brand: #ffffff;
+  --brand-accent: #faf101;
 
-  --primary: #f6efe6;
-  --primary-hover: #ffffff;
-  --primary-foreground: #19191d;
-  --primary-subtle: #26234f;
-  --primary-subtle-foreground: #cfcbf9;
+  --primary: #ffffff;
+  --primary-hover: #e4e4e4;
+  --primary-foreground: #000000;
+  --primary-subtle: #2a2430;
+  --primary-subtle-foreground: #ebdcf3;
 
-  --info: #7cc4f0;
-  --info-subtle: #10263a;
+  --info: #7cd3dd;
+  --info-subtle: #0f2629;
 
-  --neutral-subtle: #2c2620;
-  --neutral-subtle-foreground: #d8cec1;
+  --neutral-subtle: #242424;
+  --neutral-subtle-foreground: #d6d6d6;
 
   --success: #22a55a;
   --success-text: #4ade80;
@@ -270,45 +282,47 @@
   --critical-subtle: #2f1414;
   --critical-subtle-foreground: #fecaca;
 
-  --nav: #16120f;
-  --nav-foreground: #f6efe6;
-  --nav-muted: #ada195;
-  --nav-hover: #231e19;
-  --nav-active: #c9c5f8;
-  --nav-border: rgb(255 235 210 / 0.09);
+  --nav: #111111;
+  --nav-foreground: #ffffff;
+  --nav-muted: #a8a8a8;
+  --nav-hover: #242424;
+  --nav-active: #faf101;
+  --nav-border: rgb(255 255 255 / 0.1);
 
-  --action: #8b84ee;
-  --action-hover: #a39df3;
-  --action-foreground: #19191d;
-  --action-subtle: #26234f;
-  --action-text: #cfcbf9;
+  /* In the dark the yellow takes over as the button colour, with black text. */
+  --action: #faf101;
+  --action-hover: #fff75a;
+  --action-foreground: #000000;
+  --action-subtle: #2b2900;
+  --action-text: #faf101;
 
-  --rail: #2a231c;
-  --rail-foreground: #f6eee3;
-  --rail-muted: #c2b6a5;
-  --rail-hover: #382f26;
+  --rail: #111111;
+  --rail-foreground: #ffffff;
+  --rail-muted: #a8a8a8;
+  --rail-hover: #242424;
 
-  --tint-amber: #3a2e10;  --tint-amber-ink: #f7db8a;
-  --tint-mint: #0f2e26;   --tint-mint-ink: #8fe0c4;
-  --tint-peach: #3a1f13;  --tint-peach-ink: #f8b99b;
-  --tint-lavender: #26224f; --tint-lavender-ink: #cfc9fa;
-  --tint-sky: #122a40;    --tint-sky-ink: #a7d0f3;
-  --tint-blush: #3a1621;  --tint-blush-ink: #f4b0c0;
+  /* The pastels stay as they are, with black text: feature cards read the same in both appearances. */
+  --tint-amber: #faf101;  --tint-amber-ink: #000000;
+  --tint-mint: #cef0e4;   --tint-mint-ink: #000000;
+  --tint-peach: #fbdfb7;  --tint-peach-ink: #000000;
+  --tint-lavender: #b8bcea; --tint-lavender-ink: #000000;
+  --tint-sky: #c2edf1;    --tint-sky-ink: #000000;
+  --tint-blush: #ebdcf3;  --tint-blush-ink: #000000;
 
-  --shadow-xs: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 44px -28px rgb(0 0 0 / 0.85);
-  --shadow-overlay: 0 40px 90px -40px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.1);
-  --glow: radial-gradient(60% 50% at 50% 0%, rgb(99 91 223 / 0.22), transparent 70%);
-  --panel-border: rgb(255 255 255 / 0.07);
-  --wash-1: #1b1936;
-  --wash-2: #261a1f;
-  --wash-3: #11231f;
-  --wash-4: #12202e;
+  --shadow-xs: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 44px -28px rgb(0 0 0 / 0.9);
+  --shadow-overlay: 0 40px 90px -40px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(255 255 255 / 0.12);
+  --glow: none;
+  --panel-border: rgb(255 255 255 / 0.08);
+  --wash-1: #17131a;
+  --wash-2: #1a150d;
+  --wash-3: #0d1714;
+  --wash-4: #0c1617;
 
-  --chart-1: #a5a0f0;
-  --chart-2: #f6efe6;
-  --chart-3: #7f78e8;
-  --chart-4: #a2a2b0;
-  --chart-5: #fbbf24;
+  --chart-1: #faf101;
+  --chart-2: #b8bcea;
+  --chart-3: #fbdfb7;
+  --chart-4: #cef0e4;
+  --chart-5: #a8a8a8;
 }
 
 /*
@@ -345,8 +359,10 @@
   --critical-subtle: #3a1411;
   --critical-subtle-foreground: #ffc4be;
 
-  --nav: #0b0b0e;
+  --nav: #050505;
   --nav-hover: #17171c;
+  --rail: #0a0a0a;
+  --rail-hover: #1c1c1c;
   --wash-1: #0e0d20;
   --wash-2: #170d10;
   --wash-3: #0a1612;

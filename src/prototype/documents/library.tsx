@@ -98,7 +98,7 @@ export function Documents() {
           const signed=await services.documents.fileUrl(current.ref);
           const [{appendPdfNote},source,font,logo]=await Promise.all([import("./pdf"),fetch(signed.url),fetch("/fonts/vardren-poppins.woff"),fetch(brand.assets.wordmark)]);
           if(!source.ok||!font.ok||!logo.ok)throw new Error("The original file, logo or font could not be loaded.");
-          const bytes=await appendPdfNote(new Uint8Array(await source.arrayBuffer()),{title:`Note for ${current.title}`,reference:current.ref,status:"draft",updatedAt:new Date().toISOString(),updatedBy:D.me.name,content:pdfNote,organizationName:D.ORG.name,logoPng:new Uint8Array(await logo.arrayBuffer()),accent:brand.colours.signal},new Uint8Array(await font.arrayBuffer()));
+          const bytes=await appendPdfNote(new Uint8Array(await source.arrayBuffer()),{title:`Note for ${current.title}`,reference:current.ref,status:"draft",updatedAt:new Date().toISOString(),updatedBy:D.me.name,content:pdfNote,organizationName:D.ORG.name,logoPng:new Uint8Array(await logo.arrayBuffer()),accent:brand.colours.black},new Uint8Array(await font.arrayBuffer()));
           if(bytes.byteLength>10*1024*1024)throw new Error("The annotated copy is larger than the 10 MB upload limit.");
           const file=new File([new Uint8Array(bytes)],`${current.ref}-annotated.pdf`,{type:"application/pdf"});
           await services.documents.upload(file,s.site.id,`${current.title.slice(0,175)} – annotated copy`,current.ref);

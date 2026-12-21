@@ -4,7 +4,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 /** Width over height of the supplied Vardren artwork. */
-const RATIO = 2172 / 724;
+const RATIO = 1016 / 218;
 
 /**
  * Official Vardren wordmark. Supplied artwork, never redrawn.

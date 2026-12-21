@@ -33,8 +33,8 @@ type Spec = {
 
 import { brand as vardren } from "../config/brand.ts";
 
-const PRIMARY = vardren.colours.signal;
-const INK = vardren.colours.ink;
+const PRIMARY = vardren.colours.black;
+const INK = vardren.colours.black;
 const MUTED = "#6b7280";
 const TONES: Record<Tone, string> = { default: PRIMARY, success: "#12805C", warning: "#B45309", critical: "#C0262D" };
 
@@ -71,9 +71,9 @@ export function render(spec: Spec, brand: Brand): Rendered {
   const notes = (spec.note ?? []).map((line) => `<p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:${MUTED}">${escapeHtml(line)}</p>`).join("");
   const html = `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(spec.subject)}</title></head>
-<body style="margin:0;padding:0;background:#e8ebf2;-webkit-text-size-adjust:100%">
+<body style="margin:0;padding:0;background:#f4f4f4;-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${escapeHtml(spec.preheader)}&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8ebf2"><tbody><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4"><tbody><tr><td align="center" style="padding:28px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:Arial,Helvetica,sans-serif"><tbody>
 <tr><td style="padding:0 6px 18px" align="left">${heading}</td></tr>
 <tr><td style="background:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 6px 24px rgba(60,72,120,.10)">

@@ -2,63 +2,58 @@
  * Vardren brand surfaces: the look of the public website, shared with the sign-in and sign-up screens.
  *  - .mk       the public website (src/app/(marketing)), always light.
  *  - .mk-auth  the sign-in and sign-up screens. Light only (the app has no dark mode).
- * Palette: soft pastel washes, frosted glass cards, dark ink pills, signal indigo accent.
+ * Palette: Electric Yellow, black and white, light grey dotted canvas, pastel module cards (lavender, peach, mint, ice, lilac).
  * Defined once here so the website and the sign-in screens cannot drift apart.
  */
 
 .mk,
 .mk-auth {
-  --mk-ink: #19191d;
-  --mk-ink-soft: #3a3a42;
-  --mk-muted: #5d5d68;
-  --mk-subtle: #8a8a96;
-  --mk-canvas: #f5f4f9;
-  --mk-line: rgba(25, 25, 29, 0.08);
-  --mk-grid-line: rgba(25, 25, 29, 0.045);
-  --mk-signal: #635bdf;
-  --mk-signal-soft: #ecebfd;
+  --mk-ink: #000000;
+  --mk-ink-soft: #2e2e2e;
+  --mk-muted: #5f5f5f;
+  --mk-subtle: #8a8a8a;
+  --mk-canvas: #f4f4f4;
+  --mk-line: #e4e4e4;
+  --mk-grid-line: rgba(0, 0, 0, 0.05);
+  --mk-dot: rgba(0, 0, 0, 0.13);
+  --mk-yellow: #faf101;
+  --mk-signal: #000000;
+  --mk-signal-soft: #ebdcf3;
 
   --mk-lavender: var(--pastel-lavender);
-  --mk-blush: var(--pastel-blush);
+  --mk-blush: var(--pastel-lilac);
+  --mk-lilac: var(--pastel-lilac);
   --mk-mint: var(--pastel-mint);
-  --mk-sky: var(--pastel-sky);
-  --mk-butter: var(--pastel-butter);
+  --mk-sky: var(--pastel-ice);
+  --mk-ice: var(--pastel-ice);
+  --mk-butter: var(--vardren-yellow);
   --mk-peach: var(--pastel-peach);
 
-  --mk-glass: rgba(255, 255, 255, 0.72);
-  --mk-glass-strong: rgba(255, 255, 255, 0.88);
-  --mk-glass-line: rgba(255, 255, 255, 0.85);
-  --mk-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 60px -32px rgba(25, 25, 29, 0.28);
-  --mk-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 40px 90px -40px rgba(25, 25, 29, 0.4);
+  --mk-glass: #ffffff;
+  --mk-glass-strong: #ffffff;
+  --mk-glass-line: #e4e4e4;
+  --mk-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 24px 60px -32px rgba(0, 0, 0, 0.22);
+  --mk-shadow-lift: 0 40px 90px -40px rgba(0, 0, 0, 0.35);
   --mk-radius: 28px;
 }
 
-/* Frosted glass card */
+/* White card with a light grey edge (named glass for history) */
 .mk-glass {
   background: var(--mk-glass);
   border: 1px solid var(--mk-glass-line);
   box-shadow: var(--mk-shadow);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
 }
 
-/* Large pastel wash used behind heroes, closing calls to action and the sign-in screens */
+/* Hero canvas: light grey with a fine dot pattern, as on the landing reference */
 .mk-wash {
-  background:
-    radial-gradient(52rem 34rem at 12% 8%, var(--mk-lavender), transparent 62%),
-    radial-gradient(46rem 30rem at 92% 18%, var(--mk-blush), transparent 60%),
-    radial-gradient(40rem 30rem at 70% 92%, var(--mk-mint), transparent 62%),
-    radial-gradient(36rem 26rem at 6% 88%, var(--mk-sky), transparent 60%),
-    var(--mk-canvas);
+  background-color: var(--mk-canvas);
+  background-image: radial-gradient(var(--mk-dot) 1px, transparent 1.4px);
+  background-size: 22px 22px;
 }
 
-/* Faint grid, as on product artwork boards */
+/* Fades the dot pattern out towards the edges where a section needs a calmer frame */
 .mk-grid {
-  background-image:
-    linear-gradient(to right, var(--mk-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--mk-grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  background: linear-gradient(to bottom, transparent 55%, var(--mk-canvas));
 }
 
 /*
@@ -69,20 +64,20 @@
   --text-primary: var(--mk-ink);
   --text-secondary: var(--mk-ink-soft);
   --text-muted: var(--mk-muted);
-  --text-link: #5249c9;
+  --text-link: #000000;
 
   --primary: var(--mk-ink);
   --primary-hover: #000000;
   --primary-foreground: #ffffff;
   --primary-subtle: var(--mk-signal-soft);
-  --primary-subtle-foreground: #4a42c0;
+  --primary-subtle-foreground: #000000;
 
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --surface-sunken: rgba(25, 25, 29, 0.04);
-  --surface-hover: rgba(25, 25, 29, 0.05);
+  --surface-sunken: #f4f4f4;
+  --surface-hover: #f0f0f0;
   --border: var(--mk-line);
-  --border-strong: rgba(25, 25, 29, 0.14);
+  --border-strong: #c9c9c9;
   --border-focus: var(--mk-signal);
 
   color: var(--mk-muted);
@@ -100,10 +95,10 @@
 
 .mk-auth [data-slot="input"]:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mk-signal) 18%, transparent);
+  box-shadow: 0 0 0 2px #000000, 0 0 0 5px var(--mk-yellow);
 }
 
 .mk-auth [data-slot="button"]:not(:disabled):is(.bg-primary) {
-  box-shadow: 0 12px 30px -12px rgba(25, 25, 29, 0.55);
+  box-shadow: none;
 }
 

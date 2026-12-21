@@ -131,7 +131,7 @@ export function SecureAccess({ identity, organisation, onUnlocked, onSignOut, on
       </Dialog>
       {locked && (
         <div role="dialog" aria-modal="true" aria-label="Device locked" className="fixed inset-0 z-[100] flex animate-[lock-in_0.25s_ease-out] flex-col items-center overflow-y-auto bg-deep-navy px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))] text-white">
-          <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(60rem_40rem_at_50%_-10%,#635BDF_0%,transparent_60%),radial-gradient(40rem_30rem_at_90%_100%,#3b36a8_0%,transparent_60%)] opacity-80" />
+          <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(60rem_40rem_at_50%_-10%,#FAF101_0%,transparent_60%)] opacity-20" />
           <div className="relative flex w-full max-w-sm flex-1 flex-col items-center justify-between gap-6">
             <div className="grid justify-items-center gap-1.5 text-center">
               <Lock className="size-5 text-white/80" aria-hidden />

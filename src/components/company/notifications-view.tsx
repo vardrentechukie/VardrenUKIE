@@ -48,7 +48,7 @@ export function NotificationsList({ items, onMark, onMarkAll }: { items: readonl
       </div>
       <div role="tablist" aria-label="Show" className="flex w-fit gap-1 rounded-full bg-surface-raised p-1 shadow-xs">
         {([["all", "All"], ["unread", unread ? `Unread (${unread})` : "Unread"]] as const).map(([id, label]) => (
-          <button key={id} role="tab" type="button" aria-selected={filter === id} onClick={() => setFilter(id)} className={cn("h-8 rounded-full px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-focus", filter === id ? "bg-rail text-rail-foreground" : "text-fg-secondary hover:text-fg")}>{label}</button>
+          <button key={id} role="tab" type="button" aria-selected={filter === id} onClick={() => setFilter(id)} className={cn("h-8 rounded-full px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-focus", filter === id ? "bg-action text-action-foreground" : "text-fg-secondary hover:text-fg")}>{label}</button>
         ))}
       </div>
       {!shown.length

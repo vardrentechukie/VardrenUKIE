@@ -29,7 +29,7 @@ export const Tokens = () => (
     ))}
     <section>
       <h2 className="mb-2 text-sm font-semibold">Brand gradient (sampled from the approved icon)</h2>
-      <div className="h-3 rounded-full" style={{ background: "var(--brand-gradient)" }} role="img" aria-label="Violet to blue brand gradient" />
+      <div className="h-3 rounded-full" style={{ background: "var(--brand-gradient)" }} role="img" aria-label="Brand yellow" />
     </section>
   </div>
 );

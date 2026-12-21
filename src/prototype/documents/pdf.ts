@@ -31,7 +31,7 @@ export async function createDocumentPdf(document:PdfDocumentContent,fontBytes:Ui
   const headerText=clean(document.headerText),footerText=clean(document.footerText),confidentiality=clean(document.confidentiality);
   const unsupported=[...new Set([...lines.join("")+organization+`CONFIDENTIAL Page 0123456789 of `].filter((character)=>!supported.has(character.codePointAt(0)!)))];
   if(unsupported.length)throw new Error("The PDF font cannot display some characters. Download the text version to preserve them.");
-  const hex=/^#[0-9a-f]{6}$/i.test(document.accent??"")?document.accent!:"#635BDF";
+  const hex=/^#[0-9a-f]{6}$/i.test(document.accent??"")?document.accent!:"#000000";
   const color=rgb(parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255);
   const ink=rgb(0.12,0.16,0.21),muted=rgb(0.38,0.42,0.47);
   const header=(page:PDFPage)=>{

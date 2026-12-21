@@ -30,7 +30,7 @@ export function AdminShell({ email, role, children }: { email: string; role: Pla
     <nav aria-label="Platform" className="grid gap-0.5 max-md:grid-flow-col max-md:auto-cols-max">
       {nav.map((item) => (
         <Link key={item.href} href={item.href} aria-current={current(item) ? "page" : undefined}
-          className={cn("flex h-10 items-center gap-2.5 whitespace-nowrap rounded-full px-3 text-sm transition-colors", current(item) ? "soft-pill font-medium text-fg ring-1 ring-primary/20" : "text-fg-muted hover:bg-surface-hover hover:text-fg")}>
+          className={cn("flex h-10 items-center gap-2.5 whitespace-nowrap rounded-full px-3 text-sm transition-colors", current(item) ? "bg-action font-medium text-action-foreground" : "text-fg-muted hover:bg-surface-hover hover:text-fg")}>
           <item.icon className="size-4" aria-hidden /><span>{item.label}</span>
         </Link>))}
     </nav>

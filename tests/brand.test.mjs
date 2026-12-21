@@ -17,15 +17,13 @@ test("the one brand configuration matches the design tokens exactly", () => {
   const tokens = read("src/styles/tokens.css").toLowerCase();
   const surfaces = read("src/styles/brand-surfaces.css").toLowerCase();
   const expect = {
-    "--vardren-midnight-navy": brand.colours.ink, "--vardren-deep-navy": brand.colours.deepInk, "--vardren-signal-blue": brand.colours.signal,
-    "--vardren-electric-blue": brand.colours.electric, "--vardren-light-blue": brand.colours.light, "--vardren-cloud-grey": brand.colours.cloud,
-    "--vardren-border-grey": brand.colours.border, "--pastel-lavender": brand.colours.pastel.lavender, "--pastel-blush": brand.colours.pastel.blush,
-    "--pastel-mint": brand.colours.pastel.mint, "--pastel-sky": brand.colours.pastel.sky, "--pastel-butter": brand.colours.pastel.butter,
+    "--vardren-yellow": brand.colours.yellow, "--vardren-black": brand.colours.black, "--vardren-white": brand.colours.white, "--vardren-grey": brand.colours.grey,
+    "--pastel-lavender": brand.colours.pastel.lavender, "--pastel-peach": brand.colours.pastel.peach, "--pastel-mint": brand.colours.pastel.mint,
+    "--pastel-ice": brand.colours.pastel.ice, "--pastel-lilac": brand.colours.pastel.lilac,
     "--vardren-success": brand.colours.status.success, "--vardren-warning": brand.colours.status.warning, "--vardren-critical": brand.colours.status.critical,
   };
   for (const [name, value] of Object.entries(expect)) assert.match(tokens, new RegExp(`${name}:\\s*${value.toLowerCase()}`), `${name} should be ${value}`);
-  assert.match(tokens, new RegExp(`--primary-subtle:\\s*${brand.colours.signalSoft.toLowerCase()}`));
-  assert.match(surfaces, new RegExp(`--mk-canvas:\\s*${brand.colours.canvas.toLowerCase()}`));
+  assert.match(surfaces, new RegExp(`--mk-yellow:\\s*${brand.colours.yellow.toLowerCase()}`));
 });
 
 test("brand artwork named in the configuration exists", () => {

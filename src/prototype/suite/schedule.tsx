@@ -155,7 +155,7 @@ export function Schedule({ go }: { go: Go }) {
 }
 
 function DayHeads({ days, today, lead }: { days: string[]; today: string; lead: React.ReactNode }) {
-  return <>{lead}{days.map((day) => <div key={day} className={cn("rounded-xl py-1.5 text-center text-xs font-semibold", day === today ? "bg-rail text-rail-foreground" : "text-fg-secondary")}>{nice(day, { weekday: "short", day: "numeric" })}</div>)}</>;
+  return <>{lead}{days.map((day) => <div key={day} className={cn("rounded-xl py-1.5 text-center text-xs font-semibold", day === today ? "bg-action text-action-foreground" : "text-fg-secondary")}>{nice(day, { weekday: "short", day: "numeric" })}</div>)}</>;
 }
 
 /** Everyone active, whether they have a shift or not, so you can see who is free. Leave and unavailability show in the cells. */
