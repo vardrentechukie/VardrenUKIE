@@ -60,7 +60,7 @@ function ShiftChip({ shift, label, onClick }: { shift: Shift; label: string; onC
     : chipStyle({ kind: "shift", shiftKind: shift.kind, status: shift.status });
   return (
     <button type="button" onClick={onClick} title={`${shift.start}–${shift.end} · ${state.label}${shift.post ? ` · ${shift.post}` : ""}`}
-      className={cn("grid w-full gap-px rounded-lg px-1.5 py-1 text-left text-2xs leading-tight transition-transform hover:-translate-y-px", base)}>
+      className={cn("grid w-full gap-px rounded-xl px-2 py-1.5 text-left text-xs leading-tight transition-transform hover:-translate-y-px", base)}>
       <span className="flex items-center justify-between gap-1 font-semibold tabular-nums">{shift.start}–{shift.end}{state.tone === "waiting" && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />}{state.tone === "accepted" && <Check aria-hidden className="size-3 shrink-0" />}</span>
       <span className="truncate opacity-90">{label}</span>
     </button>
@@ -68,7 +68,7 @@ function ShiftChip({ shift, label, onClick }: { shift: Shift; label: string; onC
 }
 
 function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; label: string }) {
-  return <div role="tablist" aria-label={label} className="soft-pill flex p-1">{options.map((option) => <button key={option.value} role="tab" type="button" aria-selected={value === option.value} onClick={() => onChange(option.value)} className={cn("h-8 whitespace-nowrap rounded-full px-3.5 text-sm font-medium", value === option.value ? "bg-primary text-primary-foreground" : "text-fg-secondary")}>{option.label}</button>)}</div>;
+  return <div role="tablist" aria-label={label} className="flex rounded-full bg-surface-raised p-1 ring-1 ring-border">{options.map((option) => <button key={option.value} role="tab" type="button" aria-selected={value === option.value} onClick={() => onChange(option.value)} className={cn("h-8 whitespace-nowrap rounded-full px-3.5 text-sm font-medium", value === option.value ? "bg-primary text-primary-foreground" : "text-fg-secondary")}>{option.label}</button>)}</div>;
 }
 
 function SiteSelect({ sites, value, onChange }: { sites: { id: string; name: string }[]; value: string; onChange: (value: string) => void }) {
@@ -121,7 +121,7 @@ export function Schedule({ go }: { go: Go }) {
 
   const weekNav = view === "month"
     ? <MonthNav month={month} onChange={(value) => { setMonth(value); setSelected(iso(value)); }} />
-    : <div className="flex items-center gap-1.5"><button type="button" aria-label="Previous week" onClick={() => setFrom(addDays(from, -7))} className="soft-pill grid size-10 place-items-center"><ChevronLeft className="size-4" /></button><button type="button" onClick={() => setFrom(iso(mondayOf(Date.now())))} className="soft-pill h-10 min-w-40 px-4 text-sm font-semibold">{nice(days[0], { day: "numeric", month: "short" })} – {nice(days[6], { day: "numeric", month: "short", year: "numeric" })}</button><button type="button" aria-label="Next week" onClick={() => setFrom(addDays(from, 7))} className="soft-pill grid size-10 place-items-center"><ChevronRight className="size-4" /></button></div>;
+    : <div className="flex items-center gap-1.5"><button type="button" aria-label="Previous week" onClick={() => setFrom(addDays(from, -7))} className="grid size-10 place-items-center rounded-full bg-surface-raised ring-1 ring-border hover:bg-surface-hover"><ChevronLeft className="size-4" /></button><button type="button" onClick={() => setFrom(iso(mondayOf(Date.now())))} className="h-10 min-w-40 rounded-full bg-surface-raised px-4 text-sm font-semibold ring-1 ring-border hover:bg-surface-hover">{nice(days[0], { day: "numeric", month: "short" })} – {nice(days[6], { day: "numeric", month: "short", year: "numeric" })}</button><button type="button" aria-label="Next week" onClick={() => setFrom(addDays(from, 7))} className="grid size-10 place-items-center rounded-full bg-surface-raised ring-1 ring-border hover:bg-surface-hover"><ChevronRight className="size-4" /></button></div>;
 
   return (
     <Page title="Schedule" sub="Plan by site or by officer. New shifts are drafts until you publish them; officers then accept or decline from their phone."
@@ -155,7 +155,7 @@ export function Schedule({ go }: { go: Go }) {
 }
 
 function DayHeads({ days, today, lead }: { days: string[]; today: string; lead: React.ReactNode }) {
-  return <>{lead}{days.map((day) => <div key={day} className={cn("rounded-xl py-1.5 text-center text-xs font-semibold", day === today ? "bg-action text-action-foreground" : "text-fg-secondary")}>{nice(day, { weekday: "short", day: "numeric" })}</div>)}</>;
+  return <>{lead}{days.map((day) => <div key={day} aria-current={day === today ? "date" : undefined} className={cn("grid place-items-center rounded-full py-1.5 leading-tight", day === today ? "bg-primary text-primary-foreground" : "text-fg-secondary")}><span className="text-2xs font-medium uppercase tracking-wide">{nice(day, { weekday: "short" })}</span><span className="text-base font-semibold tabular-nums">{nice(day, { day: "numeric" })}</span></div>)}</>;
 }
 
 /** Everyone active, whether they have a shift or not, so you can see who is free. Leave and unavailability show in the cells. */
@@ -167,18 +167,18 @@ function OfficerBoard({ data, days, today, shifts, onPick, onAdd }: { data: Rost
   const people = [...data.employees].sort((a, b) => Number(shifts.some((s) => s.employeeId === b.id)) - Number(shifts.some((s) => s.employeeId === a.id)) || a.name.localeCompare(b.name));
   if (!people.length && !open.length) return <EmptyState title="No one to schedule yet" body="Active employees appear here. Add people in People, then come back to give them shifts." />;
   const cell = (key: string, day: string, list: Shift[], label: (shift: Shift) => string, empty?: React.ReactNode) => (
-    <div key={key} className={cn("group grid min-h-14 content-start gap-1 rounded-xl p-1", day === today ? "bg-primary-subtle" : "bg-surface")}>
+    <div key={key} className={cn("group grid min-h-14 content-start gap-1 rounded-2xl p-1", day === today ? "bg-tint-amber/20" : "bg-surface-sunken/60")}>
       {list.map((shift) => <ShiftChip key={shift.id} shift={shift} label={label(shift)} onClick={() => onPick(shift)} />)}
       {!list.length && empty}
       {!list.length && !empty && onAdd && <button type="button" onClick={() => onAdd(day)} aria-label={`Add a shift on ${nice(day)}`} className="grid h-full min-h-10 place-items-center rounded-lg text-fg-muted opacity-0 transition-opacity hover:bg-surface-hover focus-visible:opacity-100 group-hover:opacity-100"><Plus className="size-4" /></button>}
     </div>
   );
   return (
-    <div className="soft-card overflow-x-auto p-2 sm:p-3">
+    <div className="overflow-x-auto rounded-[28px] bg-surface-raised p-3 shadow-xs sm:p-4">
       <div className="grid min-w-[52rem] gap-1" style={{ gridTemplateColumns: "11rem repeat(7, minmax(0, 1fr))" }}>
         <DayHeads days={days} today={today} lead={<div className="self-end px-2 pb-1 text-xs font-medium text-fg-muted">{people.length} officer{people.length === 1 ? "" : "s"}</div>} />
         {open.length > 0 && <>
-          <div className="flex items-center gap-2 rounded-xl bg-critical-subtle p-2 text-xs font-semibold text-critical-text"><AlertTriangle className="size-4" />Unfilled</div>
+          <div className="flex items-center gap-2 rounded-2xl bg-critical-subtle p-2.5 text-sm font-semibold text-critical-text"><AlertTriangle className="size-4" />Unfilled</div>
           {days.map((day) => cell(`open-${day}`, day, open.filter((shift) => shift.date === day).sort((a, b) => a.start.localeCompare(b.start)), (shift) => shift.post || siteName(shift.siteId) || "Unfilled"))}
         </>}
         {people.map((person) => {
@@ -187,7 +187,7 @@ function OfficerBoard({ data, days, today, shifts, onPick, onAdd }: { data: Rost
           const over = person.contractedHours ? hours > person.contractedHours : false;
           return (
             <React.Fragment key={person.id}>
-              <div className="flex items-center gap-2 rounded-xl bg-surface p-2"><Avatar name={person.name} size={28} tint={tintFor(person.id)} /><div className="min-w-0"><p className="truncate text-xs font-semibold">{person.name}</p><p className={cn("text-2xs tabular-nums", over ? "text-warning-text" : "text-fg-muted")}>{hours}h{person.contractedHours ? ` of ${person.contractedHours}h` : ""}</p></div></div>
+              <div className="flex items-center gap-2.5 rounded-2xl bg-surface-sunken/60 p-2"><Avatar name={person.name} size={36} tint={tintFor(person.id)} /><div className="min-w-0"><p className="truncate text-sm font-semibold">{person.name}</p><p className={cn("text-2xs tabular-nums", over ? "text-warning-text" : "text-fg-muted")}>{hours}h{person.contractedHours ? ` of ${person.contractedHours}h` : ""}</p></div></div>
               {days.map((day) => {
                 const leave = onLeave(person.id, day);
                 const empty = leave ? <span className="grid min-h-10 place-items-center rounded-lg bg-tint-mint text-2xs font-medium text-tint-mint-ink">{leave.label}</span>
@@ -213,7 +213,7 @@ function SiteBoard({ data, days, today, shifts, siteFilter, nameOf, onPick, onAd
         const here = shifts.filter((shift) => shift.siteId === site.id);
         const posts = [...new Set([...rules.map((rule) => rule.description), ...here.map((shift) => shift.post || "")])].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
         return (
-          <section key={site.id} aria-label={site.name} className="soft-card overflow-x-auto p-2 sm:p-3">
+          <section key={site.id} aria-label={site.name} className="overflow-x-auto rounded-[28px] bg-surface-raised p-3 shadow-xs sm:p-4">
             <div className="grid min-w-[52rem] gap-1" style={{ gridTemplateColumns: "11rem repeat(7, minmax(0, 1fr))" }}>
               <DayHeads days={days} today={today} lead={<div className="self-end px-2 pb-1 text-sm font-semibold">{site.name}</div>} />
               <div className="px-2 text-2xs font-medium uppercase tracking-wide text-fg-muted self-center">Rostered / needed</div>
@@ -225,11 +225,11 @@ function SiteBoard({ data, days, today, shifts, siteFilter, nameOf, onPick, onAd
               })}
               {posts.map((post) => (
                 <React.Fragment key={post || "other"}>
-                  <div className="flex items-center rounded-xl bg-surface p-2"><p className="truncate text-xs font-semibold">{post || "Other shifts"}</p></div>
+                  <div className="flex items-center rounded-2xl bg-surface-sunken/60 p-2.5"><p className="truncate text-sm font-semibold">{post || "Other shifts"}</p></div>
                   {days.map((day) => {
                     const list = here.filter((shift) => shift.date === day && (shift.post || "") === post).sort((a, b) => a.start.localeCompare(b.start));
                     return (
-                      <div key={day} className={cn("group grid min-h-14 content-start gap-1 rounded-xl p-1", day === today ? "bg-primary-subtle" : "bg-surface")}>
+                      <div key={day} className={cn("group grid min-h-14 content-start gap-1 rounded-2xl p-1", day === today ? "bg-tint-amber/20" : "bg-surface-sunken/60")}>
                         {list.map((shift) => <ShiftChip key={shift.id} shift={shift} label={shift.employeeId ? nameOf(shift.employeeId) : "Unfilled"} onClick={() => onPick(shift)} />)}
                         {!list.length && onAdd && <button type="button" onClick={() => onAdd({ date: day, siteId: site.id, post: post || undefined })} aria-label={`Add a shift at ${site.name} on ${nice(day)}`} className="grid min-h-10 place-items-center rounded-lg text-fg-muted opacity-0 transition-opacity hover:bg-surface-hover focus-visible:opacity-100 group-hover:opacity-100"><Plus className="size-4" /></button>}
                       </div>
@@ -289,7 +289,7 @@ export function ShiftPanel({ shift, siteName, nameOf, canManage, onClose, onDone
     <Drawer open onOpenChange={(open) => !open && onClose()}>
       <DrawerContent title={`${nice(shift.date, { weekday: "long", day: "numeric", month: "long" })} · ${shift.start}–${shift.end}`} description={[siteName, shift.post, shift.role].filter(Boolean).join(" · ") || shift.reference} className="max-w-lg">
         <div className="grid flex-1 content-start gap-4 overflow-y-auto p-5">
-          <div className="soft-card flex items-center gap-3 p-3">
+          <div className="flex items-center gap-3 rounded-2xl bg-surface-raised p-3 shadow-xs">
             {shift.employeeId ? <Avatar name={nameOf(shift.employeeId)} size={40} /> : <span className="grid size-10 place-items-center rounded-full bg-critical-subtle text-critical-text"><AlertTriangle className="size-5" /></span>}
             <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{shift.employeeId ? nameOf(shift.employeeId) : "No one on this shift"}</p><p className="text-xs text-fg-muted">{shift.reference} · {shift.kind}{shift.qualifications?.length ? ` · needs ${shift.qualifications.join(", ")}` : ""}</p></div>
             <span className={cn("rounded-full px-2.5 py-1 text-xs font-medium", stateBadge[state.tone])}>{state.label}</span>
@@ -361,7 +361,7 @@ export function OpenShifts() {
           <section key={date} className="grid gap-2" aria-label={nice(date, { weekday: "long", day: "numeric", month: "long" })}>
             <h2 className="text-sm font-semibold text-fg-secondary">{nice(date, { weekday: "long", day: "numeric", month: "long" })}{date === from ? " · today" : ""}</h2>
             <ul className="grid gap-2">{open.filter((shift) => shift.date === date).map((shift) => (
-              <li key={shift.id} className="soft-card flex flex-wrap items-center gap-3 p-3">
+              <li key={shift.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface-raised p-3 shadow-xs">
                 <span className="grid h-11 min-w-24 place-items-center rounded-2xl bg-critical-subtle px-3 text-sm font-semibold tabular-nums text-critical-text">{shift.start}–{shift.end}</span>
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{[siteName(shift.siteId), shift.post].filter(Boolean).join(" · ") || "Shift"}</p><p className="truncate text-xs text-fg-muted">{[shift.kind, shift.qualifications?.length ? `needs ${shift.qualifications.join(", ")}` : null, !shift.published ? "draft" : null, shift.declinedBy ? `declined by ${nameOf(shift.declinedBy)}` : null].filter(Boolean).join(" · ")}</p></div>
                 {data?.canManage && <Button size="sm" onClick={() => setPick(shift)}><UserCheck /> Find cover</Button>}
@@ -444,7 +444,7 @@ export function ShiftsToAccept({ events, onDone }: { events: CalEvent[]; onDone:
     <section aria-label="Shifts to accept" className="soft-panel grid gap-3 p-4">
       <h2 className="text-base font-semibold">Shifts to accept ({waiting.length})</h2>
       <ul className="grid gap-2">{waiting.map((event) => (
-        <li key={event.id} className="soft-card grid gap-2 p-3">
+        <li key={event.id} className="grid gap-2 rounded-2xl bg-surface-raised p-3 shadow-xs">
           <div className="flex flex-wrap items-center gap-3"><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{nice(event.start, { weekday: "long", day: "numeric", month: "long" })} · {event.title}</p><p className="text-xs text-fg-muted">{event.sub}</p></div>
             <div className="flex gap-2"><Button size="sm" loading={busy === event.id + "true"} onClick={() => answer(event.id, true)}><Check /> Accept</Button><Button size="sm" variant="secondary" onClick={() => setDeclining(declining === event.id ? null : event.id)}>Decline</Button></div></div>
           {declining === event.id && <div className="flex flex-wrap gap-2"><input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional)" aria-label="Reason for declining" className="h-9 min-w-0 flex-1 rounded-full border border-border-strong bg-surface px-4 text-sm" /><Button size="sm" variant="secondary" loading={busy === event.id + "false"} onClick={() => answer(event.id, false)}>Confirm decline</Button></div>}

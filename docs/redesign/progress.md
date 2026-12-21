@@ -180,3 +180,6 @@ Kyle asked for new layouts and page structures, not a recolour. Reference: the d
 - Pill tabs everywhere (shared Tabs, registers, insights); underline tabs removed.
 - Settings landing is a grid of pastel cards by group. Messages use lilac bubbles and badges.
 - 28 files with the old bordered panel pattern now use the rounded card; legacy Page and Panel share the new components.
+
+## Roster rebuild (claude/rebuild-roster)
+Schedule board restyled to the new frame: white rounded board, black day pill for today with weekday over date, officer and post rows as soft rounded cards with larger avatars, pastel shift chips, outlined week navigation, pill view switch. Behaviour is unchanged.
