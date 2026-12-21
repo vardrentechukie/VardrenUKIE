@@ -100,7 +100,8 @@ test("the Platform Console is narrow: admin-only, step-up on every change, audit
     const start = platform.indexOf(`case "platform.${action}"`);
     const body = platform.slice(start, platform.indexOf("case ", start + 10));
     assert.match(body, /await write\(\)/, `${action} must need a fresh PIN`);
-    assert.match(body, /await record\(db, admin/, `${action} must be audited`);
+    // Company creation is audited inside the database function that creates the company, so the entry and the company commit together.
+    assert.match(body, action === "createCompany" ? /platform_create_company/ : /await record\(db, admin/, `${action} must be audited`);
   }
   // It may count a company's data but never read its records, people or messages.
   for (const table of ["incidents", "chat_messages", "notebook_entries", "evidence_items", "profiles", "form_submissions"]) assert.doesNotMatch(platform, new RegExp(`from\\("${table}"\\)`), table);

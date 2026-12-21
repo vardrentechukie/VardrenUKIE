@@ -107,6 +107,12 @@ export const templates = {
     body: [hello(d.name), `${d.inviter ? `${d.inviter} has invited you` : "You have been invited"} to join on Vardren. Set up your account and choose your own password. Nobody else will ever see it.`],
     details: d.role ? [["Your role", d.role]] : undefined, cta: { label: "Accept invitation", url: url(d.url) },
     note: [`This private link expires on ${longDate(d.expires)}. If you were not expecting it, ignore this email.`] }),
+  ownerInvitation: (d: { name?: string | null; company: string; url: string; expires: string | number; reminder?: boolean }): Spec => ({
+    subject: d.reminder ? `Reminder: activate ${d.company} on Vardren` : `Activate ${d.company} on Vardren`, preheader: "Verify your email address, choose a password and set up two-step sign-in.",
+    title: d.reminder ? "Your invitation is still waiting" : `Welcome to Vardren`,
+    body: [hello(d.name), `Vardren has set up a workspace for ${d.company} and named you as its owner. Use the private link below to verify your email address, choose your own password, set up two-step sign-in and accept the terms. Then you can finish setting up the company and invite your team.`, "Nobody at Vardren will ever ask you for your password."],
+    cta: { label: "Activate your account", url: url(d.url) },
+    note: [`This single-use link expires on ${longDate(d.expires)}. If you were not expecting it, ignore this email and tell your Vardren contact.`] }),
   accountReady: (d: { name?: string | null; url: string }): Spec => ({
     subject: "Your Vardren account is ready", preheader: "Sign in to see your shifts, leave and tasks.", title: "Your account is ready",
     body: [hello(d.name), "Your employee record is now linked to your Vardren account. You can see your shifts, request leave, book training and complete your tasks in one place."], cta: { label: "Open Vardren", url: url(d.url) }, tone: "success" }),

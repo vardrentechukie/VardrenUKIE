@@ -14,6 +14,8 @@ import { actionPermission, guardAdminChange, mayRun, platformRoles, type Platfor
 import { announcementSeverities, announcementStatus, cleanAnnouncementText } from "@/domain/platform/announcements";
 import { jobHealth, knownJobs } from "@/domain/platform/jobs";
 import { poundsToMicros } from "@/domain/theo/org-limits";
+import { OWNER_INVITE_DAYS, companyDetailsSchema, companyNumberKey, createCompanySchema, displayName, duplicateMessages, nameKey, ownerInviteState, profileRow, type DuplicateField } from "@/domain/platform/company";
+import { appOrigin, sendTemplate } from "./email";
 import { validSupportReason } from "@/domain/platform/security";
 import { normaliseEntitlements, grantedModules, sellableModules } from "@/domain/platform/entitlements";
 
@@ -96,6 +98,33 @@ const configuredOwnerCount = () => platformAdminUserIds().length || platformAdmi
 
 const company = z.object({ id: z.uuid() });
 const planSchema = z.enum(plans as unknown as [string, ...string[]]);
+
+/** Which existing company a new or edited one would duplicate, if any. Checked up front for a clear message; the database's unique indexes are the real guarantee. */
+async function duplicateOf(db: Db, input: { slug?: string; companyNumber?: string; registeredName: string }, exceptId?: string): Promise<{ field: DuplicateField; id: string } | null> {
+  if (input.slug) {
+    const { data } = await db.from("organizations").select("id").eq("slug", input.slug).maybeSingle();
+    if (data && (data as { id: string }).id !== exceptId) return { field: "slug", id: (data as { id: string }).id };
+  }
+  const { data: rows } = await db.from("organization_accounts").select("organization_id,registered_name,company_number").limit(5000);
+  for (const row of (rows ?? []) as { organization_id: string; registered_name: string; company_number: string | null }[]) {
+    if (row.organization_id === exceptId) continue;
+    if (input.companyNumber && row.company_number && companyNumberKey(row.company_number) === companyNumberKey(input.companyNumber)) return { field: "companyNumber", id: row.organization_id };
+    if (nameKey(row.registered_name) === nameKey(input.registeredName)) return { field: "registeredName", id: row.organization_id };
+  }
+  return null;
+}
+
+/**
+ * Emails the owner's activation link. With no email provider set up it cannot, so the link comes back once for the administrator to pass on
+ * themselves, and the console says plainly that nothing was sent. The link is never stored, only its hash.
+ */
+async function deliverOwnerInvite(db: Db, input: { company: { id: string; name: string }; email: string; name?: string | null; token: string; expires: string; reminder?: boolean }) {
+  const origin = appOrigin();
+  const path = `/invite#${input.token}`;
+  const emailed = origin ? await sendTemplate(input.email, "ownerInvitation", { name: input.name, company: input.company.name, url: `${origin}${path}`, expires: input.expires, reminder: input.reminder }, { organizationName: "Vardren", platform: true }) : false;
+  if (emailed) await db.from("organization_invites").update({ last_sent_at: new Date().toISOString(), send_count: 1 }).eq("token_hash", createHash("sha256").update(input.token).digest("hex"));
+  return { email: input.email, expires: input.expires, emailed, path: emailed ? undefined : path };
+}
 
 export async function platformAction(headers: Headers, action: string, input: unknown): Promise<unknown> {
   const admin = await requirePlatformAdmin(headers);
@@ -282,17 +311,19 @@ export async function platformAction(headers: Headers, action: string, input: un
       // Facts about one company: its plan, modules, state, counts and the platform actions taken on it. Never its records, messages or people.
       const body = company.parse(input);
       const target = await load(body.id);
-      const [{ data: rows, error }, { data: entitlement }, { data: audit }, { data: support }, { data: theoRow }] = await Promise.all([
+      const [{ data: rows, error }, { data: entitlement }, { data: audit }, { data: support }, { data: theoRow }, { data: account }, { data: ownerInvite }] = await Promise.all([
         db.rpc("platform_company_overview", {}) as PromiseLike<{ data: { id: string }[] | null; error: unknown }>,
         db.from("tenant_entitlements").select("plan,apps,updated_at").eq("organization_id", target.id).maybeSingle(),
         db.from("platform_audit").select("id,at,actor_email,action,detail").eq("organization_id", target.id).order("at", { ascending: false }).limit(20),
         db.from("support_codes").select("id,created_at,redeem_before,session_minutes,note,redeemed_at,session_until,revoked_at").eq("organization_id", target.id).order("created_at", { ascending: false }).limit(10),
         db.from("theo_org_settings").select("enabled").eq("organization_id", target.id).maybeSingle(),
+        db.from("organization_accounts").select("*").eq("organization_id", target.id).maybeSingle(),
+        db.from("organization_invites").select("id,email,expires_at,accepted_at,revoked_at,created_at,last_sent_at,send_count").eq("organization_id", target.id).eq("kind", "owner").order("created_at", { ascending: false }).limit(1).maybeSingle(),
       ]);
       const overview = (rows ?? []).find((row) => row.id === target.id);
       if (error || !overview) throw new Error("The company could not be loaded.");
       const stored = ((entitlement as { apps: string[] | null } | null)?.apps ?? null);
-      return { company: overview, modules: { available: sellableModules, granted: grantedModules(stored), all: stored === null }, audit: audit ?? [], support: support ?? [], theoEnabled: Boolean((theoRow as { enabled: boolean } | null)?.enabled) };
+      return { company: overview, modules: { available: sellableModules, granted: grantedModules(stored), all: stored === null }, audit: audit ?? [], support: support ?? [], theoEnabled: Boolean((theoRow as { enabled: boolean } | null)?.enabled), account: account ?? null, ownerInvite: ownerInvite ? { ...(ownerInvite as object), state: ownerInviteState(ownerInvite as { accepted_at: string | null; revoked_at: string | null; expires_at: string }, Date.now()) } : null };
     }
     case "platform.setModules": {
       await write();
@@ -324,23 +355,69 @@ export async function platformAction(headers: Headers, action: string, input: un
     }
     case "platform.createCompany": {
       await write();
-      const body = z.object({ name: z.string().trim().min(2).max(120), slug: z.string().trim().toLowerCase(), plan: planSchema.default("standard"), adminEmail: z.email().max(254).optional() }).parse(input);
+      const body = createCompanySchema.parse(input);
       if (!isCompanyAddress(body.slug)) throw new HttpError(400, "That company address is reserved or not valid. Use 2 to 63 letters, numbers and hyphens.");
-      const { data: created, error } = await db.from("organizations").insert({ name: body.name, slug: body.slug, created_by: admin.id }).select("id,name,slug").single();
-      if (error || !created) throw new HttpError(409, "A company with that address already exists.");
-      const row = created as { id: string; name: string; slug: string };
-      const { error: planError } = await db.from("tenant_entitlements").upsert({ organization_id: row.id, plan: body.plan, updated_by: admin.id }, { onConflict: "organization_id" });
-      if (planError) throw new Error("The plan could not be set.");
-      let invite: { path: string; expires: string } | null = null;
-      if (body.adminEmail) {
-        const token = randomBytes(32).toString("hex");
-        const expires = new Date(Date.now() + 7 * 864e5).toISOString();
-        const { error: inviteError } = await db.from("organization_invites").insert({ organization_id: row.id, email: body.adminEmail.trim().toLowerCase(), role_id: "org-admin", site_ids: [], token_hash: createHash("sha256").update(token).digest("hex"), requested_by: admin.id, expires_at: expires });
-        if (inviteError) throw new Error("The first administrator invitation could not be created.");
-        invite = { path: `/invite#${token}`, expires };
-      }
-      await record(db, admin, "Company created", row, { plan: body.plan, firstAdminInvited: Boolean(body.adminEmail) });
-      return { company: row, invite };
+      const details = body.details;
+      const clash = await duplicateOf(db, { slug: body.slug, companyNumber: details.companyNumber, registeredName: details.registeredName });
+      if (clash) throw new HttpError(409, duplicateMessages[clash.field], { code: "DUPLICATE_COMPANY", field: clash.field, companyId: clash.id });
+      const token = body.ownerEmail ? randomBytes(32).toString("hex") : null;
+      const expires = new Date(Date.now() + OWNER_INVITE_DAYS * 864e5).toISOString();
+      const { data: id, error } = await db.rpc("platform_create_company", {
+        p_actor: admin.id, p_actor_email: admin.email, p_name: displayName(details), p_slug: body.slug, p_plan: body.plan, p_profile: profileRow(details),
+        p_owner_email: body.ownerEmail ?? null, p_token_hash: token ? createHash("sha256").update(token).digest("hex") : null, p_expires: token ? expires : null,
+      }) as { data: string | null; error: { code?: string } | null };
+      // Two people creating the same company at once: the database's unique indexes stop the second one.
+      if (error?.code === "23505") throw new HttpError(409, "That company already exists.", { code: "DUPLICATE_COMPANY" });
+      if (error || !id) throw new Error("The company could not be created.");
+      const created = { id, name: displayName(details), slug: body.slug };
+      const invite = token && body.ownerEmail ? await deliverOwnerInvite(db, { company: created, email: body.ownerEmail, name: details.contactName, token, expires }) : null;
+      return { company: created, invite };
+    }
+    case "platform.updateCompany": {
+      await write();
+      const body = z.object({ id: z.uuid(), details: companyDetailsSchema }).parse(input);
+      const target = await load(body.id);
+      const clash = await duplicateOf(db, { companyNumber: body.details.companyNumber, registeredName: body.details.registeredName }, target.id);
+      if (clash) throw new HttpError(409, duplicateMessages[clash.field], { code: "DUPLICATE_COMPANY", field: clash.field, companyId: clash.id });
+      const row = { ...profileRow(body.details), updated_by: admin.id, updated_at: new Date().toISOString() };
+      const clean = Object.fromEntries(Object.entries(row).map(([key, value]) => [key, value === "" ? null : value]));
+      const { error } = await db.from("organization_accounts").upsert({ organization_id: target.id, created_by: admin.id, ...clean }, { onConflict: "organization_id" });
+      if (error) throw error.code === "23505" ? new HttpError(409, "That company already exists.", { code: "DUPLICATE_COMPANY" }) : new Error("The company could not be updated.");
+      const { error: nameError } = await db.from("organizations").update({ name: displayName(body.details) }).eq("id", target.id);
+      if (nameError) throw new Error("The company name could not be updated.");
+      await record(db, admin, "Company details changed", { id: target.id, name: displayName(body.details) }, { fields: "company, contact and subscription details" });
+      return null;
+    }
+    case "platform.inviteOwner": {
+      // First invitation, resend, correction of the address, or a replacement owner. Any earlier open invitation is revoked, so only the newest link works.
+      await write();
+      const body = company.extend({ email: z.email().max(254).transform((value) => value.trim().toLowerCase()).optional() }).parse(input);
+      const target = await load(body.id);
+      if (target.suspended_at) throw new HttpError(409, "Restore the company before inviting its owner.");
+      const { data: previous } = await db.from("organization_invites").select("id,email,accepted_at,revoked_at,expires_at").eq("organization_id", target.id).eq("kind", "owner").order("created_at", { ascending: false }).limit(1).maybeSingle();
+      const last = previous as { id: string; email: string; accepted_at: string | null; revoked_at: string | null; expires_at: string } | null;
+      const email = body.email ?? last?.email;
+      if (!email) throw new HttpError(400, "Enter the owner's email address.");
+      if (last && ownerInviteState(last, Date.now()) === "accepted" && !body.email) throw new HttpError(409, "The owner has already activated this company. Enter a new address to invite a replacement.");
+      await db.from("organization_invites").update({ revoked_at: new Date().toISOString() }).eq("organization_id", target.id).eq("kind", "owner").is("accepted_at", null).is("revoked_at", null);
+      const token = randomBytes(32).toString("hex");
+      const expires = new Date(Date.now() + OWNER_INVITE_DAYS * 864e5).toISOString();
+      const { error } = await db.from("organization_invites").insert({ organization_id: target.id, email, role_id: "org-admin", site_ids: [], token_hash: createHash("sha256").update(token).digest("hex"), requested_by: admin.id, expires_at: expires, kind: "owner" });
+      if (error) throw new Error("The invitation could not be created.");
+      const { data: account } = await db.from("organization_accounts").select("contact_name").eq("organization_id", target.id).maybeSingle();
+      const result = await deliverOwnerInvite(db, { company: target, email, name: (account as { contact_name: string } | null)?.contact_name, token, expires, reminder: Boolean(last && !last.accepted_at) });
+      await record(db, admin, last && !last.accepted_at ? "Owner invitation resent" : "Owner invited", target, { email, emailed: result.emailed });
+      return result;
+    }
+    case "platform.revokeOwnerInvite": {
+      await write();
+      const body = company.parse(input);
+      const target = await load(body.id);
+      const { data, error } = await db.from("organization_invites").update({ revoked_at: new Date().toISOString() }).eq("organization_id", target.id).eq("kind", "owner").is("accepted_at", null).is("revoked_at", null).select("id,email").maybeSingle();
+      if (error) throw new Error("The invitation could not be revoked.");
+      if (!data) throw new HttpError(404, "There is no open owner invitation.");
+      await record(db, admin, "Owner invitation revoked", target, { email: (data as { email: string }).email });
+      return null;
     }
     case "platform.setPlan": {
       await write();

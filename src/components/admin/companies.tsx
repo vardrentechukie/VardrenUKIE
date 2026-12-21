@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Async, Empty, Panel } from "./common";
 import { ago, call, useAdminActions, useAdminData, useCan } from "./api";
-import { CreateCompanyDialog } from "./dialogs";
+import { CreateCompanyDialog, IssuedLinkDialog } from "./dialogs";
 import { PageHeader } from "./shell";
 import { useNow } from "@/lib/use-now";
 import type { Overview } from "./types";
@@ -21,6 +21,7 @@ export function CompaniesPage() {
   const manage = useCan("manage_companies");
   const [query, setQuery] = React.useState("");
   const [creating, setCreating] = React.useState(false);
+  const [link, setLink] = React.useState<{ url: string; email: string } | null>(null);
   return <>
     <PageHeader title="Companies" description="Open a company to change its plan, modules and status. Usage shows counts only." action={manage ? <Button onClick={() => setCreating(true)}><Plus /> New company</Button> : undefined} />
     <div className="relative max-w-sm"><Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-fg-muted" /><Input aria-label="Search companies" placeholder="Search companies" className="pl-8" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
@@ -40,8 +41,10 @@ export function CompaniesPage() {
         </ul></Panel>;
     }}</Async>
     <CreateCompanyDialog open={creating} onOpenChange={setCreating} onCreate={(input) => change(async () => {
-      const result = await call<{ invite: { path: string } | null }>("platform.createCompany", input); setCreating(false);
-      return result.invite ? `Company created. First administrator link (shown once, valid 7 days): ${location.origin}${result.invite.path}` : "Company created.";
+      const result = await call<{ company: { name: string }; invite: { email: string; emailed: boolean; path?: string } | null }>("platform.createCompany", input); setCreating(false);
+      if (result.invite && !result.invite.emailed && result.invite.path) setLink({ url: `${location.origin}${result.invite.path}`, email: result.invite.email });
+      return result.invite?.emailed ? `${result.company.name} was created and an activation email was sent to ${result.invite.email}.` : `${result.company.name} was created. The owner invitation was not emailed.`;
     }, "Company created.", state.reload)} />
+    <IssuedLinkDialog link={link} onClose={() => setLink(null)} />
   </>;
 }

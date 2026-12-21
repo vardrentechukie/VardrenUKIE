@@ -26,7 +26,7 @@ export const can = (role: PlatformRole, permission: Permission) => grants[role].
 export const actionPermission: Record<string, Permission> = {
   "platform.overview": "read", "platform.company": "read", "platform.auditLog": "read", "platform.admins": "read", "platform.security": "read", "platform.theoUsage": "read", "platform.jobs": "read", "platform.announcements": "read",
   "platform.createSupportCode": "support", "platform.revokeSupport": "support",
-  "platform.setTheo": "manage_companies", "platform.createCompany": "manage_companies", "platform.setPlan": "manage_companies",
+  "platform.setTheo": "manage_companies", "platform.createCompany": "manage_companies", "platform.updateCompany": "manage_companies", "platform.inviteOwner": "manage_companies", "platform.revokeOwnerInvite": "manage_companies", "platform.setPlan": "manage_companies",
   "platform.setModules": "manage_companies", "platform.suspend": "manage_companies", "platform.signOutCompany": "manage_companies", "platform.setTheoLimits": "manage_companies", "platform.createAnnouncement": "manage_companies", "platform.withdrawAnnouncement": "manage_companies", "platform.restore": "manage_companies",
   "platform.addAdmin": "manage_admins", "platform.setAdminRole": "manage_admins", "platform.removeAdmin": "manage_admins",
 };

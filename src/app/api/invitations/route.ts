@@ -44,6 +44,8 @@ export async function POST(request:Request){
     await provisionIdentity(user);
     const {data,error:acceptError}=await db.rpc("accept_organization_invite",{p_token_hash:hash,p_user_id:user.id,p_email:user.email,p_role:coarseRole(invite.role_id)});
     if(acceptError)throw new HttpError(409,"The invitation could not be accepted. Refresh and retry.");
+    // The owner accepting is what activates the company; staff invitations never change it.
+    if((invite as {kind?:string}).kind==="owner")await (db as unknown as {from(table:string):{update(values:object):{eq(column:string,value:string):{is(column:string,value:null):PromiseLike<unknown>}}}}).from("organization_accounts").update({owner_activated_at:new Date().toISOString()}).eq("organization_id",invite.organization_id).is("owner_activated_at",null);
     return Response.json({result:data},{headers:{"Cache-Control":"no-store"}});
   }catch(error){
     return Response.json({error:error instanceof HttpError?error.message:"The invitation could not be processed."},{status:error instanceof HttpError?error.status:error instanceof ZodError||error instanceof SyntaxError?400:500,headers:{"Cache-Control":"no-store"}});

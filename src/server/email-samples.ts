@@ -5,6 +5,7 @@ const soon = "2026-12-22T12:00:00Z";
 /** Example data for every template. Used by the preview gallery and the tests, so a new template must be added here. */
 export const samples: { [K in TemplateId]: TemplateData<K> } = {
   invitation: { inviter: "Kyle Robb", role: "Supervisor", url: `${U}/invite#sample`, expires: soon },
+  ownerInvitation: { name: "Alex Doe", company: "Northgate Security", url: `${U}/invite#sample`, expires: soon },
   accountReady: { name: "Sam Taylor", url: `${U}/workplace` },
   passwordChanged: { name: "Sam Taylor", when: "2026-12-15T09:30:00Z", url: `${U}/profile` },
   newDevice: { name: "Sam Taylor", device: "Chrome on Windows", when: "2026-12-15T09:30:00Z", url: `${U}/profile` },

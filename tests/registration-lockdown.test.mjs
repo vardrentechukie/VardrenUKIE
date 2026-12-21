@@ -45,7 +45,11 @@ test("no organisation is created from code a company user can reach", () => {
   const found = [];
   const walk = (dir) => { for (const name of readdirSync(dir)) { const full = join(dir, name); if (statSync(full).isDirectory()) walk(full); else if (/\.(ts|tsx)$/.test(name) && /from\("organizations"\)\s*\.insert|from\('organizations'\)\s*\.insert/.test(readFileSync(full, "utf8"))) found.push(full); } };
   walk(new URL("../src", import.meta.url).pathname);
-  assert.deepEqual(found.map((file) => file.split("/src/")[1]), ["server/platform.ts"], "only the platform console may create a company");
+  assert.deepEqual(found, [], "application code never inserts a company directly");
+  // The one way a company is created is the platform console's database function, behind the platform administrator gate.
+  const platform = readFileSync(new URL("../src/server/platform.ts", import.meta.url), "utf8");
+  assert.equal((platform.match(/platform_create_company/g) ?? []).length, 1);
+  assert.match(readFileSync(new URL("../supabase/migrations/20261221010000_company_accounts.sql", import.meta.url), "utf8"), /revoke all on function public\.platform_create_company[^;]*from public, anon, authenticated/);
 });
 
 test("no browser code can call sign-up or create an organisation", () => {
