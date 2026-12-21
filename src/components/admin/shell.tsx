@@ -37,16 +37,16 @@ export function AdminShell({ email, role, children }: { email: string; role: Pla
   );
   return (
     <AdminActions role={role}>
-      <div className="flex h-dvh gap-3 p-0 text-fg md:p-3">
-        <aside className="soft-panel hidden w-60 shrink-0 flex-col md:flex">
-          <div className="flex h-14 items-center gap-2 px-4"><Wordmark tone="auto" height={18} /><Badge tone="info">Platform</Badge></div>
+      <div className="app-wash flex h-dvh gap-3 p-0 text-fg md:p-3">
+        <aside className="hidden w-60 shrink-0 flex-col rounded-[28px] bg-surface-raised shadow-xs md:flex">
+          <div className="flex h-16 items-center gap-2 px-5"><Wordmark tone="auto" height={24} /><Badge tone="info">Platform</Badge></div>
           <div className="flex-1 p-2">{links}</div>
           <p className="truncate p-4 text-xs text-fg-muted" title={email}>{email}<span className="block">{roleLabels[role]}</span></p>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex min-h-14 items-center gap-2 rounded-b-[28px] bg-deep-navy px-3 pt-[env(safe-area-inset-top)] text-white md:hidden"><Wordmark tone="reverse" height={18} /><Badge tone="info">Platform</Badge></div>
+          <div className="flex min-h-14 items-center gap-2 bg-surface-raised px-4 pt-[env(safe-area-inset-top)] md:hidden"><Wordmark tone="auto" height={22} /><Badge tone="info">Platform</Badge></div>
           <div className="overflow-x-auto px-2 md:hidden">{links}</div>
-          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto md:soft-panel">
+          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             <div className="mx-auto grid w-full max-w-6xl content-start gap-6 p-6 lg:px-10 lg:py-8"><NoticeBar />{children}</div>
           </main>
         </div>
@@ -56,5 +56,5 @@ export function AdminShell({ email, role, children }: { email: string; role: Pla
 }
 
 export function PageHeader({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {
-  return <header className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-2xl font-semibold tracking-[-0.02em]">{title}</h1>{description && <p className="mt-1 max-w-2xl text-sm text-fg-muted">{description}</p>}</div>{action}</header>;
+  return <header className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-[1.75rem] font-medium leading-tight tracking-[-0.03em] sm:text-[2rem]">{title}</h1>{description && <p className="mt-1 max-w-2xl text-sm text-fg-muted">{description}</p>}</div>{action}</header>;
 }
