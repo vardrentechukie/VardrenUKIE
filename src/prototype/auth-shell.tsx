@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, CalendarClock, Check, CheckCircle2, Eye, EyeOff, Info, Lock, MapPin, Briefcase, ShieldCheck, Users } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Eye, EyeOff, Info, Lock, MapPin, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Wordmark } from "@/components/brand/wordmark";
 import { Input } from "@/components/ui/input";
@@ -34,7 +34,7 @@ export function AuthShell(props: ShellProps) {
 function Tagline({ className }: { className?: string }) {
   return (
     <h2 className={cn("font-brand font-semibold tracking-[-0.04em] text-balance text-black", className)}>
-      {TAGLINE[0]} {TAGLINE[1]} <Pill>{TAGLINE[2]}</Pill>
+      {TAGLINE[0]} {TAGLINE[1]} {TAGLINE[2]}
     </h2>
   );
 }
@@ -84,8 +84,12 @@ function DesktopAuthShell({ mode, onMode, children, footer }: ShellProps) {
             <span className="lg:hidden"><Wordmark height={24} priority /></span>
             <Link href="/" className="group inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-(--mk-ink-soft) ring-1 ring-(--mk-line) transition-colors hover:bg-(--mk-canvas) hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"><ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" aria-hidden /> Back to website</Link>
           </header>
-          <main className="mx-auto flex w-full max-w-[28rem] min-w-0 flex-1 flex-col justify-center py-10">
-            <div className="flex w-full flex-col gap-6">
+          <main className="mx-auto flex w-full max-w-[30rem] min-w-0 flex-1 flex-col justify-center py-10">
+            <div className="flex w-full flex-col gap-6 rounded-[28px] border-2 border-black bg-white p-7 sm:p-8">
+              <div className="flex items-center justify-between gap-3 border-b border-black/15 pb-4 text-xs font-semibold uppercase tracking-[0.08em] text-black">
+                <span className="inline-flex items-center gap-2"><Lock className="size-4" aria-hidden /> Secure sign-in</span>
+                <span className="text-(--mk-muted)">Authorised personnel only</span>
+              </div>
               {mode && onMode && <ModeSwitch mode={mode} onMode={onMode} block />}
               <div className="flex w-full flex-col gap-6">{children}</div>
             </div>
@@ -138,37 +142,29 @@ function BrandPanel() {
           <Tagline className="max-w-2xl text-[2.8rem] leading-[1.04] xl:text-[3.5rem]" />
           <p className="max-w-lg text-lg leading-relaxed text-pretty text-black/75">{"Rostering, HR, compliance, frontline operations and command and control for security teams across the UK."}</p>
         </div>
-        <ModuleCards />
+        <Assurances />
       </div>
-      <ul className="flex flex-wrap gap-2 text-sm font-medium text-black">
-        <li className="inline-flex items-center gap-2 rounded-full bg-white/60 px-3.5 py-2"><ShieldCheck className="size-4" aria-hidden /> Two-factor sign-in for everyone</li>
-        <li className="inline-flex items-center gap-2 rounded-full bg-white/60 px-3.5 py-2"><MapPin className="size-4" aria-hidden /> Data held in London</li>
-        <li className="inline-flex items-center gap-2 rounded-full bg-white/60 px-3.5 py-2"><Lock className="size-4" aria-hidden /> Every sign-in is audited</li>
-      </ul>
+      <p className="flex items-center gap-2 text-sm font-medium text-black"><Lock className="size-4" aria-hidden /> Authorised personnel only. Every sign-in is recorded.</p>
     </aside>
   );
 }
 
-/** Decorative: the four core modules in their module colours. Hidden from assistive technology because it is illustration, not data. */
-function ModuleCards() {
-  const cards = [
-    { Icon: Users, title: "Workforce", meta: "Officers, licences and sites", wash: "bg-(--mk-lavender)" },
-    { Icon: CalendarClock, title: "Scheduling", meta: "Rosters, gaps and cover", wash: "bg-(--mk-ice)" },
-    { Icon: AlertTriangle, title: "Incidents", meta: "Reports, evidence and follow-up", wash: "bg-(--mk-peach)" },
-    { Icon: Briefcase, title: "Human resources", meta: "Leave, absence and reviews", wash: "bg-(--mk-mint)" },
+/** How access is protected, as plain statements separated by rules. No filled boxes behind the text. */
+function Assurances() {
+  const items = [
+    { Icon: ShieldCheck, title: "Two-factor sign-in for everyone", meta: "Every account needs a code from an authenticator app." },
+    { Icon: Lock, title: "Every sign-in is audited", meta: "Successful and failed attempts are recorded." },
+    { Icon: MapPin, title: "Data held in London", meta: "Your organisation's records stay in the UK." },
   ];
   return (
-    <div aria-hidden className="grid max-w-2xl grid-cols-2 gap-3">
-      {cards.map(({ Icon, title, meta, wash }, index) => (
-        <div key={title} style={{ animationDelay: `${120 + index * 90}ms` }} className={cn("auth-rise flex min-h-28 flex-col justify-between gap-4 rounded-[24px] p-4 xl:p-5 text-black", wash)}>
-          <span className="grid size-10 place-items-center rounded-full bg-black text-white"><Icon className="size-[18px]" /></span>
-          <span className="grid gap-1">
-            <span className="text-lg font-semibold tracking-[-0.02em]">{title}</span>
-            <span className="text-sm text-black/70">{meta}</span>
-          </span>
-        </div>
+    <ul className="grid max-w-xl divide-y divide-black/20 border-y border-black/20">
+      {items.map(({ Icon, title, meta }) => (
+        <li key={title} className="flex items-start gap-4 py-4">
+          <Icon className="mt-0.5 size-6 shrink-0" strokeWidth={1.75} aria-hidden />
+          <span className="grid gap-0.5"><span className="text-base font-semibold tracking-[-0.01em] text-black">{title}</span><span className="text-sm text-black/70">{meta}</span></span>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -219,16 +215,15 @@ export function Head({ Icon, title, body, eyebrow, highlight }: { Icon: React.El
     if (!active || active === document.body || !ref.current?.closest(".auth-step")?.contains(active)) ref.current?.focus({ preventScroll: true });
   }, [title]);
   const phone = useDevice() === "phone";
-  const at = highlight ? title.lastIndexOf(highlight) : -1;
   return (
     <div className="grid gap-3.5">
       {!phone && <div className="flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-full bg-(--mk-yellow) text-black"><Icon className="size-5" aria-hidden /></span>
-        {eyebrow && <p className="inline-flex items-center gap-2 rounded-full bg-(--mk-lilac) px-3 py-1 text-xs font-medium text-black">{eyebrow}</p>}
+        <span className="grid size-11 place-items-center rounded-full border-2 border-black text-black"><Icon className="size-5" aria-hidden /></span>
+        {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.08em] text-black">{eyebrow}</p>}
       </div>}
       <div className="grid gap-2">
         <h1 ref={ref} tabIndex={-1} className={cn("font-brand font-semibold leading-[1.12] tracking-[-0.035em] text-(--mk-ink) outline-none", phone ? "text-[1.6rem]" : "text-[2rem]")}>
-          {at >= 0 ? <>{title.slice(0, at)}<Pill>{highlight}</Pill>{title.slice(at + highlight!.length)}</> : title}
+          {title}
         </h1>
         {body && <p className={cn("text-(--mk-muted)", phone ? "text-sm leading-snug" : "text-[15px] leading-relaxed")}>{body}</p>}
       </div>
