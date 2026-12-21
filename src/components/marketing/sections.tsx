@@ -37,7 +37,7 @@ export function ModuleGroups({ headingLevel = "h3" }: { headingLevel?: "h2" | "h
 }
 
 /** Closing call to action used at the foot of every marketing page. */
-export function CtaBand({ title = <>See Vardren on <Highlight>your own sites.</Highlight></>, body = "Tell us about your operation and we’ll show you how Vardren would work for your officers, your control room and your clients.", href = "/contact" }: { title?: ReactNode; body?: string; href?: string }) {
+export function CtaBand({ title = <>Built for <Highlight>your operation.</Highlight></>, body = "Tell us about your security operation and we’ll show you how Vardren would work for your officers, your control room and your clients.", href = "/contact" }: { title?: ReactNode; body?: string; href?: string }) {
   return (
     <section aria-labelledby="cta-title" className="px-3 pb-3 sm:px-5 sm:pb-5">
       <div className="mk-wash relative mx-auto max-w-7xl overflow-hidden rounded-[40px] px-6 py-20 text-center sm:py-28">
@@ -47,7 +47,7 @@ export function CtaBand({ title = <>See Vardren on <Highlight>your own sites.</H
           <Lead className="mx-auto mt-6 max-w-xl">{body}</Lead>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <ButtonLink href={href} arrow>Request a demo</ButtonLink>
-            <ButtonLink href="/pricing" variant="secondaryLight">How pricing works</ButtonLink>
+            <ButtonLink href="/platform" variant="secondaryLight">Explore the platform</ButtonLink>
           </div>
         </div>
       </div>

@@ -18,6 +18,7 @@ import { payrollAction } from "./pay-runs";
 import { accountStatus, createEmployeeAccount, resetEmployeePassword } from "./employee-accounts";
 import type { Json } from "@/lib/supabase/database.types";
 import { policyCoverage, acknowledges } from "@/domain/policy-ack";
+import { shiftSpan, shiftHours, timeConflicts, availabilityConflicts, inductionConflict, claimsOf, withClaim, withoutClaim, withoutClaims, type Conflict } from "@/domain/shift-eligibility";
 import { onboardingPlan } from "@/domain/onboarding-plan";
 import { probationState, DUE_SOON_DAYS, type ProbationState } from "@/domain/probation";
 import { leaveYear, monthNumber, hoursInYear, leaveBalance as leaveBalanceFor, type LeaveBalance } from "@/domain/leave";
@@ -438,15 +439,8 @@ async function announceShift(ctx: Context, row: RecordRow, employeeId: string | 
 
 // ------------------------------------------------------------------ scheduling checks
 const minutes = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
-const span = (date: string, start: string, end: string) => {
-  const from = Date.parse(`${date}T${start}:00Z`);
-  let to = Date.parse(`${date}T${end}:00Z`);
-  if (minutes(end) <= minutes(start)) to += 86_400_000;
-  return [from, to] as const;
-};
-const shiftHours = (data: Record<string, unknown>) => { const [a, b] = span("2000-01-01", String(data.start ?? "00:00"), String(data.end ?? "00:00")); return Math.max(0, (b - a) / 3_600_000 - Number(data.breakMinutes ?? 0) / 60); };
-
-export type Conflict = { rule: string; message: string; blocking: boolean };
+const span = shiftSpan;
+export type { Conflict };
 
 /** Every reason a person should not be given this shift. Used for the warnings in the roster and to block the assignment. */
 export async function shiftConflicts(ctx: Context, employeeId: string, shift: Record<string, unknown>, ignoreId: string | null, siteId?: string | null): Promise<Conflict[]> {
@@ -465,22 +459,17 @@ export async function shiftConflicts(ctx: Context, employeeId: string, shift: Re
   const [start, end] = [String(shift.start ?? "00:00"), String(shift.end ?? "00:00")];
   const [from, to] = span(date, start, end);
   const lo = new Date(from - 8 * 86_400_000).toISOString().slice(0, 10), hi = new Date(to + 2 * 86_400_000).toISOString().slice(0, 10);
-  const { data: rows } = await db.from("suite_records").select("id, data").eq("organization_id", ctx.organization.id).eq("collection", "shifts").eq("employee_id", employeeId).in("status", ["assigned", "confirmed", "completed"]).gte("data->>date", lo).lte("data->>date", hi);
-  const others = ((rows ?? []) as { id: string; data: Record<string, unknown> }[]).filter((row) => row.id !== ignoreId);
+  const { data: rows } = await db.from("suite_records").select("id, data").eq("organization_id", ctx.organization.id).eq("collection", "shifts").eq("employee_id", employeeId).in("status", ["assigned", "confirmed", "completed"]).gte("data->>date", lo).lte("data->>date", hi).limit(100);
+  const others = ((rows ?? []) as { id: string; data: Record<string, unknown> }[]).filter((row) => row.id !== ignoreId).map((row) => row.data);
   const rules = await workingTimeRules(ctx);
-  const restMs = rules.minRestHours * 3_600_000;
-  let rest = false, overlap = false;
-  for (const row of others) {
-    const [a, b] = span(String(row.data.date), String(row.data.start), String(row.data.end));
-    if (a < to && b > from) overlap = true;
-    else if ((a >= to && a - to < restMs) || (b <= from && from - b < restMs)) rest = true;
-  }
-  if (overlap) out.push({ rule: "overlap", message: "This person already has a shift that overlaps.", blocking: true });
-  if (rest) out.push({ rule: "rest", message: `Less than ${rules.minRestHours} hours' rest between shifts.`, blocking: false });
-  // Weekly hours (rolling 7 days ending on the shift date).
-  const weekStart = from - 6 * 86_400_000;
-  const week = others.filter((row) => { const [a] = span(String(row.data.date), String(row.data.start), String(row.data.end)); return a >= weekStart && a <= to; }).reduce((sum, row) => sum + shiftHours(row.data), 0) + shiftHours(shift);
-  if (week > rules.weeklyHoursLimit) out.push({ rule: "weekly-hours", message: `This takes the person to ${week.toFixed(1)} hours in 7 days, above your ${rules.weeklyHoursLimit}-hour limit unless they have opted out.`, blocking: false });
+  out.push(...timeConflicts(shift, others, rules));
+  const [{ data: availability }, { data: inductions }] = await Promise.all([
+    db.from("suite_records").select("data").eq("organization_id", ctx.organization.id).eq("collection", "availability").eq("status", "current").eq("employee_id", employeeId).limit(20),
+    siteId ? db.from("suite_records").select("status, employee_id").eq("organization_id", ctx.organization.id).eq("collection", "site-inductions").eq("site_id", siteId).limit(2000) : Promise.resolve({ data: [] as { status: string; employee_id: string | null }[] }),
+  ]);
+  out.push(...availabilityConflicts(shift, ((availability ?? []) as { data: Record<string, unknown> }[]).map((row) => row.data)));
+  const siteInductions = (inductions ?? []) as { status: string; employee_id: string | null }[];
+  out.push(...inductionConflict(siteInductions.length > 0, siteInductions.filter((row) => row.employee_id === employeeId)));
 
   const { data: leave } = await db.from("suite_records").select("data").eq("organization_id", ctx.organization.id).eq("collection", "leave-requests").eq("employee_id", employeeId).eq("status", "approved");
   if ((leave ?? []).some((row: { data: Record<string, unknown> }) => String(row.data.startDate) <= date && String(row.data.endDate ?? row.data.startDate) >= date)) out.push({ rule: "leave", message: "This person has approved leave on that day.", blocking: true });
@@ -859,7 +848,7 @@ async function assign(ctx: Context, raw: unknown) {
     if (warnings.length && !input.force) throw new HttpError(409, warnings.map((item) => item.message).join(" "), { conflicts: warnings, needsConfirmation: true });
     if (warnings.length) await dbOf(ctx).from("suite_records").insert({ organization_id: ctx.organization.id, collection: "working-time-exceptions", reference: await referenceFor(ctx, "working-time-exceptions"), status: "recorded", sensitivity: "hr", employee_id: input.employeeId, created_by: ctx.user.id, owner_id: ctx.user.id, data: { rule: warnings[0].rule === "rest" ? "Daily rest (11 hours)" : warnings[0].rule === "weekly-hours" ? "Weekly working time" : "Other", date: String(row.data.date), reason: `Rostered by manager despite: ${warnings.map((item) => item.message).join(" ")}` } });
   }
-  const { data, error } = await dbOf(ctx).from("suite_records").update({ employee_id: input.employeeId, status: input.employeeId ? "assigned" : "open", version: row.version + 1, updated_at: new Date().toISOString() }).eq("organization_id", ctx.organization.id).eq("id", row.id).eq("version", row.version).select("*").single();
+  const { data, error } = await dbOf(ctx).from("suite_records").update({ employee_id: input.employeeId, status: input.employeeId ? "assigned" : "open", ...(input.employeeId ? { data: withoutClaims(row.data) } : {}), version: row.version + 1, updated_at: new Date().toISOString() }).eq("organization_id", ctx.organization.id).eq("id", row.id).eq("version", row.version).select("*").single();
   fail(error, "Someone else changed this shift. Reload it and try again.");
   await snapshot(ctx, data as RecordRow, input.employeeId ? "Assigned" : "Unassigned");
   await audit(ctx, input.employeeId ? "Shift assigned" : "Shift unassigned", "suite:shifts", row.reference);
@@ -1006,6 +995,45 @@ async function undoRoll(ctx: Context, raw: unknown) {
 }
 
 /** An officer accepts or declines a published shift they have been given. Declining hands it back as an open shift. */
+/** Open, published shifts at the officer's own sites that they could claim, with what is stopping them if anything. */
+async function openShiftsForMe(ctx: Context, raw: unknown) {
+  const input = z.object({ days: z.number().int().min(1).max(42).default(28) }).parse(raw ?? {});
+  const me = await myEmployee(ctx);
+  if (!me || me.status !== "active") return { shifts: [] as unknown[], employeeId: null };
+  const from = new Date().toISOString().slice(0, 10), to = new Date(Date.now() + input.days * 86_400_000).toISOString().slice(0, 10);
+  const { data } = await dbOf(ctx).from("suite_records").select("*").eq("organization_id", ctx.organization.id).eq("collection", "shifts").eq("status", "open").gte("data->>date", from).lte("data->>date", to).limit(300);
+  const rows = ((data ?? []) as RecordRow[]).filter((row) => !isDraft(row.data) && row.employee_id === null && (!row.site_id || me.site_ids.includes(row.site_id)) && siteOk(ctx, row.site_id));
+  const shifts = [] as unknown[];
+  for (const row of rows.sort((a, b) => String(a.data.date).localeCompare(String(b.data.date)) || String(a.data.start).localeCompare(String(b.data.start))).slice(0, 60)) {
+    const conflicts = await shiftConflicts(ctx, me.id, row.data, row.id, row.site_id);
+    const siteName = ctx.sites.find((site: { id: string; name?: string }) => site.id === row.site_id)?.name ?? null;
+    shifts.push({ id: row.id, version: row.version, date: row.data.date, start: row.data.start, end: row.data.end, kind: row.data.kind ?? null, post: row.data.post ?? null, role: row.data.role ?? null, siteName, claimed: claimsOf(row.data).some((claim) => claim.employeeId === me.id), blockers: conflicts.filter((item) => item.blocking).map((item) => item.message), notes: conflicts.filter((item) => !item.blocking).map((item) => item.message) });
+  }
+  return { shifts, employeeId: me.id };
+}
+
+/** An officer asks for an open shift, or withdraws the request. A scheduler still decides: nothing is assigned here. */
+async function claimShift(ctx: Context, raw: unknown) {
+  const input = z.object({ id: uuid, claim: z.boolean().default(true) }).parse(raw);
+  const me = await myEmployee(ctx);
+  if (!me || me.status !== "active") throw new HttpError(403, "Only active employees can claim shifts.");
+  const row = await loadRow(ctx, input.id);
+  if (row.collection !== "shifts" || isDraft(row.data) || !siteOk(ctx, row.site_id) || (row.site_id && !me.site_ids.includes(row.site_id))) throw new HttpError(404, "Not found.");
+  if (row.status !== "open" || row.employee_id) throw new HttpError(409, "This shift has already been filled or is no longer open.");
+  let data: Record<string, unknown>;
+  if (input.claim) {
+    const conflicts = await shiftConflicts(ctx, me.id, row.data, row.id, row.site_id);
+    const blocking = conflicts.filter((item) => item.blocking);
+    if (blocking.length) throw new HttpError(409, blocking.map((item) => item.message).join(" "), { conflicts });
+    data = withClaim(row.data, { employeeId: me.id, at: new Date().toISOString(), warnings: conflicts.map((item) => item.message) });
+  } else data = withoutClaim(row.data, me.id);
+  const { data: saved, error } = await dbOf(ctx).from("suite_records").update({ data, version: row.version + 1, updated_at: new Date().toISOString() }).eq("organization_id", ctx.organization.id).eq("id", row.id).eq("version", row.version).eq("status", "open").select("*").single();
+  fail(error, "This shift was changed. Reload and try again.");
+  await snapshot(ctx, saved as RecordRow, input.claim ? "Claimed by officer" : "Claim withdrawn by officer");
+  await audit(ctx, input.claim ? "Shift claimed" : "Shift claim withdrawn", "suite:shifts", row.reference);
+  return { id: row.id, claimed: input.claim };
+}
+
 async function respond(ctx: Context, raw: unknown) {
   const input = z.object({ id: uuid, accept: z.boolean(), reason: z.string().trim().max(500).optional() }).parse(raw);
   const me = await myEmployee(ctx);
@@ -1593,6 +1621,8 @@ export async function suiteAction(ctx: Context, action: string, input: unknown):
     case "workforce.rollForward": return rollForward(ctx, input);
     case "workforce.undoRoll": return undoRoll(ctx, input);
     case "workforce.respond": return respond(ctx, input);
+    case "workforce.openShifts": return openShiftsForMe(ctx, input);
+    case "workforce.claim": return claimShift(ctx, input);
     case "workforce.costs": return labourCosts(ctx, input);
     case "hr.leaveBalance": return leaveBalance(ctx, input);
     case "recruitment.saveInterviewDraft": return saveInterviewDraft(ctx, input);

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export function InsideEveryModule() {
   return (
     <Section labelledBy="inside-title" className="pt-0 sm:pt-0">
-      <SectionIntro id="inside-title" eyebrow="What is inside" title={<>Ten modules, <Highlight>in detail.</Highlight></>} lead="What each module covers today. Every module has its own page with who uses it and how it connects to the rest of the platform." />
+      <SectionIntro id="inside-title" eyebrow="What is inside" title={<>Every capability, <Highlight>in detail.</Highlight></>} lead="What each product covers today. Each has its own page with who uses it and how it connects to the rest of Vardren." />
       <ul className="mt-14 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {modules.map((m) => (
           <li key={m.slug} className="mk-glass flex flex-col rounded-[28px] p-6">
@@ -44,7 +44,7 @@ const roles: { icon: LucideIcon; name: string; body: string; tint: string }[] = 
 export function WhoItIsFor() {
   return (
     <Section labelledBy="roles-title" className="pt-0 sm:pt-0">
-      <SectionIntro id="roles-title" eyebrow="Who uses Vardren" title="A view built for every role on the contract." lead="Permissions follow the job, and people only see the sites they work at. Your administrators can adjust what each role can do." />
+      <SectionIntro id="roles-title" eyebrow="Who uses Vardren" title="Designed around the people who use it." lead="From the officer on the shop floor to the controller, operations manager and company director. Permissions follow the job, and people only see the sites they work at. Your administrators can adjust what each role can do." />
       <ul className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {roles.map(({ icon: Icon, name, body, tint }) => (
           <li key={name} className={cn("rounded-[24px] p-6", tint)}>
@@ -65,8 +65,8 @@ export function TheoPreview() {
     <Section labelledBy="theo-title" className="pt-0 sm:pt-0">
       <div className="mk-glass grid gap-10 rounded-[32px] p-8 sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div>
-          <Eyebrow><Sparkles className="size-3.5" aria-hidden />In development</Eyebrow>
-          <h2 id="theo-title" className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-5xl">Meet Theo, your AI colleague.</h2>
+          <Eyebrow><Sparkles className="size-3.5" aria-hidden />Theo · In development</Eyebrow>
+          <h2 id="theo-title" className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-5xl">Meet Theo, your integrated AI assistant.</h2>
           <p className="mt-5 max-w-xl text-lg leading-relaxed">Theo is the assistant being built into Vardren for administrators, schedulers and payroll officers. It is not yet available to customers, and nothing in the platform depends on it.</p>
         </div>
         <ul className="grid gap-2">
@@ -81,6 +81,32 @@ export function TheoPreview() {
         </ul>
       </div>
       <p className="mt-3 text-center text-xs text-(--mk-subtle)">Planned capabilities. They may change before release.</p>
+    </Section>
+  );
+}
+
+/** The founder's own words, supplied by Kyle Robb. No photograph is shown until an authentic one is supplied. */
+export function FounderSection() {
+  return (
+    <Section labelledBy="founder-title" className="pt-0 sm:pt-0">
+      <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
+        <figure className="mk-glass rounded-[32px] p-8 sm:p-12">
+          <Eyebrow>Our story</Eyebrow>
+          <h2 id="founder-title" className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-5xl">Designed by someone who <Highlight>understands the job.</Highlight></h2>
+          <blockquote className="mt-8 grid max-w-2xl gap-5 text-lg leading-relaxed text-(--mk-ink-soft) sm:text-xl">
+            <p>Having worked across retail loss prevention, football match security and static guarding, I’ve experienced how much time security officers spend completing reports and dealing with administrative processes.</p>
+            <p>I started building Vardren in 2026 because I believe the industry deserves technology that makes the job easier, supports its officers and helps companies operate more effectively.</p>
+          </blockquote>
+          <TextLink href="/our-story" className="mt-8">Read our story</TextLink>
+        </figure>
+        <div className="flex flex-col justify-between rounded-[32px] bg-(--mk-ink) p-8 text-white sm:p-10">
+          <span aria-hidden className="font-brand text-7xl font-semibold leading-none text-(--mk-yellow)">“</span>
+          <div className="mt-10">
+            <p className="font-brand text-2xl font-semibold tracking-tight">Kyle Robb</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-white/70">Founder, Vardren Technologies<br />SIA-licensed Security Officer</p>
+          </div>
+        </div>
+      </div>
     </Section>
   );
 }

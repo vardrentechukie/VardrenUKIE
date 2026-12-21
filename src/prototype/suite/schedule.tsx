@@ -20,7 +20,7 @@ import type { Go } from "./views";
 import { useNow } from "@/lib/use-now";
 
 // ---------------------------------------------------------------- shared types and helpers
-export type Shift = { id: string; reference: string; status: string; version: number; employeeId: string | null; siteId: string | null; date: string; start: string; end: string; kind: string; role?: string; post?: string | null; qualifications?: string[]; published: boolean; declinedBy?: string; declineReason?: string | null };
+export type Shift = { id: string; reference: string; status: string; version: number; employeeId: string | null; siteId: string | null; date: string; start: string; end: string; kind: string; role?: string; post?: string | null; qualifications?: string[]; claims?: { employeeId: string; at: string; warnings?: string[] }[]; published: boolean; declinedBy?: string; declineReason?: string | null };
 type Rule = { id: string; siteId: string | null; days?: string[]; start: string; end: string; headcount: number; description: string; qualifications?: string[] };
 export type RosterData = {
   from: string; to: string; shifts: Shift[]; employees: EmployeeLite[]; coverage: Rule[]; sites: { id: string; name: string }[]; canManage: boolean;
@@ -364,6 +364,7 @@ export function OpenShifts() {
               <li key={shift.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface-raised p-3 shadow-xs">
                 <span className="grid h-11 min-w-24 place-items-center rounded-2xl bg-critical-subtle px-3 text-sm font-semibold tabular-nums text-critical-text">{shift.start}–{shift.end}</span>
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{[siteName(shift.siteId), shift.post].filter(Boolean).join(" · ") || "Shift"}</p><p className="truncate text-xs text-fg-muted">{[shift.kind, shift.qualifications?.length ? `needs ${shift.qualifications.join(", ")}` : null, !shift.published ? "draft" : null, shift.declinedBy ? `declined by ${nameOf(shift.declinedBy)}` : null].filter(Boolean).join(" · ")}</p></div>
+                {!!shift.claims?.length && <span className="rounded-full bg-primary-subtle px-3 py-1 text-xs font-semibold" title={shift.claims.map((claim) => nameOf(claim.employeeId)).filter(Boolean).join(", ")}>{shift.claims.length} claim{shift.claims.length === 1 ? "" : "s"}: {shift.claims.map((claim) => nameOf(claim.employeeId)).filter(Boolean).join(", ")}</span>}
                 {data?.canManage && <Button size="sm" onClick={() => setPick(shift)}><UserCheck /> Find cover</Button>}
               </li>))}</ul>
           </section>))}</div>}

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Check, UserRound } from "lucide-react";
 import { ArrowChip, ButtonLink, Container, Eyebrow, Section, SectionIntro } from "@/components/marketing/ui";
 import { CtaBand, PageHero } from "@/components/marketing/sections";
-import { groupMeta, moduleBySlug, modules, tintClass } from "@/components/marketing/modules";
+import { currentModuleSlug, groupMeta, moduleBySlug, modules, tintClass } from "@/components/marketing/modules";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -15,16 +15,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const m = moduleBySlug((await params).slug);
   if (!m) return {};
   return {
-    title: `${m.name} software for security companies`,
+    title: { absolute: m.slug === "theo" ? `${m.name}: ${m.purpose} · Vardren` : `${m.name}: ${m.purpose} for security companies` },
     description: `${m.summary} ${m.intro.split(". ")[0]}.`,
     alternates: { canonical: `/modules/${m.slug}` },
-    openGraph: { title: `${m.name} · Vardren`, description: m.summary, url: `/modules/${m.slug}` },
+    openGraph: { title: m.slug === "theo" ? `${m.name} · Vardren` : m.name, description: m.summary, url: `/modules/${m.slug}` },
   };
 }
 
 export default async function ModulePage({ params }: { params: Promise<{ slug: string }> }) {
-  const m = moduleBySlug((await params).slug);
-  if (!m) notFound();
+  const { slug } = await params;
+  const m = moduleBySlug(slug);
+  if (!m) {
+    const current = currentModuleSlug(slug);
+    if (current) redirect(`/modules/${current}`);
+    notFound();
+  }
   const index = modules.indexOf(m);
   const next = modules[(index + 1) % modules.length];
   const related = m.connects.map(moduleBySlug).filter((r) => r !== undefined);
@@ -49,11 +54,12 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
             <div className="flex items-center gap-4">
               <span className="flex size-14 items-center justify-center rounded-full bg-(--mk-ink) text-white"><Icon className="size-6" aria-hidden /></span>
               <div>
-                <p className="text-sm text-(--mk-ink-soft)">Vardren</p>
+                <p className="text-sm text-(--mk-ink-soft)">{m.purpose}</p>
                 <p className="font-brand text-2xl font-semibold tracking-tight text-(--mk-ink)">{m.name}</p>
               </div>
             </div>
-            <h2 id="inside-title" className="mt-10 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-4xl">What’s inside</h2>
+            <h2 id="inside-title" className="mt-10 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-4xl">{m.status ? "Planned capabilities" : "What’s inside"}</h2>
+            {m.status && <p className="mt-3 rounded-2xl bg-white/75 p-4 text-[15px] leading-snug text-(--mk-ink)">In development. {m.name} is not yet available to customers, and these capabilities may change before release.</p>}
             <ul className="mt-6 grid gap-2 sm:grid-cols-2">
               {m.features.map((f) => (
                 <li key={f} className="flex items-start gap-3 rounded-2xl bg-white/75 p-4 text-[15px] leading-snug text-(--mk-ink)">

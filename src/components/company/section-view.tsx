@@ -9,6 +9,7 @@ import { ExportLayouts } from "@/prototype/suite/export-layouts";
 import { PayRuns, PayrollSettings } from "@/prototype/suite/pay-runs";
 import { ComplianceMatrix, Employees, LabourCosts, MyProfile, PayrollReview, Pipeline, Sites, Tiles, Timesheets, type Go } from "@/prototype/suite/views";
 import { OpenShifts, Schedule, SitesAndCover } from "@/prototype/suite/schedule";
+import { ClaimShifts } from "@/prototype/suite/claim-shifts";
 import { TodayBoard } from "@/prototype/suite/today";
 import { MyCalendar } from "@/prototype/suite/calendar";
 import { Applications } from "@/prototype/suite/applications";
@@ -48,6 +49,7 @@ function ViewSwitch({ app, view, title, inApp, overview }: { app: App; view: str
     case "today": return <TodayBoard />;
     case "cover": return <SitesAndCover go={inApp} />;
     case "my-calendar": return <MyCalendar />;
+    case "claim-shifts": return <ClaimShifts />;
     case "compliance-matrix": return <ComplianceMatrix />;
     case "compliance-audit": return <ComplianceMatrix gapsOnly title="Audit preparation: gaps and expiries" />;
     case "pipeline": return <Pipeline />;

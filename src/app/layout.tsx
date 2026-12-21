@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import "@fontsource-variable/geist";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
 import "@fontsource-variable/geist-mono";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -16,8 +17,8 @@ export const metadata: Metadata = {
   applicationName: "Vardren",
   appleWebApp: { capable: true, title: "Vardren", statusBarStyle: "black-translucent" },
   icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }], apple: "/icons/apple-touch-icon.png" },
-  description: "Vardren Technologies. Your workforce. Your operations. One platform. Security workforce and operations management for security providers and in-house security teams across the UK.",
-  openGraph: { siteName: "Vardren", type: "website", locale: "en_GB", title: "Vardren · Your workforce. Your operations. One platform.", description: "Rostering, HR, time and attendance, compliance, security operations, command and control and client reporting in one platform." },
+  description: "Vardren Technologies. The complete workforce and operations platform for security companies. Built from frontline experience.",
+  openGraph: { siteName: "Vardren", type: "website", locale: "en_GB", title: "Vardren · Built from frontline experience.", description: "One connected platform for security workforces, frontline operations, communications, HR and compliance." },
 };
 
 export const viewport: Viewport = {

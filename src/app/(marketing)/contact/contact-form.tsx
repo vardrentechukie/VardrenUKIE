@@ -88,7 +88,7 @@ export function ContactForm() {
       </div>
 
       <fieldset>
-        <legend className={label}>Modules you are interested in <span className="font-normal text-(--mk-subtle)">(optional)</span></legend>
+        <legend className={label}>Products you are interested in <span className="font-normal text-(--mk-subtle)">(optional)</span></legend>
         <div className="mt-3 flex flex-wrap gap-2">
           {modules.map((m) => {
             const on = selected.includes(m.slug);
@@ -111,7 +111,7 @@ export function ContactForm() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-(--mk-subtle) sm:max-w-xs">We only use these details to respond to your request.</p>
         <button type="submit" disabled={state === "sending"} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-(--mk-ink) px-7 text-[15px] font-medium text-white shadow-[0_12px_30px_-12px_rgba(25,25,29,0.6)] transition-colors hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--mk-signal) disabled:opacity-60">
-          {state === "sending" && <Loader2 className="size-4 animate-spin" aria-hidden />}{state === "sending" ? "Sending…" : "Book my demo"}
+          {state === "sending" && <Loader2 className="size-4 animate-spin" aria-hidden />}{state === "sending" ? "Sending…" : "Request my demo"}
         </button>
       </div>
     </form>

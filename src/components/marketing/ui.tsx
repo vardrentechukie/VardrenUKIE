@@ -27,9 +27,9 @@ export function Heading({ children, tone = "light", as: Tag = "h2", className }:
   );
 }
 
-/** A word or phrase set in an Electric Yellow pill with black lettering inside a heading. */
-export function Highlight({ children, tone = "light" }: { children: ReactNode; tone?: Tone }) {
-  return <span className={cn("rounded-[0.32em] px-[0.2em] [-webkit-box-decoration-break:clone] [box-decoration-break:clone]", tone === "dark" ? "bg-(--mk-yellow) text-black" : "bg-(--mk-yellow) text-black")}>{children}</span>;
+/** A word or phrase inside a heading. Plain lettering, no background: Kyle asked for the yellow text backgrounds to go. */
+export function Highlight({ children }: { children: ReactNode; tone?: Tone }) {
+  return <span>{children}</span>;
 }
 
 export function Lead({ children, tone = "light", className }: { children: ReactNode; tone?: Tone; className?: string }) {
