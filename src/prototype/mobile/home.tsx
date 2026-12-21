@@ -2,6 +2,7 @@
 import * as React from "react";
 import { AlertTriangle, MessagesSquare, NotebookPen, Radar, ChevronRight, Pencil, Clock3, LayoutGrid, Check, Search as SearchIcon, History, X, FileLock2, Building2, ShieldCheck, Smartphone, LogOut, Lock, Wifi, WifiOff, RefreshCw, AlertCircle, UserRound, GitMerge, FolderOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { tintClass } from "@/lib/tint";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
@@ -143,18 +144,20 @@ function DutyToggle() {
   );
 }
 
+const tints = ["lavender", "peach", "mint", "sky", "blush", "amber"] as const;
+
 export function AppTiles({ ids, editing, onToggle }: { ids: string[]; editing?: boolean; onToggle?: (id: string) => void }) {
   const s = useVardren();
   const counts: Record<string, number> = { tasks: s.tasks.filter((t) => !t.done).length, briefings: s.briefings.filter((b) => !b.read).length, intel: 1, comms: 3, medical: s.medical.filter((m) => m.status === "awaiting").length };
   return (
-    <ul className="grid grid-cols-4 gap-px overflow-hidden rounded-lg border border-border bg-border">
-      {ids.map((id) => {
+    <ul className="grid grid-cols-4 gap-2">
+      {ids.map((id, index) => {
         const app = catalogue.find((a) => a.id === id)!;
         const n = counts[id];
         return (
-          <li key={id} className="bg-surface">
-            <button onClick={() => (editing ? onToggle?.(id) : s.openApp(app))} className="relative flex aspect-square w-full flex-col items-center justify-center gap-1.5 px-1 hover:bg-surface-hover active:bg-primary-subtle">
-              <app.Icon className={cn("size-6", app.id === "officer-safety" ? "text-critical-text" : "text-brand dark:text-light-blue")} strokeWidth={1.75} aria-hidden />
+          <li key={id}>
+            <button onClick={() => (editing ? onToggle?.(id) : s.openApp(app))} className={cn("relative flex aspect-square w-full flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-black active:opacity-80", app.id === "officer-safety" ? "bg-critical-subtle text-critical-text" : tintClass[tints[index % tints.length]])}>
+              <app.Icon className="size-6" strokeWidth={1.75} aria-hidden />
               <span className="line-clamp-2 text-center text-2xs font-medium leading-tight">{app.short ?? app.name}</span>
               {app.confidential && <FileLock2 className="absolute left-1.5 top-1.5 size-3 text-fg-muted" aria-label="Confidential" />}
               {!editing && n ? <span className="absolute right-1.5 top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-sm bg-primary px-1 text-[10px] font-bold text-white tabular">{n}</span> : null}
@@ -187,14 +190,14 @@ export function Launcher() {
           return (
             <section key={g} className="grid gap-2">
               <SectionTitle>{groupNames[g]}</SectionTitle>
-              <ul className="grid grid-cols-4 gap-px overflow-hidden rounded-lg border border-border bg-border">
-                {apps.map((app) => {
+              <ul className="grid grid-cols-4 gap-2">
+                {apps.map((app, index) => {
                   const fav = s.favs.includes(app.id);
                   return (
-                    <li key={app.id} className="bg-surface">
+                    <li key={app.id}>
                       <button data-app={app.id} onClick={() => (edit ? toggleFav(app.id) : s.openApp(app))} aria-pressed={edit ? fav : undefined}
-                        className={cn("relative flex aspect-square w-full flex-col items-center justify-center gap-1.5 px-1 hover:bg-surface-hover", edit && fav && "bg-primary-subtle")}>
-                        <app.Icon className="size-6 text-brand dark:text-light-blue" strokeWidth={1.75} aria-hidden />
+                        className={cn("relative flex aspect-square w-full flex-col items-center justify-center gap-1.5 rounded-2xl px-1 active:opacity-80", tintClass[tints[index % tints.length]], edit && fav && "ring-2 ring-black dark:ring-white")}>
+                        <app.Icon className="size-6" strokeWidth={1.75} aria-hidden />
                         <span className="line-clamp-2 text-center text-2xs font-medium leading-tight">{app.short ?? app.name}</span>
                         {app.confidential && <FileLock2 className="absolute left-1.5 top-1.5 size-3 text-fg-muted" />}
                         {edit && fav && <span className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-primary text-white"><Check className="size-3" /></span>}
