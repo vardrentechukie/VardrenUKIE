@@ -191,3 +191,12 @@ Desktop Today is a new layout: a large Electric Yellow hero (greeting, one-line 
 
 ## Sign-in panel logo (claude/auth-big-logo)
 The small white wordmark chip on the yellow panel is gone. The top-left corner of the panel is cut out in white with curved inner corners and holds the large logo (52px high).
+
+## Secure sign-in (claude/auth-secure-redesign, stacked on claude/auth-big-logo)
+Visual: no filled boxes or pills behind text on the yellow panel (plain-text assurances separated by rules), outlined icon, secure-access card around the form.
+Behaviour (no database changes, existing MFA, rate limits and 8-hour sessions unchanged):
+- Breached-password check on sign-up, change and reset (Have I Been Pwned range API, hash prefix only, skipped if unreachable; `PASSWORD_BREACH_CHECK=off` disables).
+- New-device email alert using the existing `newDevice` template, when a sign-in comes from a browser and system not seen in the account's earlier sessions (needs RESEND_API_KEY and EMAIL_FROM).
+- Idle sign-out after 30 minutes with a two-minute warning, shared across tabs; the control room (command) is exempt. Login explains why with `?reason=idle`.
+- Account security lists where the account is signed in and can end any session.
+- Clearer message when sign-in is rate limited.

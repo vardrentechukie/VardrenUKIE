@@ -6,6 +6,50 @@ import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
 import { services } from "@/services";
+import { describeDevice } from "@/lib/local-auth/device";
+
+type DeviceSession = { token: string; userAgent?: string | null; ipAddress?: string | null; createdAt: string | Date };
+
+/** Where this account is signed in, with a way to end any session. Shows the browser and system, the network address and when it started. */
+function SignedInDevices({ currentToken }: { currentToken?: string }) {
+  const [rows, setRows] = React.useState<DeviceSession[] | null>(null);
+  const [failed, setFailed] = React.useState(false);
+  const [ending, setEnding] = React.useState("");
+  const load = React.useCallback(async () => {
+    const { data, error } = await authClient.listSessions();
+    if (error) { setFailed(true); return; }
+    setFailed(false);
+    setRows((data as DeviceSession[]).slice().sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)));
+  }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loads the list once when the panel opens
+  React.useEffect(() => { void load(); }, [load]);
+  const end = async (token: string) => {
+    setEnding(token);
+    const { error } = await authClient.revokeSession({ token });
+    setEnding("");
+    if (error) { toast({ tone: "critical", title: "Session not ended", description: error.message }); return; }
+    toast({ title: "Session ended" });
+    await load();
+  };
+  return (
+    <div className="grid gap-2">
+      <h3 className="text-sm font-semibold">Where you are signed in</h3>
+      {failed ? <p role="alert" className="text-sm text-critical-text">Your sessions could not be loaded.</p> : !rows ? <p className="text-sm text-fg-muted">Loading…</p> : (
+        <ul className="grid gap-2">{rows.map((row) => {
+          const here = row.token === currentToken;
+          return (
+            <li key={row.token} className="flex items-center gap-3 rounded-2xl bg-surface-sunken/60 p-3">
+              <span className="grid min-w-0 flex-1 gap-0.5">
+                <span className="text-sm font-medium">{describeDevice(row.userAgent)}{here ? " (this device)" : ""}</span>
+                <span className="text-xs text-fg-muted">{row.ipAddress ? `${row.ipAddress} · ` : ""}Signed in {new Date(row.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</span>
+              </span>
+              {!here && <Button size="sm" variant="secondary" loading={ending === row.token} onClick={() => void end(row.token)}>Sign out</Button>}
+            </li>
+          );
+        })}</ul>)}
+    </div>
+  );
+}
 
 export function AccountSecurity() {
   const {data:session,refetch}=authClient.useSession();
@@ -72,6 +116,7 @@ export function AccountSecurity() {
       {recoveryCodes.map((value)=><code key={value} className="font-mono text-xs">{value}</code>)}
       <Button size="sm" variant="secondary" onClick={()=>setRecoveryCodes([])}>I have saved these codes</Button>
     </div>}
+    <SignedInDevices currentToken={session?.session.token} />
     <Button variant="secondary" disabled={busy} onClick={()=>run(async()=>{
       const {error}=await authClient.revokeOtherSessions();
       if(error)throw new Error(error.message);

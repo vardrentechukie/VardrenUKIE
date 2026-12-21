@@ -7,6 +7,8 @@ import { trustedClientIpHeaders } from "./client-ip.ts";
 import { describeAuthFailure } from "./diagnose.ts";
 import { trustedOrigins } from "./origins.ts";
 import { signupReservedForPlatform } from "./platform-admins.ts";
+import { breachCheckEnabled, breachCheckedPaths, isBreachedPassword } from "./breached-passwords.ts";
+import { describeDevice, isNewDevice } from "./device.ts";
 
 /**
  * Thin async wrapper around the Postgres pool so server code can run the same
@@ -107,6 +109,23 @@ export async function createLocalAuth(connectionString: string, secret: string, 
     },
     plugins: [twoFactor({ issuer: "Vardren" })],
     databaseHooks: {
+      session: { create: { async after(session) {
+        // Tell the person when their account is signed in to from a browser and system they have not used before. Never blocks or fails the sign-in.
+        void (async () => {
+          try {
+            const userId = String(session.userId);
+            const [{ rows: earlier }, { rows: people }] = await Promise.all([
+              pool.query("SELECT \"userAgent\" FROM \"session\" WHERE \"userId\"=$1 AND id<>$2 ORDER BY \"createdAt\" DESC LIMIT 50", [userId, String(session.id)]),
+              pool.query("SELECT email, name FROM \"user\" WHERE id=$1", [userId]),
+            ]);
+            const person = people[0];
+            const agent = (session.userAgent as string | null | undefined) ?? null;
+            if (!person?.email || !isNewDevice(earlier.map((row) => row.userAgent as string | null), agent)) return;
+            const { sendTemplate, appOrigin } = await import("@/server/email");
+            await sendTemplate(String(person.email), "newDevice", { name: person.name as string | null, device: describeDevice(agent), when: Date.now(), url: `${appOrigin() ?? ""}/login` }, "Vardren");
+          } catch (error) { console.warn(`[auth] New sign-in alert not sent: ${error instanceof Error ? error.message : "unknown error"}`); }
+        })();
+      } } },
       user: { create: { async before(user) {
         // Sign-up does not prove the person owns the address, so a platform administrator's email can never be claimed by a new account.
         if (signupReservedForPlatform(String(user.email ?? ""))) throw new APIError("FORBIDDEN", { message: "This email address cannot be used to create an account." });
@@ -114,6 +133,11 @@ export async function createLocalAuth(connectionString: string, secret: string, 
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if ((breachCheckedPaths as readonly string[]).includes(ctx.path) && breachCheckEnabled()) {
+          const body = (ctx.body ?? {}) as { password?: unknown; newPassword?: unknown };
+          const chosen = typeof body.newPassword === "string" ? body.newPassword : typeof body.password === "string" ? body.password : "";
+          if (chosen && await isBreachedPassword(chosen)) throw new APIError("BAD_REQUEST", { message: "That password has appeared in a public data breach. Choose a different one that you do not use anywhere else." });
+        }
         if (ctx.path !== "/change-password") return;
         // Someone on a temporary password from HR changes it through Vardren's own step, which also checks the expiry.
         const session = await getSessionFromCtx(ctx);

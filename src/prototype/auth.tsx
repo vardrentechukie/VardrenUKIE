@@ -48,6 +48,14 @@ export function AuthFlow() {
   const [passwordAgain, setPasswordAgain] = React.useState("");
   const [codeEdited, setCodeEdited] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
+  // Why the person is back at sign-in, when they were sent here (for example after being idle).
+  const [leftBecause, setLeftBecause] = React.useState<{ title: string; body: string } | null>(null);
+  React.useEffect(() => {
+    const reason = new URLSearchParams(window.location.search).get("reason");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the address once after the page loads
+    if (reason === "idle") setLeftBecause({ title: "You were signed out", body: "You were inactive for a while, so Vardren signed you out to protect your account. Sign in again to carry on." });
+    else if (reason === "session") setLeftBecause({ title: "Your session ended", body: "Your sign-in has expired. Sign in again to carry on." });
+  }, []);
   const [recovered, setRecovered] = React.useState(false);
   const [codesSaved, setCodesSaved] = React.useState(false);
   const [codesCopied, setCodesCopied] = React.useState(false);
@@ -253,6 +261,7 @@ export function AuthFlow() {
           {step === "email" && <StepPanel key="email" onSubmit={continueWithEmail}>
             {dataSource === "mock" && <Back onClick={() => setStep("org")} />}
             <Head Icon={KeyRound} eyebrow="Welcome back" title="Sign in to your workspace" highlight="workspace" body={dataSource === "api" ? "Enter the email address for your organisation account." : D.ORG.name} />
+            {leftBecause && <Notice tone="info" title={leftBecause.title}>{leftBecause.body}</Notice>}
             {dataSource === "mock" && <><Button type="button" variant="secondary" size="lg" block onClick={() => wait("mfa")}><span className="grid size-5 place-items-center rounded-sm bg-[#2563EB] text-2xs font-bold text-white">M</span> Continue with Microsoft</Button>
             <div className="flex items-center gap-3 text-xs text-fg-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div></>}
             <Field label="Work email" htmlFor="signin-email" required error={err ?? undefined}><Input id="signin-email" className={field} type="email" inputMode="email" autoFocus value={id} onChange={(e) => { setId(e.target.value); setErr(null); }} autoComplete="username" placeholder="name@organisation.com" aria-invalid={!!err} /></Field>

@@ -87,6 +87,7 @@ async function finishSignIn(email: string, organizationId?: string): Promise<Wor
 
 /** Better Auth returns no message when the server itself fails; say so plainly instead of a bare "failed". */
 const authErrorMessage = (error: { message?: string; status?: number }, fallback: string) =>
+  error.status === 429 ? "Too many attempts. For your security, wait a minute before trying again." :
   error.message || (error.status && error.status >= 500 ? `${fallback} The server could not complete the request (error ${error.status}). Please try again shortly; if it keeps happening, your administrator can check the server logs.` : fallback);
 
 export const apiServices: VardrenServices = {

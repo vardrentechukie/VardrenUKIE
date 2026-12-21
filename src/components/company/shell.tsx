@@ -25,6 +25,7 @@ import { CompanyProvider, useCompany } from "./context";
 import { MenuSheet, MobileBar, NewSheet, SectionNav, Sidebar, sidebarLabel } from "./navigation";
 import { quickFor } from "./quick-actions";
 import { CompanySearch } from "./search";
+import { useIdleSignOut } from "@/lib/use-idle-signout";
 import { AnnouncementBanners } from "./announcements";
 
 /** The company workspace frame. The server has already authenticated the person and chosen their organisation; this renders what they may open. */
@@ -70,6 +71,12 @@ function Frame({ children }: { children: React.ReactNode }) {
     bootstrapped.current = true;
     void import("@/prototype/suite/client").then(({ suite }) => suite("suite.bootstrap")).then(() => router.refresh()).catch(() => undefined);
   }, [data.employee, router]);
+  // Sign out after 30 quiet minutes, with a warning two minutes before. The control room board is watched rather than touched, so it is exempt.
+  useIdleSignOut({
+    enabled: app?.id !== "command",
+    onWarn: (seconds) => toast({ title: "Still there?", description: `You will be signed out in about ${Math.ceil(seconds / 60)} minute${seconds > 60 ? "s" : ""} unless you use Vardren.` }),
+    onExpire: () => { void s.flushWrites().catch(() => undefined).then(() => services.session.signOut()).catch(() => undefined).finally(() => window.location.assign("/login?reason=idle")); },
+  });
   const leave = () => { void s.flushWrites().catch(() => undefined).then(() => services.session.signOut()).catch(() => undefined).finally(() => window.location.assign("/login")); };
   const theoContext = app ? `${sidebarLabel(app)}${item ? ` · ${item.label}` : ""}` : "Today";
   return (
