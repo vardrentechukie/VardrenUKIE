@@ -185,3 +185,6 @@ Kyle asked for new layouts and page structures, not a recolour. Reference: the d
 The application grid on the officer phone home and in the app drawer is now rounded pastel tiles (rotating tints, black text) instead of a ruled grid. Selected-in-edit state uses a ring, not colour alone.
 ## Roster rebuild (claude/rebuild-roster)
 Schedule board restyled to the new frame: white rounded board, black day pill for today with weekday over date, officer and post rows as soft rounded cards with larger avatars, pastel shift chips, outlined week navigation, pill view switch. Behaviour is unchanged.
+
+## Today rebuilt (claude/redesign-today)
+Desktop Today is a new layout: a large Electric Yellow hero (greeting, one-line summary of decisions and who is off, black "Review decisions" plus shortcut pills), Who is off beside it, a row of pastel stat cards, then Needs you as soft rows and Coming up as dated cards with Onboarding. The phone Today is unchanged.
