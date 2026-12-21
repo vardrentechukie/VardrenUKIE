@@ -27,6 +27,7 @@ Use Node.js 24. Configure these variables in the Railway service’s **Variables
 | `VAPID_PRIVATE_KEY` | Optional server-only private key for browser push. Keep the existing key pair if push is already in use. |
 | `VAPID_SUBJECT` | Optional contact URI for push, such as `mailto:support@example.com`. |
 | `RESEND_API_KEY` | Optional. Sends invitation and witness approval emails through Resend. Without it, staff copy and share the private link. |
+| `DEMO_NOTIFY_EMAILS` | Who is emailed for each website contact or demo request. Falls back to `PLATFORM_ADMIN_EMAILS`. Requests are saved in `vardren_demo_requests` whether or not email is configured. |
 | `EMAIL_FROM` | Required with `RESEND_API_KEY`: a sender on a domain verified in Resend, for example `Vardren <no-reply@vardren.example.com>`. |
 | `EMAIL_REPLY_TO` | Optional reply-to address for those emails. |
 | `CRON_SECRET` | Optional secret (32+ characters) for `/api/cron/escalations`, a backup lone-worker sweep for an external scheduler. The app server already runs the sweep every minute. |

@@ -21,6 +21,7 @@ function useQueryModules() {
 
 export function ContactForm() {
   const [state, setState] = React.useState<"idle" | "sending" | "sent">("idle");
+  const [confirmed, setConfirmed] = React.useState(false);
   const [error, setError] = React.useState("");
   const fromQuery = useQueryModules();
   const [picked, setPicked] = React.useState<string[] | null>(null);
@@ -36,14 +37,16 @@ export function ContactForm() {
     setError("");
     const data = Object.fromEntries(new FormData(event.currentTarget).entries());
     delete data.interest;
+    const reason = new URLSearchParams(window.location.search).get("reason");
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, size: data.size || undefined, country: data.country || undefined, interests: selected }),
+        body: JSON.stringify({ ...data, size: data.size || undefined, country: data.country || undefined, interests: selected, reason: reason === "demo" || reason === "sales" || reason === "support" ? reason : undefined }),
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.error ?? "We could not send your request. Please try again.");
+      setConfirmed(body.confirmed === true);
       setState("sent");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "We could not send your request. Please try again.");
@@ -56,7 +59,7 @@ export function ContactForm() {
       <div role="status" className="mk-glass rounded-[32px] p-10 text-center">
         <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-(--mk-ink) text-white"><CheckCircle2 className="size-6" aria-hidden /></span>
         <h2 className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink)">Thank you</h2>
-        <p className="mx-auto mt-3 max-w-sm text-lg leading-relaxed">We have your request and will be in touch to arrange your demo. A confirmation is on its way to your inbox.</p>
+        <p className="mx-auto mt-3 max-w-sm text-lg leading-relaxed">We have your request and will be in touch to arrange your demo.{confirmed ? " A confirmation is on its way to your inbox." : ""}</p>
       </div>
     );
   }
