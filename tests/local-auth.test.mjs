@@ -41,8 +41,10 @@ async function fixture() {
   const call = (path, body, cookie = "", origin = "http://localhost:3017") => instance.auth.handler(new Request("http://localhost:3017/api/auth" + path, {
     method: "POST", headers: { "Content-Type": "application/json", Origin: origin, Cookie: cookie }, body: JSON.stringify(body),
   }));
+  // Public sign-up over HTTP is closed. Fixtures create accounts the way Vardren's own invitation step does: by calling the API from the server.
+  const signUp = (body) => instance.auth.api.signUpEmail({ body, asResponse: true });
   const close = async () => { await instance.database.run('DELETE FROM "user" WHERE email LIKE ?', ["%@example.invalid"]); };
-  return { ...instance, call, close };
+  return { ...instance, call, signUp, close };
 }
 const cookies = (response) => response.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
 const session = (auth, cookie) => auth.api.getSession({ headers:new Headers({ Cookie:cookie }) });
@@ -50,7 +52,7 @@ const session = (auth, cookie) => auth.api.getSession({ headers:new Headers({ Co
 test("local passwords are hashed; cookies and session revocation are enforced", { skip }, async () => {
   const f = await fixture();
   try {
-    const signup = await f.call("/sign-up/email", { name:"Security Fixture",email:"local-auth@example.invalid",password });
+    const signup = await f.signUp({ name:"Security Fixture",email:"local-auth@example.invalid",password });
     assert.equal(signup.status,200);
     const cookie = cookies(signup);
     assert.match(signup.headers.getSetCookie().join(" "), /HttpOnly/i);
@@ -71,9 +73,9 @@ test("local passwords are hashed; cookies and session revocation are enforced", 
 test("weak passwords and repeated password guesses are rejected", { skip }, async () => {
   const f = await fixture();
   try {
-    const weak = await f.call("/sign-up/email",{name:"Fixture",email:"weak@example.invalid",password:"short"});
+    const weak = await f.signUp({name:"Fixture",email:"weak@example.invalid",password:"short"});
     assert.equal(weak.status,400);
-    await f.call("/sign-up/email",{name:"Fixture",email:"limits@example.invalid",password});
+    await f.signUp({name:"Fixture",email:"limits@example.invalid",password});
     let response;
     for (let attempt=0;attempt<6;attempt++) response=await f.call("/sign-in/email",{email:"limits@example.invalid",password:"incorrect-password-value"});
     assert.equal(response.status,429);
@@ -96,7 +98,7 @@ function totp(uri) {
 test("an enrolled authenticator is required before a session is issued", { skip }, async () => {
   const f=await fixture();
   try {
-    const signup=await f.call("/sign-up/email",{name:"MFA Fixture",email:"mfa@example.invalid",password});
+    const signup=await f.signUp({name:"MFA Fixture",email:"mfa@example.invalid",password});
     const cookie=cookies(signup);
     const enrollment=await f.call("/two-factor/enable",{password},cookie);
     assert.equal(enrollment.status,200);
@@ -119,7 +121,7 @@ test("a platform administrator's email cannot be claimed by signing up", { skip 
   process.env.PLATFORM_ADMIN_EMAILS = "console-owner@example.invalid";
   const f = await fixture();
   try {
-    const signup = await f.call("/sign-up/email", { name: "Impostor", email: "console-owner@example.invalid", password });
+    const signup = await f.signUp({ name: "Impostor", email: "console-owner@example.invalid", password });
     assert.equal(signup.status, 403);
     assert.equal(await f.database.get('SELECT 1 AS x FROM "user" WHERE email=?', ["console-owner@example.invalid"]), undefined);
   } finally { if (previous === undefined) delete process.env.PLATFORM_ADMIN_EMAILS; else process.env.PLATFORM_ADMIN_EMAILS = previous; await f.close(); }
@@ -128,7 +130,7 @@ test("a platform administrator's email cannot be claimed by signing up", { skip 
 test("someone on a temporary password cannot bypass Vardren's change step through Better Auth", { skip }, async () => {
   const f = await fixture();
   try {
-    const signup = await f.call("/sign-up/email", { name: "Temp Fixture", email: "temp@example.invalid", password });
+    const signup = await f.signUp({ name: "Temp Fixture", email: "temp@example.invalid", password });
     const cookie = cookies(signup);
     const user = await f.database.get('SELECT id::text AS id FROM "user" WHERE email=?', ["temp@example.invalid"]);
     await f.database.run("INSERT INTO vardren_temp_passwords(user_id,organization_id,issued_by,issued_at,expires_at) VALUES(?,?,?,?,?)", [user.id, "org", "hr", Date.now(), Date.now() + 3_600_000]);
@@ -137,5 +139,19 @@ test("someone on a temporary password cannot bypass Vardren's change step throug
     await f.database.run("DELETE FROM vardren_temp_passwords WHERE user_id=?", [user.id]);
     const allowed = await f.call("/change-password", { currentPassword: password, newPassword: password + "-new" }, cookie);
     assert.equal(allowed.status, 200);
+  } finally { await f.close(); }
+});
+
+test("public sign-up over HTTP is refused, whatever the address, and creates nothing", { skip }, async () => {
+  const f = await fixture();
+  try {
+    for (const path of ["/sign-up/email", "/Sign-Up/Email", "/sign-up/email/"]) {
+      const response = await f.call(path, { name: "Visitor", email: "visitor@example.invalid", password });
+      // The canonical path is refused by name (403). Odd spellings do not match any Better Auth route at all (404); the website route refuses those too. Either way nothing is created.
+      assert.ok(path === "/sign-up/email" ? response.status === 403 : [403, 404].includes(response.status), `${path}: ${response.status}`);
+      assert.equal(await f.database.get('SELECT 1 AS x FROM "user" WHERE email=?', ["visitor@example.invalid"]), undefined, path);
+    }
+    // The server's own call, used after an invitation has been checked, still works.
+    assert.equal((await f.signUp({ name: "Invited", email: "invited@example.invalid", password })).status, 200);
   } finally { await f.close(); }
 });
