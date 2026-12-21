@@ -4,7 +4,7 @@ import { Eyebrow, Heading, Highlight, Lead } from "@/components/marketing/ui";
 import { ContactForm } from "./contact-form";
 
 export const metadata: Metadata = {
-  title: "Book a demo",
+  title: "Request a demo",
   description: "Tell us about your security operation and we’ll show you how Vardren would work for your officers, supervisors, control room and clients.",
   alternates: { canonical: "/contact" },
 };
@@ -21,7 +21,7 @@ export default function ContactPage() {
       <div aria-hidden className="mk-grid pointer-events-none absolute inset-0" />
       <div className="relative mx-auto grid w-full max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <div className="mk-rise">
-          <Eyebrow>Book a demo</Eyebrow>
+          <Eyebrow>Request a demo</Eyebrow>
           <Heading as="h1" className="mt-6 lg:text-[4.25rem]"><span id="contact-title">Let’s talk about <Highlight>your operation.</Highlight></span></Heading>
           <Lead className="mt-6">Tell us a little about your company and what you’d like to improve. We’ll be in touch to arrange a walkthrough.</Lead>
           <ul className="mt-10 grid gap-3">

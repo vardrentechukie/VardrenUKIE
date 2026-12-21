@@ -9,7 +9,15 @@
 export const brand = {
   name: "Vardren",
   company: "Vardren Technologies",
-  tagline: "Your workforce. Your operations. One platform.",
+  /** Primary tagline. */
+  tagline: "Built from frontline experience.",
+  /** Product positioning. */
+  positioning: "The complete workforce and operations platform for security companies.",
+  /** Short descriptor used beside the wordmark and in metadata. */
+  descriptor: "Workforce and operations management for security companies.",
+  promise: "Less administration. Better-connected teams. More time for security.",
+  /** Development began in 2026. This is not an incorporation date. */
+  developmentStarted: 2026,
   assistant: "Theo",
   domain: "vardren.co.uk",
   locale: "en-GB",
@@ -41,4 +49,4 @@ export const brand = {
 
 export type Brand = typeof brand;
 /** Headline used for the browser title and the OpenGraph card. */
-export const brandTitle = `${brand.name} · ${brand.tagline}`;
+export const brandTitle = `${brand.name} · ${brand.descriptor}`;

@@ -38,7 +38,7 @@ export function ModulePicker() {
       </div>
       <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-[24px] bg-(--mk-ink) p-5 text-white sm:flex-row sm:items-center sm:p-6">
         <p aria-live="polite" className="font-brand text-xl font-semibold tracking-tight">
-          {selected.length === 0 ? "Choose the modules you need." : `${selected.length} module${selected.length === 1 ? "" : "s"} selected.`}
+          {selected.length === 0 ? "Choose the products you need." : `${selected.length} product${selected.length === 1 ? "" : "s"} selected.`}
           <span className="mt-1 block font-sans text-sm font-normal text-white/60">{selected.length === 0 ? "Or just ask us for a quote for the full platform." : "We’ll send a quote for these, and you can change them at any time."}</span>
         </p>
         <Link href={href} className="group inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-medium text-(--mk-ink) hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">

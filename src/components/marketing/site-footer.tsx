@@ -4,9 +4,9 @@ import { Container } from "./ui";
 import { modules } from "./modules";
 
 const columns = [
-  { title: "Frontline", links: modules.filter((m) => m.group === "frontline").map((m) => [m.name, `/modules/${m.slug}`] as const) },
-  { title: "Workforce and business", links: modules.filter((m) => m.group !== "frontline").map((m) => [m.name, `/modules/${m.slug}`] as const) },
-  { title: "Company", links: [["Platform", "/platform"], ["Pricing", "/pricing"], ["Security", "/security"], ["Book a demo", "/contact"], ["Sign in", "/login"]] as const },
+  { title: "Operations and communications", links: modules.filter((m) => m.group === "frontline").map((m) => [m.name, `/modules/${m.slug}`] as const) },
+  { title: "People, clients and Theo", links: modules.filter((m) => m.group !== "frontline").map((m) => [m.name, `/modules/${m.slug}`] as const) },
+  { title: "Company", links: [["Platform", "/platform"], ["Our story", "/our-story"], ["Pricing", "/pricing"], ["Security", "/security"], ["Request a demo", "/contact"], ["Sign in", "/login"]] as const },
 ];
 
 export function SiteFooter() {
@@ -16,8 +16,8 @@ export function SiteFooter() {
         <Container className="grid gap-12 py-14 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="max-w-sm">
             <Wordmark tone="default" height={64} className="-ml-5" />
-            <p className="mt-5 font-brand text-2xl font-semibold tracking-tight text-(--mk-ink)">Your workforce. Your operations. One platform.</p>
-            <p className="mt-3 text-[15px] leading-relaxed">Security workforce and operations management for security providers and in-house security teams across the UK.</p>
+            <p className="mt-5 font-brand text-2xl font-semibold tracking-tight text-(--mk-ink)">Built from frontline experience.</p>
+            <p className="mt-3 text-[15px] leading-relaxed">Workforce and operations management for security companies, built for teams across the UK and Ireland.</p>
           </div>
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
@@ -31,7 +31,7 @@ export function SiteFooter() {
         <div className="border-t border-(--mk-line)">
           <Container className="flex flex-col gap-2 py-6 text-sm text-(--mk-subtle) sm:flex-row sm:justify-between">
             <p>© Vardren Technologies. All rights reserved.</p>
-            <p>Built for security operations in England, Scotland, Wales and Northern Ireland.</p>
+            <p>Vardren Technologies. Development began in 2026.</p>
           </Container>
         </div>
       </div>

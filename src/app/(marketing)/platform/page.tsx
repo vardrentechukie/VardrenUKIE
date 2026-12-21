@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Platform",
-  description: "One platform for officers, control rooms, managers and clients: the Vardren officer app, desktop workspace, administration and client portal, sharing one sign-in and one record.",
+  description: "One connected platform for officers, control rooms, managers and clients: the Vardren officer app, desktop workspace, administration and client portal, sharing one sign-in and one record.",
   alternates: { canonical: "/platform" },
 };
 
@@ -30,7 +30,7 @@ export default function PlatformPage() {
   return (
     <>
       <PageHero eyebrow={<Eyebrow>The platform</Eyebrow>} title={<>One platform for <Highlight>the whole operation.</Highlight></>} lead="Officers, control rooms, managers and clients each get a view built for their job. Underneath, they all read and write the same record.">
-        <div className="mt-10 flex flex-wrap gap-3"><ButtonLink href="/contact" arrow>Book a demo</ButtonLink><ButtonLink href="/modules" variant="secondaryLight">Browse the modules</ButtonLink></div>
+        <div className="mt-10 flex flex-wrap gap-3"><ButtonLink href="/contact" arrow>Request a demo</ButtonLink><ButtonLink href="/modules" variant="secondaryLight">See the products</ButtonLink></div>
       </PageHero>
 
       <Section labelledBy="surfaces-title">
@@ -52,7 +52,7 @@ export default function PlatformPage() {
       </Section>
 
       <Section labelledBy="principles-title" tone="ink" className="mx-3 rounded-[40px] sm:mx-5">
-        <SectionIntro tone="dark" id="principles-title" eyebrow="How it fits together" title="Built as one platform, not ten products." />
+        <SectionIntro tone="dark" id="principles-title" eyebrow="How it fits together" title="One platform, not a set of separate products." />
         <ul className="mt-14 grid gap-3 md:grid-cols-2">
           {principles.map(({ icon: Icon, title, body }) => (
             <li key={title} className="rounded-[28px] bg-white/[0.06] p-8 ring-1 ring-white/10">
@@ -65,7 +65,7 @@ export default function PlatformPage() {
       </Section>
 
       <Section labelledBy="modules-title">
-        <SectionIntro id="modules-title" eyebrow="Ten modules" title="Pick the modules you need." lead="Each module has its own page with what is inside and how it connects to the rest." />
+        <SectionIntro id="modules-title" eyebrow="Connected capabilities" title="Pick what you need." lead="Each product has its own page with what is inside and how it connects to the rest of Vardren." />
         <div className="mt-14"><ModuleGroups /></div>
       </Section>
 
@@ -74,7 +74,7 @@ export default function PlatformPage() {
           <div>
             <Eyebrow><Building2 className="size-3.5" aria-hidden />Getting started</Eyebrow>
             <h2 id="setup-title" className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-5xl">Set up in nine guided steps.</h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed">A guided set-up takes your company from registration details to your first sites, operating rules, modules and team, with SIA licensing and Approved Contractor Scheme details. You review everything before it goes live.</p>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed">A guided set-up takes your company from registration details to your first sites, operating rules, modules and team, with SIA licensing and Approved Contractor Scheme details for UK companies. You review everything before it goes live.</p>
           </div>
           <ol className="grid grid-cols-3 gap-2">
             {onboarding.map((step, i) => (
