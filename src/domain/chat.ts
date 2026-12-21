@@ -91,8 +91,10 @@ export const SEND_LIMIT_PER_MINUTE = 30;
  * Whether a push alert should reach a member, given their setting for the channel. Critical messages and broadcasts always get through.
  * Push is only attempted for urgent, critical, broadcast or mentioning messages, so "all" and "urgent" differ only for mentions.
  */
-export function pushWanted(setting: NotifySetting | null | undefined, message: { priority: string; kind: string; mentioned: boolean }): boolean {
+export function pushWanted(setting: NotifySetting | null | undefined, message: { priority: string; kind: string; mentioned: boolean }, mutedUntil?: string | null, now = Date.now()): boolean {
   if (message.priority === "critical" || message.kind === "broadcast" || message.kind === "alert") return true;
+  // A mute silences ordinary and urgent messages and mentions. Critical messages, alerts and broadcasts above always get through.
+  if (mutedUntil && Date.parse(mutedUntil) > now) return false;
   switch (setting ?? "all") {
     case "none": return false;
     case "urgent": return message.priority === "urgent";

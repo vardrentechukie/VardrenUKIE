@@ -3,9 +3,9 @@ import * as React from "react";
 import { ChatApp } from "./chat-app";
 
 /** Company messaging. */
-export function Messaging({ compact = false, className, initialId, initialIncident, onExit }: { compact?: boolean; className?: string; initialId?: string; initialIncident?: string; onExit?: () => void }) {
+export function Messaging({ compact = false, mobile = false, className, initialId, initialIncident, onExit }: { compact?: boolean; mobile?: boolean; className?: string; initialId?: string; initialIncident?: string; onExit?: () => void }) {
   void initialId;
-  return <ChatApp compact={compact} className={className} initialIncident={initialIncident} onExit={onExit} />;
+  return <ChatApp compact={compact} mobile={mobile} className={className} initialIncident={initialIncident} onExit={onExit} />;
 }
 
 const incidentKey = "vardren.chat.incident";

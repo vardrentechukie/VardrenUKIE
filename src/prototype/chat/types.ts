@@ -3,6 +3,11 @@ import type { Presented } from "@/domain/chat";
 export type ChatChannel = {
   id: string; kind: "direct" | "group" | "site" | "regional" | "announcement" | "incident" | "client"; name: string; access: string; siteId: string | null; incidentRef: string | null;
   restricted: boolean; canPost: boolean; lastSeq: number; readSeq: number; unread: number; legalHold: boolean; notify?: "all" | "mentions" | "urgent" | "none";
+  lastAt: string | null; pinned: boolean; archived: boolean; mutedUntil: string | null;
+};
+export type ChatDetails = {
+  channelId: string; memberTotal: number; members: { id: string; name: string }[]; audience: string;
+  files: { messageId: string; at: string; from: string; file: unknown }[]; pinned: ChatMessage[]; incidentRef: string | null; legalHold: boolean;
 };
 export type ChatMessage = Presented;
 export type Person = { id: string; name: string; role: string; siteIds: string[] };
