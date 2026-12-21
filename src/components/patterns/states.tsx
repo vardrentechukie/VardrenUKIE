@@ -7,7 +7,7 @@ function StateFrame({ icon: Icon, tone = "neutral", title, body, children, class
   icon: React.ElementType; tone?: "neutral" | "critical" | "warning"; title: string; body?: React.ReactNode; children?: React.ReactNode; className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center gap-3 rounded-lg border border-dashed border-border-strong bg-surface px-6 py-10 text-center", className)}>
+    <div className={cn("flex flex-col items-center gap-3 rounded-[28px] bg-surface-raised px-6 py-12 text-center", className)}>
       <span className={cn("grid size-11 place-items-center rounded-full", {
         neutral: "bg-neutral-subtle text-fg-secondary",
         critical: "bg-critical-subtle text-critical-text",

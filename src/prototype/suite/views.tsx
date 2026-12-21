@@ -40,7 +40,7 @@ export function Tiles({ sources, title, sub }: { sources: { id: string; go: Go }
     <Page title={title} sub={sub}>
       {error ? <EmptyState title="The overview could not be loaded" body={error} /> : loading && !data ? <FiguresSkeleton count={6} /> : !tiles.length ? <EmptyState title="Nothing to summarise yet" body="Figures appear here as records are added." /> : (
         <>
-          <p className={cn("text-sm", attention ? "font-medium text-warning-text" : "text-fg-secondary")}>{attention ? `${attention} ${attention === 1 ? "figure needs" : "figures need"} attention` : "Nothing needs attention."}</p>
+          <p className="px-1"><Badge tone={attention ? "warning" : "success"}>{attention ? `${attention} ${attention === 1 ? "figure needs" : "figures need"} attention` : "Nothing needs attention"}</Badge></p>
           <Figures items={tiles.map((tile) => ({ key: `${tile.source}/${tile.label}`, label: tile.label, value: tile.value, tone: effectiveTone(tile), quiet: (tile.tone === "warning" || tile.tone === "critical") && Number(tile.value) === 0, onSelect: tile.to ? () => sources.find((source) => source.id === tile.source)?.go(tile.to!) : undefined }))} />
         </>)}
     </Page>

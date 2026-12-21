@@ -53,7 +53,7 @@ export function DataTable<T extends { id: string }>({
   if (rows.length === 0 && empty) return <>{empty}</>;
 
   return (
-    <div className="rounded-lg border border-border bg-surface">
+    <div className="overflow-hidden rounded-[22px] bg-surface-raised ring-1 ring-border">
       {selectable && selected.size > 0 && (
         <div className="flex items-center justify-between border-b border-border bg-primary-subtle px-3 py-2 text-sm text-primary-subtle-foreground">
           <span>{selected.size} selected</span>
@@ -80,7 +80,7 @@ export function DataTable<T extends { id: string }>({
               <TH key={c.key} className={c.className} aria-sort={sort?.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}>
                 {c.sortValue ? (
                   <button
-                    className="inline-flex items-center gap-1 uppercase hover:text-fg"
+                    className="inline-flex items-center gap-1 hover:text-fg"
                     onClick={() => setSort((s) => (s?.key === c.key ? { key: c.key, dir: s.dir === "asc" ? "desc" : "asc" } : { key: c.key, dir: "asc" }))}
                   >
                     {c.header}

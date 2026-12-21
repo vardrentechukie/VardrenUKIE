@@ -74,17 +74,15 @@ function Frame({ children }: { children: React.ReactNode }) {
   const theoContext = app ? `${sidebarLabel(app)}${item ? ` · ${item.label}` : ""}` : "Today";
   return (
     <DirectoryProvider home={data}>
-      <div className="flex h-dvh flex-col bg-background text-fg">
+      <div className="app-wash flex h-dvh flex-col text-fg md:flex-row md:gap-3 md:p-3">
         <a href="#company-main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[var(--z-critical)] focus:rounded-md focus:bg-surface-raised focus:px-3 focus:py-2">Skip to content</a>
         <SecureAccess identity={data.user.name} organisation={data.organization.name} onUnlocked={() => { setEpoch((value) => value + 1); router.refresh(); }} onSignOut={leave} onSwitchAccount={leave} />
-        <Header app={app} item={item} special={special} onSearch={() => setSearch(true)} onSignOut={leave} />
-        <div className="flex min-h-0 flex-1">
-          <Sidebar app={app} />
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <AnnouncementBanners />
-            {app && item && <SectionNav app={app} item={item} />}
-            <main id="company-main" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[calc(var(--bottom-nav-h)+1.5rem+env(safe-area-inset-bottom))] outline-none md:pb-0"><React.Fragment key={epoch}>{children}</React.Fragment></main>
-          </div>
+        <Sidebar app={app} />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col md:gap-3">
+          <Header app={app} item={item} special={special} onSearch={() => setSearch(true)} onSignOut={leave} />
+          <AnnouncementBanners />
+          {app && item && <SectionNav app={app} item={item} />}
+          <main id="company-main" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[calc(var(--bottom-nav-h)+1.5rem+env(safe-area-inset-bottom))] outline-none md:-mx-1 md:px-1 md:pb-2"><React.Fragment key={epoch}>{children}</React.Fragment></main>
         </div>
         {data.user.theo && <TheoBubble context={theoContext} />}
         <MobileBar app={app} onMenu={() => setSheet("menu")} onNew={() => setSheet("new")} onSearch={() => setSearch(true)} />
@@ -96,8 +94,6 @@ function Frame({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The same initials the avatar shows, so the button's name contains its visible text. */
-const initials = (name: string) => name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 const themeOptions = [{ id: "light", label: "Light", Icon: Sun }, { id: "dark", label: "Dark", Icon: Moon }, { id: "system", label: "Match this device", Icon: Monitor }] as const;
 
 function Header({ app, item, special, onSearch, onSignOut }: { app: App | null; item: { label: string } | null; special?: string; onSearch: () => void; onSignOut: () => void }) {
@@ -114,22 +110,25 @@ function Header({ app, item, special, onSearch, onSignOut }: { app: App | null; 
   else if (special === "notifications") trail.push({ label: "Notifications" });
   else if (special === "profile") trail.push({ label: "Profile" });
   else trail.push({ label: "Today" });
+  const place = trail[trail.length - 1]?.label ?? "Today";
   return (
-    <header ref={headerRef} className="flex min-h-[var(--header-h)] shrink-0 items-center gap-2 px-3 pt-[env(safe-area-inset-top)]">
-      <Link href={hrefFor(null)} aria-label="Vardren, Today" className="flex shrink-0 items-center"><Wordmark tone="auto" height={22} /></Link>
-      <Breadcrumbs items={trail} className="min-w-0 flex-1 max-sm:[&_li:first-child]:hidden max-sm:[&_li:nth-child(2)>svg]:hidden" />
-      <button type="button" onClick={onSearch} className="flex h-9 items-center gap-2 rounded-full bg-surface-raised px-3 text-sm text-fg-muted shadow-xs hover:bg-surface-hover md:w-56">
-        <Search className="size-4 shrink-0" aria-hidden /><span className="sr-only flex-1 truncate text-left md:not-sr-only">Search</span><Kbd aria-hidden className="hidden md:inline-flex">⌘K</Kbd>
+    <header ref={headerRef} className="flex min-h-14 shrink-0 items-center gap-2 px-4 pt-[env(safe-area-inset-top)] md:min-h-16 md:rounded-[24px] md:bg-surface-raised md:px-3 md:pt-0 md:shadow-xs">
+      <Link href={hrefFor(null)} aria-label="Vardren, Today" className="flex shrink-0 items-center md:hidden"><Wordmark tone="auto" height={22} /></Link>
+      <span className="sr-only md:hidden">{place}</span>
+      <Breadcrumbs items={trail} className="sr-only" />
+      <button type="button" onClick={onSearch} className="ml-auto flex size-10 items-center justify-center gap-2.5 rounded-full bg-surface-sunken text-sm text-fg-muted hover:bg-surface-hover md:ml-0 md:h-11 md:w-full md:max-w-xl md:justify-start md:px-4">
+        <Search className="size-[18px] shrink-0" aria-hidden /><span className="sr-only flex-1 truncate text-left md:not-sr-only">Search people, sites and records</span><Kbd aria-hidden className="hidden md:inline-flex">⌘K</Kbd>
       </button>
+      <span className="hidden flex-1 md:block" />
       {quick.length > 0 && (
         <DropdownMenu>
-          <DropdownMenuTrigger asChild><button type="button" className="hidden h-8 items-center gap-1.5 rounded-full bg-action px-4 text-sm font-semibold text-action-foreground shadow-xs hover:bg-action-hover md:flex"><Plus className="size-4" aria-hidden />New</button></DropdownMenuTrigger>
+          <DropdownMenuTrigger asChild><button type="button" className="hidden h-10 items-center gap-1.5 rounded-full bg-action px-4 text-sm font-semibold text-action-foreground hover:bg-action-hover md:flex"><Plus className="size-4" aria-hidden />New</button></DropdownMenuTrigger>
           <DropdownMenuContent align="end">{quick.map((entry) => <DropdownMenuItem key={entry.label} onSelect={() => startNew(entry)}><entry.Icon />{entry.label}</DropdownMenuItem>)}</DropdownMenuContent>
         </DropdownMenu>
       )}
-      <Link href="/company/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} className="relative grid size-8 place-items-center rounded-md text-fg-secondary hover:bg-surface-hover"><Bell className="size-4" aria-hidden />{unread > 0 && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary" aria-hidden />}</Link>
+      <Link href="/company/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} className="relative grid size-10 place-items-center rounded-full bg-surface-sunken text-fg hover:bg-surface-hover"><Bell className="size-[18px]" aria-hidden />{unread > 0 && <span className="absolute right-2 top-2 size-2.5 rounded-full bg-critical ring-2 ring-surface-sunken" aria-hidden />}</Link>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild><button type="button" aria-label={`${initials(data.user.name)}, account menu`} className="rounded-full"><Avatar name={data.user.name} size={32} /></button></DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild><button type="button" className="flex items-center gap-2.5 rounded-full md:pl-2"><span className="max-w-40 truncate text-sm font-medium max-md:sr-only">{data.user.name}</span><span className="sr-only">, account menu</span><span aria-hidden><Avatar name={data.user.name} size={40} /></span></button></DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-56">
           <DropdownMenuLabel>{data.user.name}<span className="block text-xs font-normal text-fg-muted">{data.organization.name}</span></DropdownMenuLabel>
           <DropdownMenuSeparator />

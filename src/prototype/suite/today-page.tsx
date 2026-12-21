@@ -2,7 +2,9 @@
 import * as React from "react";
 import { AlertTriangle, ArrowUpRight, CalendarClock, Check, ChevronDown, MessagesSquare, Plane } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
-import { Figures } from "@/components/ui/figures";
+import { Figures, FiguresSkeleton } from "@/components/ui/figures";
+import { Badge } from "@/components/ui/badge";
+import { PillFilter, Widget } from "@/components/ui/widget";
 import { cn } from "@/lib/utils";
 import { suite, useLoad, type SuiteApps } from "./client";
 import { AbsenceTimeline, navIdFor, type Overview } from "./home";
@@ -35,14 +37,6 @@ function useStrip(data: SuiteApps) {
   }, key);
 }
 
-function Panel({ title, aside, children, label, className }: { title: string; aside?: React.ReactNode; children: React.ReactNode; label: string; className?: string }) {
-  return (
-    <section aria-label={label} className={cn("min-w-0 rounded-xl border border-border bg-surface-raised", className)}>
-      <div className="flex items-center gap-2 border-b border-border px-4 py-2.5"><h2 className="text-sm font-semibold">{title}</h2>{aside && <div className="ml-auto text-xs text-fg-muted">{aside}</div>}</div>
-      {children}
-    </section>
-  );
-}
 
 /** Today: what needs this person's decision, what is coming up, and who is away. It replaces the old home page and uses only records the person is already allowed to see. */
 export function TodayView({ data, go }: { data: SuiteApps; go: Go }) {
@@ -50,6 +44,7 @@ export function TodayView({ data, go }: { data: SuiteApps; go: Go }) {
   const tasks = useLoad<Task[]>(() => suite("suite.tasks"), "today-tasks");
   const strip = useStrip(data);
   const [timeline, setTimeline] = React.useState(false);
+  const [kind, setKind] = React.useState("");
   const has = (id: string) => data.apps.some((app) => app.id === id);
   const o = overview.data;
   const queue = tasks.data ?? [];
@@ -61,74 +56,81 @@ export function TodayView({ data, go }: { data: SuiteApps; go: Go }) {
   const leaveApp = has("hr") ? "hr" : has("workplace") ? "workplace" : null;
   const openLeave = () => leaveApp && go(leaveApp, navIdFor(data.apps, leaveApp, "leave-requests"));
   const figures = strip.data ?? [];
+  const greeting = first ? `${hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, ${first}` : "";
+  const kinds = [...new Set(queue.map((task) => task.label))];
+  const shownTasks = kind ? queue.filter((task) => task.label === kind) : queue;
+  const today = o ? iso(Date.parse(o.from)) : "";
   return (
-    <div className="grid gap-3 p-4 sm:p-6 md:gap-4">
-      <PhoneToday data={data} go={go} overview={o} date={date} greeting={first ? `${hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, ${first}` : ""} />
+    <div className="grid gap-4 px-4 py-4 md:px-1 md:py-2">
+      <PhoneToday data={data} go={go} overview={o} date={date} greeting={greeting} />
 
-      <div className="hidden flex-wrap items-end justify-between gap-2 md:flex">
-        <div><h1 className="text-2xl font-semibold tracking-tight">Today</h1><p className="text-sm text-fg-secondary">{date}{first ? ` · ${hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, ${first}` : ""}</p></div>
-      </div>
+      <header className="hidden items-end justify-between gap-3 px-1 md:flex">
+        <div><p className="text-sm text-fg-secondary">{date}</p><h1 className="text-[2rem] font-medium leading-tight tracking-[-0.03em]"><span className="sr-only">Today: </span>{greeting || "Today"}</h1></div>
+      </header>
 
-      {figures.length > 0 && <Figures className="hidden md:grid" label="Figures to watch" items={figures.map(({ app, tile }) => ({ key: app + tile.label, label: tile.label, value: tile.value, tone: tile.tone ?? "neutral", quiet: (tile.tone === "warning" || tile.tone === "critical") && Number(tile.value) === 0, onSelect: tile.to ? () => go(app, navIdFor(data.apps, app, tile.to?.collection ?? tile.to?.view ?? "")) : undefined }))} />}
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div className="hidden gap-4 md:grid xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-4">
-          <Panel className="hidden md:block" label="Needs you" title="Needs you" aside={queue.length ? `${queue.length} waiting` : undefined}>
-            {tasks.error ? <p role="alert" className="p-4 text-sm text-critical-text">{tasks.error}</p> : tasks.loading && !tasks.data ? <p className="p-4 text-sm text-fg-muted">Loading…</p> : !queue.length ? (
-              <p className="flex items-center gap-2 p-4 text-sm text-fg-secondary"><Check className="size-4 text-success" aria-hidden /> Nothing is waiting for your decision.</p>
+          {strip.loading && !strip.data ? <FiguresSkeleton count={2} /> : figures.length > 0 && <Figures className="lg:grid-cols-2 2xl:grid-cols-3" label="Figures to watch" items={figures.map(({ app, tile }) => ({ key: app + tile.label, label: tile.label, value: tile.value, tone: tile.tone ?? "neutral", quiet: (tile.tone === "warning" || tile.tone === "critical") && Number(tile.value) === 0, onSelect: tile.to ? () => go(app, navIdFor(data.apps, app, tile.to?.collection ?? tile.to?.view ?? "")) : undefined }))} />}
+
+          <Widget title="Needs you" actions={queue.length ? <Badge tone="warning">{queue.length} waiting</Badge> : undefined}>
+            {kinds.length > 1 && <PillFilter className="mb-3" label="Show" value={kind} onChange={setKind} options={[{ value: "", label: "All", count: queue.length }, ...kinds.map((label) => ({ value: label, label, count: queue.filter((task) => task.label === label).length }))]} />}
+            {tasks.error ? <p role="alert" className="text-sm text-critical-text">{tasks.error}</p> : tasks.loading && !tasks.data ? <p className="text-sm text-fg-muted">Loading…</p> : !queue.length ? (
+              <p className="flex items-center gap-2 rounded-2xl bg-tint-mint p-4 text-sm text-black"><Check className="size-4" aria-hidden /> Nothing is waiting for your decision.</p>
             ) : (
-              <ul>{queue.slice(0, 10).map((task) => (
-                <li key={task.id} className="border-b border-border last:border-0">
-                  <button type="button" onClick={() => go(task.app, navIdFor(data.apps, task.app, task.collection))} className="grid w-full grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 text-left hover:bg-surface-hover">
-                    <span className="truncate rounded-md bg-primary-subtle px-2 py-0.5 text-center text-2xs font-semibold uppercase tracking-wide text-primary-subtle-foreground">{task.label}</span>
-                    <span className="truncate text-sm font-medium">{task.title}</span>
-                    <span className="text-xs text-fg-muted">Open</span>
+              <ul className="divide-y divide-border">{shownTasks.slice(0, 12).map((task) => (
+                <li key={task.id}>
+                  <button type="button" onClick={() => go(task.app, navIdFor(data.apps, task.app, task.collection))} className="flex w-full items-center gap-4 rounded-2xl px-2 py-3.5 text-left hover:bg-surface-hover">
+                    <span className="grid min-w-0 flex-1 gap-1"><span className="truncate text-[15px] font-medium">{task.title}</span><span className="text-sm text-fg-muted">{task.label}</span></span>
+                    <Badge tone="info" className="shrink-0">{task.status === "submitted" || task.status === "requested" ? "To decide" : "Open"}</Badge>
                   </button>
                 </li>))}</ul>)}
-          </Panel>
-
-          {!!o?.upcoming.length && (
-            <Panel className="hidden md:block" label="Coming up" title="Your shifts and next steps">
-              <ul>{o.upcoming.map((item) => (
-                <li key={item.id} className="border-b border-border last:border-0">
-                  <button type="button" onClick={() => go(item.app, navIdFor(data.apps, item.app, item.collection))} className="grid w-full gap-0.5 px-4 py-2 text-left hover:bg-surface-hover md:py-2.5">
-                    <span className="text-xs text-fg-muted">{item.kind} · {item.when}</span>
-                    <span className={cn("text-sm font-medium", item.tone === "warning" && "text-warning-text")}>{item.title}</span>
-                    <span className="truncate text-xs text-fg-secondary">{item.sub}</span>
-                  </button>
-                </li>))}</ul>
-            </Panel>)}
+          </Widget>
         </div>
 
         <div className="grid content-start gap-4">
-          <Panel className="hidden md:block" label="Time off" title={o?.viewingAll === false ? "Your time off" : "Who is off"} aside="next 7 days">
-            {overview.error ? <p role="alert" className="p-4 text-sm text-critical-text">{overview.error}</p> : !o ? <p className="p-4 text-sm text-fg-muted">Loading…</p> : (
-              <div className="grid gap-3 p-4">
-                <ol className="grid grid-cols-7 gap-1 text-center">{days.map((ms) => { const day = iso(ms); const people = offOn(day); const today = day === iso(Date.parse(o.from)); return (
-                  <li key={day} title={people.map((row) => row.name).join(", ") || "Nobody off"} className={cn("grid gap-0.5 rounded-lg py-1.5 text-2xs", today ? "bg-action text-action-foreground" : "bg-surface-sunken text-fg-secondary")}>
-                    <span>{new Date(ms).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })}</span>
-                    <span className="text-sm font-semibold tabular-nums">{new Date(ms).getUTCDate()}</span>
-                    <span className={cn("min-h-4 font-medium", !today && people.length && "text-primary-subtle-foreground")}>{people.length ? `${people.length} off` : ""}</span>
+          <Widget title={o?.viewingAll === false ? "Your time off" : "Who is off"} onOpen={leaveApp ? openLeave : undefined} openLabel="Open leave" actions={<span className="rounded-full bg-action px-3.5 py-2 text-xs font-medium text-action-foreground">Next 7 days</span>}>
+            {overview.error ? <p role="alert" className="text-sm text-critical-text">{overview.error}</p> : !o ? <p className="text-sm text-fg-muted">Loading…</p> : (
+              <div className="grid gap-4">
+                <ol className="grid grid-cols-7 gap-1.5 text-center">{days.map((ms) => { const d = iso(ms); const people = offOn(d); const isToday = d === today; return (
+                  <li key={d} className="grid justify-items-center gap-2">
+                    <span className={cn("text-xs", isToday ? "font-semibold text-fg" : "text-fg-muted")}>{new Date(ms).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })} {new Date(ms).getUTCDate()}</span>
+                    <span title={people.map((row) => row.name).join(", ") || "Nobody off"} className={cn("grid size-11 place-items-center rounded-full text-sm font-semibold tabular-nums", people.length ? "bg-tint-peach text-black" : "bg-tint-mint text-black", isToday && "ring-2 ring-fg ring-offset-2 ring-offset-surface-raised")}>
+                      {people.length ? people.length : <Check className="size-4" aria-hidden />}
+                      <span className="sr-only">{people.length ? `${people.length} off` : "Nobody off"}</span>
+                    </span>
                   </li>); })}</ol>
-                {offOn(iso(Date.parse(o.from))).length > 0 && <ul className="grid gap-1.5">{offOn(iso(Date.parse(o.from))).slice(0, 4).map((row) => <li key={row.employeeId} className="flex items-center gap-2 text-sm"><Avatar name={row.name} size={24} /><span className="truncate">{row.name}</span><span className="ml-auto truncate text-xs text-fg-muted">{row.items[0]?.label}</span></li>)}</ul>}
-                {leaveApp && <button type="button" onClick={openLeave} className="justify-self-start text-xs font-medium text-primary hover:underline">Open leave</button>}
+                <p className="flex flex-wrap gap-3 text-xs text-fg-muted"><span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-3 rounded-full bg-tint-mint" />Nobody off</span><span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-3 rounded-full bg-tint-peach" />Number off</span></p>
+                {offOn(today).length > 0 && <ul className="grid gap-2 border-t border-border pt-3">{offOn(today).slice(0, 4).map((row) => <li key={row.employeeId} className="flex items-center gap-2.5 text-sm"><Avatar name={row.name} size={28} /><span className="truncate font-medium">{row.name}</span><span className="ml-auto truncate text-xs text-fg-muted">{row.items[0]?.label}</span></li>)}</ul>}
               </div>)}
-          </Panel>
+          </Widget>
+
+          {!!o?.upcoming.length && (
+            <Widget title="Coming up">
+              <table className="w-full text-left text-sm">
+                <thead className="text-xs text-fg-muted"><tr><th scope="col" className="pb-2 font-medium">When</th><th scope="col" className="pb-2 font-medium">What</th><th scope="col" className="pb-2 font-medium">Detail</th></tr></thead>
+                <tbody className="divide-y divide-border">{o.upcoming.map((item) => (
+                  <tr key={item.id} onClick={() => go(item.app, navIdFor(data.apps, item.app, item.collection))} className="cursor-pointer hover:bg-surface-hover">
+                    <td className="whitespace-nowrap py-3 pr-3 align-top font-medium tabular-nums">{friendlyWhen(item.when)}</td>
+                    <td className="py-3 pr-3 align-top"><button type="button" onClick={(event) => { event.stopPropagation(); go(item.app, navIdFor(data.apps, item.app, item.collection)); }} className="text-left font-medium hover:underline">{item.title}</button><span className="block text-xs text-fg-muted">{item.kind}</span></td>
+                    <td className="py-3 align-top">{item.tone === "warning" ? <Badge tone="warning">{item.sub}</Badge> : <span className="text-fg-secondary">{item.sub}</span>}</td>
+                  </tr>))}</tbody>
+              </table>
+            </Widget>)}
 
           {has("hr") && !!o?.onboarding.length && (
-            <Panel className="hidden md:block" label="Onboarding" title="Onboarding" aside={<button type="button" onClick={() => go("hr", navIdFor(data.apps, "hr", "onboarding-tasks"))} className="font-medium text-primary hover:underline">View all</button>}>
-              <ul>{o.onboarding.slice(0, 4).map((person) => (
-                <li key={person.employeeId} className="grid gap-1 border-b border-border px-4 py-2.5 last:border-0">
-                  <div className="flex items-center gap-2 text-sm"><span className="truncate font-medium">{person.name}</span><span className="ml-auto text-xs tabular-nums text-fg-muted">{person.done}/{person.total || 9}</span></div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-sunken"><div className="h-full rounded-full bg-primary" style={{ width: `${person.total ? (person.done / person.total) * 100 : 0}%` }} /></div>
+            <Widget title="Onboarding" onOpen={() => go("hr", navIdFor(data.apps, "hr", "onboarding-tasks"))} openLabel="Open onboarding">
+              <ul className="grid gap-3">{o.onboarding.slice(0, 4).map((person) => (
+                <li key={person.employeeId} className="grid gap-1.5">
+                  <div className="flex items-center gap-2 text-sm"><Avatar name={person.name} size={28} /><span className="truncate font-medium">{person.name}</span><span className="ml-auto text-xs tabular-nums text-fg-muted">{person.done} of {person.total || 9}</span></div>
+                  <div className="h-2 overflow-hidden rounded-full bg-surface-sunken"><div className="h-full rounded-full bg-fg" style={{ width: `${person.total ? (person.done / person.total) * 100 : 0}%` }} /></div>
                 </li>))}</ul>
-            </Panel>)}
+            </Widget>)}
         </div>
       </div>
 
       {has("hr") || has("workplace") ? (
         <div className="hidden md:block">
-          <button type="button" onClick={() => setTimeline((value) => !value)} aria-expanded={timeline} className="flex items-center gap-1.5 text-sm font-medium text-fg-secondary hover:text-fg"><ChevronDown className={cn("size-4 transition-transform", timeline && "rotate-180")} aria-hidden />Three-week absence calendar</button>
+          <button type="button" onClick={() => setTimeline((value) => !value)} aria-expanded={timeline} className="flex h-10 items-center gap-1.5 rounded-full bg-surface-raised px-4 text-sm font-medium ring-1 ring-border hover:ring-border-strong"><ChevronDown className={cn("size-4 transition-transform", timeline && "rotate-180")} aria-hidden />Three-week absence calendar</button>
           {timeline && <div className="mt-3"><AbsenceTimeline data={data} onOpen={openLeave} /></div>}
         </div>) : null}
     </div>
@@ -162,7 +164,7 @@ function PhoneToday({ data, go, overview, date, greeting }: { data: SuiteApps; g
     <div className="grid gap-3 md:hidden">
       <section aria-label="Your day" className="grid gap-5 rounded-[28px] bg-tint-amber p-5 text-black">
         <div className="grid gap-0.5">
-          <h1 className="text-sm font-medium">{greeting || "Today"}</h1>
+          <h1 className="text-sm font-medium"><span className="sr-only">Today: </span>{greeting || "Today"}</h1>
           <p className="text-xs text-black/70">{date}</p>
         </div>
         <div className="grid gap-1">

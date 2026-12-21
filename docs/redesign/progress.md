@@ -163,3 +163,13 @@ Kyle replaced the warm cream and violet direction with his own palette, logo and
 - Logo: the supplied PNG, cropped and resized (not redrawn). App icon is the V on white. On yellow the logo sits on a white chip so its yellow stroke stays visible.
 - Done: tokens, emails/PDF accent, company sidebar (white, black active pill, module-colour icon tiles), header logo, sign in/sign up (yellow brand panel with the four module cards; yellow header and white sheet on phones), officer phone Today (big yellow card, round black shortcuts, 2x2 pastel cards), phone bottom bar (white, raised black New button), public website (dotted grey canvas, yellow highlight, outlined Book a demo), platform admin active state.
 - Not yet restyled individually: inner suite pages inherit the tokens but were not each reviewed; the unrouted prototype phone screens keep their black header.
+
+## Rebuild of layouts, stage 1: frame, Today and shared components (21 December)
+
+Kyle asked for new layouts and page structures, not a recolour. Reference: the dashboard image (floating white panels on a pastel wash, large rounded cards, black pill filters, round arrow buttons) and the PWA image.
+
+- App frame (src/components/company): pastel wash canvas (`app-wash`), a floating white sidebar carrying the logo, a floating white top bar with wide search, New, notifications and the person's name, and section tabs as outlined pills with the current one black.
+- Today (desktop): a greeting header, large stat cards with the value in big type and a status pill in words, a "Needs you" card with filter pills, a "Who is off" week of round day markers, a "Coming up" table, and onboarding progress. The phone Today from PR 80 is kept.
+- Shared pieces used by every module page: `Widget` (white card, large title, round arrow) and `PillFilter` (src/components/ui/widget.tsx), `Figures`, `Page`, record lists, tables, drawers (a floating rounded panel), badges as pastel pills, empty states, pill buttons.
+- Record collections now default to a readable list (title, reference, person, site, last change, status pill) with a Table switch that is remembered.
+- Pending in later stages: per-module pages that still use their own layouts (roster grid, command board, intelligence, documents, settings, officer phone screens).

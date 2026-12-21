@@ -1,7 +1,9 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Briefcase, Home, Menu, MessagesSquare, PanelLeftClose, PanelLeftOpen, Plus, Search, ShieldCheck } from "lucide-react";
+import { Wordmark } from "@/components/brand/wordmark";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import type { PillTab } from "@/components/ui/pill-tabs";
 import { cn } from "@/lib/utils";
@@ -31,29 +33,33 @@ export function Sidebar({ app }: { app: App | null }) {
   const wide = expanded ? "lg:inline" : "";
   const row = (key: string, label: string, Icon: React.ElementType, on: boolean, href: string) => (
     <Link key={key} href={href} title={label} aria-label={label} aria-current={on ? "page" : undefined}
-      className={cn("relative flex h-10 w-10 shrink-0 items-center justify-center gap-3 rounded-full text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-focus", expanded && "lg:w-full lg:justify-start lg:pl-1.5 lg:pr-3", on ? "bg-action font-semibold text-action-foreground" : "text-rail-foreground hover:bg-rail-hover")}>
+      className={cn("relative flex h-10 w-10 shrink-0 items-center justify-center gap-3 rounded-full text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-focus", expanded && "lg:w-full lg:justify-start lg:pl-2 lg:pr-3", on ? "bg-action font-semibold text-action-foreground" : "text-rail-foreground hover:bg-rail-hover")}>
       <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-full", moduleTile[moduleOf(key === "home" ? null : key)])}><Icon className="size-4" /></span>
       <span className={cn("hidden truncate", wide)}>{label}</span>
     </Link>
   );
   const admin = data.apps.find((entry) => entry.id === "admin");
   return (
-    <aside aria-label="Applications" className="hidden shrink-0 py-3 pl-3 md:flex">
-      <div className={cn("flex w-14 flex-col items-center gap-1 rounded-[28px] bg-rail px-2 py-3 text-rail-foreground shadow-overlay", expanded && "lg:w-56 lg:items-stretch")}>
+    <aside aria-label="Applications" className="hidden shrink-0 md:flex">
+      <div className={cn("flex w-16 flex-col items-center gap-1 rounded-[28px] bg-rail px-2.5 py-4 text-rail-foreground shadow-xs", expanded && "lg:w-60 lg:items-stretch lg:px-3")}>
+        <Link href={hrefFor(null)} aria-label="Vardren, Today" className={cn("mb-3 flex h-9 shrink-0 items-center justify-center rounded-full", expanded && "lg:justify-start lg:px-2")}>
+          <Image src="/brand/vardren-mark.png" alt="" width={30} height={23} className={cn("h-[23px] w-[30px]", expanded && "lg:hidden")} />
+          <span className={cn("hidden", expanded && "lg:inline-flex")}><Wordmark tone="auto" height={24} /></span>
+        </Link>
         <nav aria-label="Applications" className={cn("flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none]", expanded && "lg:items-stretch")}>
           {row("home", "Today", Home, !app, hrefFor(null))}
           {sidebarAreas.map((area) => {
             const list = area.apps.map((id) => data.apps.find((entry) => entry.id === id)).filter((entry): entry is App => !!entry && !foldedIntoLead(entry.id, data.apps));
             if (!list.length) return null;
             return (
-              <div key={area.id} role="group" aria-label={area.label ?? "Your work"} className={cn("mt-1 flex flex-col items-center gap-1 border-t border-white/10 pt-2", expanded && "lg:items-stretch")}>
+              <div key={area.id} role="group" aria-label={area.label ?? "Your work"} className={cn("mt-1.5 flex flex-col items-center gap-0.5", expanded && "lg:items-stretch")}>
                 {area.label && <p className={cn("hidden px-3 pb-0.5 text-2xs font-semibold uppercase tracking-wide text-rail-muted", wide)}>{area.label}</p>}
                 {list.map((entry) => row(entry.id, sidebarLabel(entry), iconFor(entry.icon), inDestination(entry, app), hrefFor(entry.id, entryNav(entry))))}
               </div>
             );
           })}
         </nav>
-        {(admin || platformAdmin) && <div className={cn("mt-1 flex flex-col items-center gap-1 border-t border-white/10 pt-2", expanded && "lg:items-stretch")}>
+        {(admin || platformAdmin) && <div className={cn("mt-1.5 flex flex-col items-center gap-0.5", expanded && "lg:items-stretch")}>
           {admin && row("admin", sidebarLabel(admin), iconFor(admin.icon), app?.id === "admin", hrefFor("admin", entryNav(admin)))}
           {platformAdmin && row("platform-admin", "Platform admin", ShieldCheck, false, "/admin")}
         </div>}
@@ -77,17 +83,17 @@ export function SectionNav({ app, item }: { app: App; item: NavItem }) {
   React.useEffect(() => { current.current?.scrollIntoView({ block: "nearest", inline: "center" }); }, [app.id, item.id]);
   if (members.reduce((sum, member) => sum + navGroups(member).reduce((count, group) => count + group.items.filter((entry) => !overviewFolded(member.id, entry, data.apps)).length, 0), 0) < 2) return null;
   return (
-    <nav aria-label={`${sidebarLabel(app)} sections`} className="mx-3 mt-3 shrink-0 rounded-full bg-rail p-1.5 text-rail-foreground shadow-overlay md:mx-4">
-      <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none]">
+    <nav aria-label={`${sidebarLabel(app)} sections`} className="shrink-0 px-4 pt-1 md:px-0 md:pt-0">
+      <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none]">
         {members.map((member, memberIndex) => (
           <React.Fragment key={member.id}>
-            {memberIndex > 0 && <span className="ml-2 shrink-0 border-l border-white/10 pl-3 text-xs font-semibold text-rail-muted">{member.name}</span>}
+            {memberIndex > 0 && <span className="ml-2 shrink-0 border-l border-border pl-3 text-xs font-semibold text-fg-muted">{member.name}</span>}
             {navGroups(member).map((group) => ({ ...group, items: group.items.filter((entry) => !overviewFolded(member.id, entry, data.apps)) })).filter((group) => group.items.length).map((group, index) => (
               <div key={group.label ?? `start-${index}`} role="group" aria-label={group.label ?? "Overview"} className={cn("flex shrink-0 items-center gap-1", (index > 0 || memberIndex > 0) && "ml-2 border-l border-border pl-3")}>
-                {group.label && <span aria-hidden className="shrink-0 pr-1 text-2xs font-semibold uppercase tracking-wide text-rail-muted">{group.label}</span>}
+                {group.label && <span aria-hidden className="shrink-0 pr-1 text-2xs font-semibold uppercase tracking-wide text-fg-muted">{group.label}</span>}
                 {group.items.map((entry) => { const on = member.id === app.id && entry.id === item.id; return (
                   <Link key={entry.id} ref={on ? current : undefined} href={hrefFor(member.id, entry.id)} aria-current={on ? "page" : undefined}
-                    className={cn("flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action", on ? "bg-action font-semibold text-action-foreground" : "text-rail-muted hover:bg-rail-hover hover:text-rail-foreground")}>{entry.label}</Link>); })}
+                    className={cn("flex h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-focus", on ? "bg-action font-semibold text-action-foreground" : "bg-surface-raised text-fg ring-1 ring-border hover:ring-border-strong")}>{entry.label}</Link>); })}
               </div>))}
           </React.Fragment>))}
       </div>

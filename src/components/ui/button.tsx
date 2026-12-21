@@ -9,10 +9,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-action text-action-foreground shadow-xs hover:bg-action-hover",
+        primary: "bg-action text-action-foreground hover:bg-action-hover",
         /** Strong but not the main action: the dark ink button. */
         dark: "bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover",
-        secondary: "border border-border bg-surface-raised text-fg shadow-xs hover:bg-surface-hover",
+        secondary: "bg-surface-raised text-fg ring-1 ring-inset ring-border hover:ring-border-strong hover:bg-surface-hover",
         subtle: "bg-primary-subtle text-primary-subtle-foreground hover:bg-primary-subtle/70",
         ghost: "text-fg-secondary hover:bg-surface-hover hover:text-fg",
         /** Reserved: emergencies and destructive operations only. */
@@ -21,8 +21,8 @@ const buttonVariants = cva(
         link: "h-auto px-0 text-link underline-offset-4 hover:underline",
       },
       size: {
-        sm: "h-8 px-3 text-sm [&_svg]:size-4",
-        md: "h-11 px-4 text-sm [&_svg]:size-4 sm:h-8",
+        sm: "h-9 px-4 text-sm [&_svg]:size-4",
+        md: "h-11 px-5 text-sm [&_svg]:size-4 sm:h-10",
         lg: "h-12 px-5 text-md [&_svg]:size-5", // mobile primary, >=48px target
         icon: "size-10 [&_svg]:size-5",
         "icon-sm": "size-9 [&_svg]:size-4",
