@@ -3,7 +3,7 @@ export type AuditRow = { id: string; at: string; actor_email: string; action: st
 export type SupportRow = { id: string; organization_id: string; created_at: string; redeem_before: string; session_minutes: number; note: string | null; redeemed_at: string | null; session_until: string | null; revoked_at: string | null };
 export type TheoState = { dataMode: string; serverReady: boolean; serverReason: string | null; provider: string | null; migrationApplied: boolean; enabledCompanyIds: string[] };
 export type Overview = { admin: { email: string; role: string }; companies: Company[]; audit: AuditRow[]; support: SupportRow[]; health: { databaseMs: number; chatSignalConfigured: boolean; platformAdmins: number; serverTime: string }; theo: TheoState };
-export type CompanyDetail = { company: Company; modules: { available: { id: string; label: string; description: string }[]; granted: string[]; all: boolean }; audit: AuditRow[]; support: Omit<SupportRow, "organization_id">[]; theoEnabled: boolean };
+export type CompanyDetail = { company: Company; modules: { available: { id: string; label: string; description: string }[]; granted: string[]; all: boolean; deferred: { available: { id: string; label: string; reason: string }[]; granted: string[] } }; audit: AuditRow[]; support: Omit<SupportRow, "organization_id">[]; theoEnabled: boolean };
 export type AuditPage = { rows: AuditRow[]; total: number; page: number; pageSize: number };
 
 export const supportStatus = (row: Pick<SupportRow, "redeem_before" | "redeemed_at" | "session_until" | "revoked_at">, now: number) => {

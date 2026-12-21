@@ -2,6 +2,7 @@ import { activeAnnouncements, dismissAnnouncement } from "./announcements";
 import "server-only";
 import { z } from "zod";
 import { apps, appById, moduleOf, modules, planIncludes } from "@/config/suite/apps";
+import { applyDeferral, collectionAllowed, deferredByNav } from "@/domain/launch-scope";
 import { collections, collectionById } from "@/config/suite/collections";
 import type { Collection, Field } from "@/config/suite/types";
 import type { Capability } from "@/config/roles";
@@ -61,7 +62,8 @@ export async function entitledApps(ctx: Context): Promise<Set<string>> {
   const granted: string[] | null = data?.apps ?? null;
   const off = new Set((ctx.settings.disabledApps ?? []).filter((item: string) => item.startsWith("app:")).map((item: string) => item.slice(4)));
   // A plan grants whole modules. An application stored against any member of a module grants the module, so plans saved before applications were grouped still apply.
-  return new Set(apps.map((app) => app.id).filter((id) => planIncludes(granted, id) && !off.has(id)));
+  // Version 1 launch scope: deferred features stay off unless a platform administrator granted them by name (see src/domain/launch-scope.ts).
+  return applyDeferral(apps.map((app) => app.id).filter((id) => planIncludes(granted, id) && !off.has(id)), granted);
 }
 
 export const appVisible = (ctx: Context, appId: string, entitled: Set<string>) => {
@@ -94,7 +96,7 @@ const writable = (ctx: Context, col: Collection) => anyCap(ctx, col.write);
 
 function requireCollection(id: string, _ctx: Context, entitled: Set<string>) {
   const col = collectionById(id);
-  if (!col || !entitled.has(col.app)) throw new HttpError(404, "Not found.");
+  if (!col || !entitled.has(col.app) || !collectionAllowed(col.id, entitled)) throw new HttpError(404, "Not found.");
   return col;
 }
 
@@ -1461,6 +1463,8 @@ async function appsList(ctx: Context) {
   const visible = apps.filter((app) => appVisible(ctx, app.id, entitled)).map((app) => ({
     ...app,
     nav: app.nav.filter((item) => {
+      const deferred = deferredByNav(app.id, item.id);
+      if (deferred && !entitled.has(`feature:${deferred.id}`)) return false;
       if (item.needs && !anyCap(ctx, item.needs)) return false;
       if (item.kind === "collection") { const col = collectionById(item.collection); return !!col && (anyCap(ctx, col.read) || (!!col.self && !!me) || (!!col.selfCreate && !!me)); }
       return true;
@@ -1584,7 +1588,11 @@ async function setApp(ctx: Context, raw: unknown) {
 }
 
 // ------------------------------------------------------------------ dispatcher
+/** Actions that create or progress deferred recruitment work. Candidate export and erasure stay open so data-protection duties can still be met. */
+const recruitmentWork = new Set(["recruitment.hire", "recruitment.saveInterviewDraft"]);
+
 export async function suiteAction(ctx: Context, action: string, input: unknown): Promise<unknown> {
+  if (recruitmentWork.has(action) && !(await entitledApps(ctx)).has("recruitment")) throw new HttpError(403, "Recruitment is not part of this company's plan.");
   switch (action) {
     case "suite.apps": return appsList(ctx);
     case "announcements.list": return activeAnnouncements(ctx);

@@ -15,7 +15,7 @@ import { announcementSeverities, announcementStatus, cleanAnnouncementText } fro
 import { jobHealth, knownJobs } from "@/domain/platform/jobs";
 import { poundsToMicros } from "@/domain/theo/org-limits";
 import { validSupportReason } from "@/domain/platform/security";
-import { normaliseEntitlements, grantedModules, sellableModules } from "@/domain/platform/entitlements";
+import { normaliseEntitlements, grantedModules, grantedDeferred, deferredChoices, sellableModules } from "@/domain/platform/entitlements";
 
 /**
  * Platform Console: the only code that works across companies. It is deliberately narrow.
@@ -292,7 +292,7 @@ export async function platformAction(headers: Headers, action: string, input: un
       const overview = (rows ?? []).find((row) => row.id === target.id);
       if (error || !overview) throw new Error("The company could not be loaded.");
       const stored = ((entitlement as { apps: string[] | null } | null)?.apps ?? null);
-      return { company: overview, modules: { available: sellableModules, granted: grantedModules(stored), all: stored === null }, audit: audit ?? [], support: support ?? [], theoEnabled: Boolean((theoRow as { enabled: boolean } | null)?.enabled) };
+      return { company: overview, modules: { available: sellableModules, granted: grantedModules(stored), all: stored === null, deferred: { available: deferredChoices, granted: grantedDeferred(stored) } }, audit: audit ?? [], support: support ?? [], theoEnabled: Boolean((theoRow as { enabled: boolean } | null)?.enabled) };
     }
     case "platform.setModules": {
       await write();
