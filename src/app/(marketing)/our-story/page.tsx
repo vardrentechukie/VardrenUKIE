@@ -33,7 +33,7 @@ export default function OurStoryPage() {
             <p className="mt-6 font-brand text-2xl font-semibold tracking-tight text-(--mk-ink)">Built from frontline experience.</p>
           </div>
           <div className="grid max-w-2xl gap-6 text-lg leading-relaxed text-(--mk-ink-soft) sm:text-xl">
-            <p>Founded by an SIA-licensed security officer with experience across retail loss prevention, football match security and static guarding, Vardren is being developed with a firsthand understanding of the challenges facing the private security industry.</p>
+            <p>Founded by someone with SIA Security Guarding licence experience across retail loss prevention, football match security and static guarding, Vardren is being developed with a firsthand understanding of the challenges facing the private security industry.</p>
             <p>From time-consuming incident reports and daily occurrence books to fragmented communications, workforce scheduling and administrative processes, we understand how much time can be spent managing security work rather than delivering it.</p>
             <p>We believe technology should make the job easier, not add another layer of complexity.</p>
             <p>That’s why we’re building Vardren: one connected platform bringing together workforce management, frontline operations, communications, HR and compliance.</p>
@@ -74,7 +74,7 @@ export default function OurStoryPage() {
           <Eyebrow>Our promise</Eyebrow>
           <h2 id="promise-title" className="mx-auto mt-6 max-w-3xl font-brand text-3xl font-semibold leading-[1.2] tracking-tight text-(--mk-ink) text-balance sm:text-5xl">Less administration. Better-connected teams. <Highlight>More time for security.</Highlight></h2>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed">Vardren is a security software company, not a security contractor. We build the tools; your officers and your company do the work that keeps people safe.</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3"><ButtonLink href="/contact" arrow>Request a demo</ButtonLink><ButtonLink href="/platform" variant="secondaryLight">Explore the platform</ButtonLink></div>
+          <div className="mt-8 flex flex-wrap justify-center gap-3"><ButtonLink href="/contact" arrow>Book a demo</ButtonLink><ButtonLink href="/platform" variant="secondaryLight">Explore the platform</ButtonLink></div>
         </div>
       </Section>
 

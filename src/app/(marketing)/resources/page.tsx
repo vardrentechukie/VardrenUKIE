@@ -18,7 +18,7 @@ type Status = "Available" | "In preparation" | "Not yet available";
  * Everything else is shown as in preparation, so the site never implies a policy, commitment or certification that does not exist.
  */
 const items: { name: string; body: string; status: Status; href?: string }[] = [
-  { name: "Security overview", body: "How authentication, access control, company data separation, audit history and offline records work.", status: "Available", href: "/security" },
+  { name: "Security overview", body: "How authentication, access control, company data separation and audit history work.", status: "Available", href: "/security" },
   { name: "Company information", body: "Who is behind Vardren and how to reach us.", status: "Available", href: "#company" },
   { name: "Reporting a vulnerability", body: "How to tell us about a security problem.", status: "Available", href: "#vulnerability" },
   { name: "Customer support", body: "Customers are supported through their account and the contact form. Support hours and response targets are not yet published.", status: "In preparation" },
@@ -66,7 +66,7 @@ export default function ResourcesPage() {
               <div className="rounded-2xl bg-white/75 p-4"><dt className="text-(--mk-muted)">Development started</dt><dd className="font-medium text-(--mk-ink)">2026</dd></div>
               <div className="rounded-2xl bg-white/75 p-4"><dt className="text-(--mk-muted)">Founder</dt><dd className="font-medium text-(--mk-ink)">Kyle Robb, SIA-licensed Security Officer</dd></div>
               <div className="rounded-2xl bg-white/75 p-4"><dt className="text-(--mk-muted)">Market</dt><dd className="font-medium text-(--mk-ink)">United Kingdom</dd></div>
-              <div className="rounded-2xl bg-white/75 p-4"><dt className="text-(--mk-muted)">Contact</dt><dd className="font-medium text-(--mk-ink)"><Link href="/contact" className="underline underline-offset-4">Request a demo or ask a question</Link></dd></div>
+              <div className="rounded-2xl bg-white/75 p-4"><dt className="text-(--mk-muted)">Contact</dt><dd className="font-medium text-(--mk-ink)"><Link href="/contact" className="underline underline-offset-4">Book a demo or ask a question</Link></dd></div>
             </dl>
           </div>
           <div className="grid gap-4">

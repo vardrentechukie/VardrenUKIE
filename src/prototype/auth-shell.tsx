@@ -108,7 +108,7 @@ export function AccessNotice() {
     <div className="grid gap-3 border-t border-black/10 pt-4 text-center">
       <p className="text-sm text-fg-secondary">Vardren accounts are provided by your organisation. Contact your administrator if you require access.</p>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <Link href="/contact?reason=demo" className={link}>Request a demo</Link>
+        <Link href="/contact?reason=demo" className={link}>Book a demo</Link>
         <Link href="/contact?reason=sales" className={link}>Contact sales</Link>
         <Link href="/contact?reason=support" className={link}>Contact support</Link>
       </div>

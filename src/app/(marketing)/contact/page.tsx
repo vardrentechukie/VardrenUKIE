@@ -4,8 +4,8 @@ import { Eyebrow, Heading, Highlight, Lead } from "@/components/marketing/ui";
 import { ContactForm } from "./contact-form";
 
 export const metadata: Metadata = {
-  title: "Request a demo",
-  description: "Tell us about your security operation and we’ll show you how Vardren would work for your officers, supervisors, control room and clients.",
+  title: "Book a demo",
+  description: "Tell us about your security operation and we’ll show you how Vardren would work for your officers, supervisors and managers.",
   alternates: { canonical: "/contact" },
 };
 
@@ -16,7 +16,7 @@ const promises = [
 ];
 
 const reasons = {
-  demo: { eyebrow: "Request a demo", lead: "Tell us a little about your company and what you’d like to improve. We’ll be in touch to arrange a walkthrough." },
+  demo: { eyebrow: "Book a demo", lead: "Tell us a little about your company and what you’d like to improve. We’ll be in touch to arrange a walkthrough." },
   sales: { eyebrow: "Contact sales", lead: "Tell us about your operation and what you need. Our team will reply about plans, modules and how your company would be set up on Vardren." },
   support: { eyebrow: "Contact support", lead: "Already a Vardren customer? Your company administrator is your first contact. If you cannot reach them, tell us who you are and what you need and we will reply." },
 } as const;

@@ -11,12 +11,12 @@ export const metadata: Metadata = {
 };
 
 const areas = [
-  { icon: KeyRound, title: "Authentication", points: ["Salted password hashing and HTTP-only session cookies", "Authenticator-app two-factor verification, which administrators can require", "Sessions with an absolute eight-hour lifetime by default", "Saved recovery codes. Using one signs out every session and resets the authenticator", "Rate limits on sign-in, sign-up and recovery"] },
-  { icon: UsersRound, title: "Access control", points: ["Permissions by role, adjustable by your administrators", "People only see the sites they are assigned to", "Restricted intelligence limited to supervisors", "Approval workflows for incidents and intelligence", "Review and sign out of devices and sessions from the admin area"] },
-  { icon: FolderLock, title: "Communications integrity", points: ["Sent messages cannot be deleted; edits and withdrawals keep the original on record", "Acknowledgements are recorded with the person and the time", "Client pages use private, expiring links that supervisors can revoke at any time", "Shared files are stored privately and opened through short-lived links", "Previews and downloads of shared files are written to the audit history", "Restricted channels are limited to supervisors and control"] },
+  { icon: KeyRound, title: "Authentication", points: ["Salted password hashing and HTTP-only session cookies", "Authenticator-app two-factor verification, which administrators can require", "Sessions with an absolute eight-hour lifetime by default", "Saved recovery codes. Using one signs out every session and resets the authenticator", "Rate limits on sign-in and recovery, and no public sign-up: accounts are created from invitations"] },
+  { icon: UsersRound, title: "Access control", points: ["Permissions by role, adjustable by your administrators", "People only see the sites they are assigned to", "Approval workflows for incidents", "Review and sign out of devices and sessions from the admin area"] },
+  { icon: FolderLock, title: "Communications integrity", points: ["Sent messages cannot be deleted; edits and withdrawals keep the original on record", "Acknowledgements are recorded with the person and the time", "Shared files are stored privately and opened through short-lived links", "Previews and downloads of shared files are written to the audit history", "Restricted channels are limited to supervisors"] },
   { icon: ScrollText, title: "Audit and retention", points: ["Audit history for sensitive actions and administrative changes", "Finalised notebook entries are locked, and amendments are recorded alongside the original", "Retention review on a schedule you set. Nothing is deleted automatically"] },
   { icon: Lock, title: "Data protection", points: ["Each company's records are kept separate from every other company's", "Application data held in a private database and storage, accessed only through the Vardren server", "Integration credentials encrypted before they are stored", "The browser never receives database credentials", "Database access for public roles is removed from application tables"] },
-  { icon: WifiOff, title: "Working offline", points: ["Pending records are encrypted on the device with non-extractable keys", "Records are scoped to the person’s account and organisation", "Conflicts are shown and resolved by a person, not overwritten", "Clearing browser data also clears unsent records, so sync promptly"] },
+  { icon: WifiOff, title: "Working offline", points: ["Selected officer workflows can queue records on the device and send them when the connection returns. Not every function works offline", "Queued records are scoped to the person’s account and organisation", "Clearing browser data also clears unsent records, so send promptly", "Offline behaviour is still being verified on supported devices"] },
 ];
 
 const tints = ["bg-(--mk-lavender)", "bg-(--mk-blush)", "bg-(--mk-mint)", "bg-(--mk-sky)", "bg-(--mk-butter)", "bg-(--mk-peach)"];
@@ -49,7 +49,7 @@ export default function SecurityPage() {
           <SectionIntro id="honest-title" title="Honest about what the platform does and doesn’t do." className="mt-4" />
           <div className="mt-6 grid max-w-3xl gap-4 text-lg leading-relaxed">
             <p>Anyone who can open a conversation can save the files shared in it, so add people to channels and groups with care. Emergency alerts are messages in Vardren. They do not contact the emergency services and are not a monitored alarm.</p>
-            <p>Vardren helps your organisation keep and protect its records. It does not replace your own policies, data protection assessments or legal advice.</p>
+            <p>Some controls described here are still being verified before launch, and we only describe what is implemented. Vardren helps your organisation keep and protect its records. It does not replace your own policies, data protection assessments or legal advice.</p>
           </div>
           <ButtonLink href="/contact" arrow className="mt-8">Ask us a security question</ButtonLink>
         </div>

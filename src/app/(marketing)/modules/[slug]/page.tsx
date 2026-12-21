@@ -15,10 +15,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const m = moduleBySlug((await params).slug);
   if (!m) return {};
   return {
-    title: { absolute: m.slug === "theo" ? `${m.name}: ${m.purpose} · Vardren` : `${m.name}: ${m.purpose} for security companies` },
+    title: { absolute: `${m.name}: ${m.purpose} for security companies` },
     description: `${m.summary} ${m.intro.split(". ")[0]}.`,
     alternates: { canonical: `/modules/${m.slug}` },
-    openGraph: { title: m.slug === "theo" ? `${m.name} · Vardren` : m.name, description: m.summary, url: `/modules/${m.slug}` },
+    openGraph: { title: m.name, description: m.summary, url: `/modules/${m.slug}` },
   };
 }
 
@@ -28,6 +28,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
   if (!m) {
     const current = currentModuleSlug(slug);
     if (current) redirect(`/modules/${current}`);
+    if (slug === "theo") redirect("/modules");
     notFound();
   }
   const index = modules.indexOf(m);
@@ -43,7 +44,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
         lead={m.intro}
       >
         <div className="mt-10 flex flex-wrap gap-3">
-          <ButtonLink href={`/contact?module=${m.slug}`} arrow>Request a {m.name} demo</ButtonLink>
+          <ButtonLink href={`/contact?module=${m.slug}`} arrow>Book a {m.name} demo</ButtonLink>
           <ButtonLink href="/platform" variant="secondaryLight">See the whole platform</ButtonLink>
         </div>
       </PageHero>
@@ -58,8 +59,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
                 <p className="font-brand text-2xl font-semibold tracking-tight text-(--mk-ink)">{m.name}</p>
               </div>
             </div>
-            <h2 id="inside-title" className="mt-10 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-4xl">{m.status ? "Planned capabilities" : "What’s inside"}</h2>
-            {m.status && <p className="mt-3 rounded-2xl bg-white/75 p-4 text-[15px] leading-snug text-(--mk-ink)">In development. {m.name} is not yet available to customers, and these capabilities may change before release.</p>}
+            <h2 id="inside-title" className="mt-10 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-4xl">What’s inside</h2>
             <ul className="mt-6 grid gap-2 sm:grid-cols-2">
               {m.features.map((f) => (
                 <li key={f} className="flex items-start gap-3 rounded-2xl bg-white/75 p-4 text-[15px] leading-snug text-(--mk-ink)">
@@ -67,6 +67,14 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
                 </li>
               ))}
             </ul>
+            {m.planned.length > 0 && (
+              <div className="mt-8 rounded-2xl border border-dashed border-black/40 p-5">
+                <p className="text-sm font-medium text-(--mk-ink)">Planned or still being tested. Not available to customers today.</p>
+                <ul className="mt-3 grid gap-2">
+                  {m.planned.map((f) => <li key={f} className="text-[15px] leading-snug text-(--mk-ink-soft)">{f}</li>)}
+                </ul>
+              </div>
+            )}
           </div>
           <div className="mk-glass flex flex-col rounded-[32px] p-8 sm:p-10">
             <Eyebrow className="self-start">Who uses it</Eyebrow>

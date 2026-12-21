@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Solutions for security businesses",
-  description: "How Vardren fits manned guarding, retail, event, mobile, corporate and in-house security teams, and control rooms. Built from frontline experience.",
+  description: "How Vardren fits manned guarding, retail, event, mobile, corporate and in-house security teams, and supervisors. Built from frontline experience.",
   alternates: { canonical: "/solutions" },
 };
 
@@ -17,7 +17,7 @@ export default function SolutionsPage() {
   return (
     <>
       <PageHero eyebrow={<Eyebrow>Solutions</Eyebrow>} title="Built around how your kind of security works." lead="Every security business is different. See how the same connected platform fits the way you operate.">
-        <div className="mt-10 flex flex-wrap gap-3"><ButtonLink href="/contact" arrow>Request a demo</ButtonLink><ButtonLink href="/platform" variant="secondaryLight">Explore the platform</ButtonLink></div>
+        <div className="mt-10 flex flex-wrap gap-3"><ButtonLink href="/contact" arrow>Book a demo</ButtonLink><ButtonLink href="/platform" variant="secondaryLight">Explore the platform</ButtonLink></div>
       </PageHero>
       <Section>
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

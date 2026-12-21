@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 
 const included = [
   { icon: Smartphone, text: "The officer app, on the phones your team already carry" },
-  { icon: LayoutDashboard, text: "The desktop workspace for control rooms and managers" },
-  { icon: Settings2, text: "Administration for users, permissions, sites and devices" },
-  { icon: Building2, text: "Guided company set-up for security companies" },
+  { icon: LayoutDashboard, text: "The desktop workspace for managers and supervisors" },
+  { icon: Settings2, text: "Administration for users, permissions and sites" },
+  { icon: Building2, text: "Managed company set-up by Vardren" },
   { icon: Fingerprint, text: "Two-factor sign-in and role-based access" },
   { icon: ClipboardCheck, text: "Audit history for sensitive actions" },
   { icon: Lock, text: "Your company’s data kept separate from every other" },
@@ -24,7 +24,7 @@ const included = [
 const faqs = [
   { q: "Can we start with one module?", a: "Yes. Modules are switched on according to your subscription, so you can start with the one you need most and add others later without a new integration." },
   { q: "Do officers need company phones?", a: "No. The officer app runs on the phones your officers already carry, and records are tied to their own account." },
-  { q: "Can our clients see their reports?", a: "Yes, with Vardren Client. You choose what is published to each client, and their requests are timed and tracked." },
+  { q: "Can our clients log in?", a: "Not yet. A separate client portal is planned for a later release, once its access controls and workflows have been tested." },
   { q: "Is Vardren available outside the UK?", a: "Today Vardren is built for security companies in the United Kingdom, with SIA and Approved Contractor Scheme details. If you operate elsewhere, get in touch and we will be straightforward about where we are." },
 ];
 
@@ -36,7 +36,7 @@ export default function PricingPage() {
       </PageHero>
 
       <Section id="picker" labelledBy="picker-title" className="scroll-mt-24">
-        <SectionIntro id="picker-title" eyebrow="Step one" title="Choose your products." lead="Pick as many or as few as you like. Theo is in development, so it is shown for interest only. Your selection is carried into the demo form." />
+        <SectionIntro id="picker-title" eyebrow="Step one" title="Choose your products." lead="Pick as many or as few as you like. Your selection is carried into the demo form." />
         <div className="mt-12"><ModulePicker /></div>
       </Section>
 

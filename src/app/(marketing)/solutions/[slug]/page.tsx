@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check } from "lucide-react";
-import { ArrowChip, ButtonLink, Eyebrow, Section, SectionIntro } from "@/components/marketing/ui";
+import { ArrowChip, ButtonLink, Section, SectionIntro } from "@/components/marketing/ui";
 import { CtaBand, PageHero } from "@/components/marketing/sections";
 import { solutionBySlug, solutions } from "@/components/marketing/solutions";
 import { moduleBySlug, tintClass } from "@/components/marketing/modules";
@@ -34,7 +34,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         title={s.headline}
         lead={s.intro}
       >
-        <div className="mt-10 flex flex-wrap gap-3"><ButtonLink href="/contact" arrow>Request a demo</ButtonLink><ButtonLink href="/modules" variant="secondaryLight">See the products</ButtonLink></div>
+        <div className="mt-10 flex flex-wrap gap-3"><ButtonLink href="/contact" arrow>Book a demo</ButtonLink><ButtonLink href="/modules" variant="secondaryLight">See the products</ButtonLink></div>
       </PageHero>
 
       <Section labelledBy="challenges-title">

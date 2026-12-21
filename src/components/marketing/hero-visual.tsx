@@ -35,11 +35,11 @@ function ControlDashboard() {
           <div className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
             <div className="flex items-center justify-end gap-2">
               <span className="flex size-9 items-center justify-center rounded-full bg-white/80"><Bell className="size-4 text-(--mk-ink-soft)" /></span>
-              <span className="flex items-center gap-2 rounded-full bg-white/80 py-1 pl-1 pr-3 text-xs font-medium text-(--mk-ink)"><span className="flex size-7 items-center justify-center rounded-full bg-(--mk-mint) text-[10px] font-semibold">CR</span>Control room</span>
+              <span className="flex items-center gap-2 rounded-full bg-white/80 py-1 pl-1 pr-3 text-xs font-medium text-(--mk-ink)"><span className="flex size-7 items-center justify-center rounded-full bg-(--mk-mint) text-[10px] font-semibold">CR</span>Supervisor</span>
             </div>
-            <p className="mt-2 text-center font-brand text-2xl font-semibold tracking-tight text-(--mk-ink) sm:text-[2rem]">Good evening, Control</p>
+            <p className="mt-2 text-center font-brand text-2xl font-semibold tracking-tight text-(--mk-ink) sm:text-[2rem]">Good evening</p>
             <div className="mt-4 flex justify-center gap-2 text-xs">
-              {["Search", "Dispatch", "Broadcast"].map((label, i) => (
+              {["Search", "Roster", "Broadcast"].map((label, i) => (
                 <span key={label} className={cn("rounded-full px-3 py-1.5 font-medium", i === 0 ? "bg-white text-(--mk-ink) ring-1 ring-(--mk-signal)/40" : "bg-white/60 text-(--mk-ink-soft)")}>{label}</span>
               ))}
             </div>
@@ -103,8 +103,8 @@ function IncidentCard() {
       <p className="mt-3 font-brand text-xl font-semibold leading-tight tracking-tight text-(--mk-ink)">Welfare concern reported by member of public</p>
       <div className="mt-auto flex flex-wrap gap-1.5 pt-4 text-[11px]">
         <span className="rounded-full bg-(--red-50) px-2.5 py-1 font-medium text-(--red-700)">High</span>
-        <span className="rounded-full border border-(--mk-line) px-2.5 py-1 text-(--mk-ink-soft)">Unit 11 dispatched</span>
-        <span className="rounded-full border border-(--mk-line) px-2.5 py-1 text-(--mk-ink-soft)">Timer 04:12</span>
+        <span className="rounded-full border border-(--mk-line) px-2.5 py-1 text-(--mk-ink-soft)">Officer attending</span>
+        <span className="rounded-full border border-(--mk-line) px-2.5 py-1 text-(--mk-ink-soft)">Opened 22:41</span>
       </div>
     </div>
   );

@@ -2,34 +2,27 @@ import Link from "next/link";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import Image from "next/image";
-import { Check, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { ArrowChip, Eyebrow, Highlight, Section, SectionIntro, TextLink } from "./ui";
-import { tintClass } from "./modules";
+import { deferredLater, tintClass } from "./modules";
 import { solutions } from "./solutions";
 import { cn } from "@/lib/utils";
 
-/** Theo is not live. This section says so plainly and promises nothing beyond what is planned. */
-export function TheoPreview() {
+/** Deferred and unfinished areas, stated plainly. Nothing here is available to customers today. */
+export function PlannedLater() {
   return (
-    <Section labelledBy="theo-title" className="pt-0 sm:pt-0">
-      <div className="mk-glass grid gap-10 rounded-[32px] p-8 sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-        <div>
-          <Eyebrow><Sparkles className="size-3.5" aria-hidden />Theo · In development</Eyebrow>
-          <h2 id="theo-title" className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-5xl">Meet Theo, your integrated AI assistant.</h2>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed">Theo is the assistant being built into Vardren for administrators, schedulers and payroll officers. It is not yet available to customers, and nothing in the platform depends on it.</p>
-        </div>
-        <ul className="grid gap-2">
-          {[
-            "Answers questions from the information your role is allowed to see",
-            "Helps draft reports and summaries for you to check",
-            "Proposes actions, which only happen after you approve them",
-            "Never makes employment, disciplinary or vetting decisions",
-          ].map((t) => (
-            <li key={t} className="flex gap-3 rounded-2xl bg-white/80 p-4 text-[15px] leading-snug text-(--mk-ink)"><Check className="mt-0.5 size-4 shrink-0 text-(--mk-signal)" aria-hidden />{t}</li>
+    <Section labelledBy="planned-title" className="pt-0 sm:pt-0">
+      <div className="mk-glass rounded-[32px] p-8 sm:p-12">
+        <Eyebrow><Sparkles className="size-3.5" aria-hidden />Planned for later releases</Eyebrow>
+        <h2 id="planned-title" className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-5xl">Not available today.</h2>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed">The first release focuses on the everyday work: from your first roster to your monthly client report. These areas are planned for later and are not available to customers.</p>
+        <ul className="mt-8 grid gap-2 md:grid-cols-2">
+          {deferredLater.map((d) => (
+            <li key={d.name} className="rounded-2xl bg-(--mk-canvas) p-4 text-[15px] leading-snug text-(--mk-ink)"><span className="font-medium">{d.name}.</span> <span className="text-(--mk-ink-soft)">{d.body}</span></li>
           ))}
         </ul>
+        <p className="mt-6 text-sm text-(--mk-subtle)">Planned features may change before release.</p>
       </div>
-      <p className="mt-3 text-center text-xs text-(--mk-subtle)">Planned capabilities. They may change before release.</p>
     </Section>
   );
 }
@@ -53,7 +46,7 @@ export function FounderSection() {
           <span aria-hidden className="font-brand text-7xl font-semibold leading-none text-(--mk-yellow)">“</span>
           <div className="mt-10">
             <p className="font-brand text-2xl font-semibold tracking-tight">Kyle Robb</p>
-            <p className="mt-2 text-[15px] leading-relaxed text-white/70">Founder, Vardren Technologies<br />SIA-licensed Security Officer</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-white/70">Founder, Vardren Technologies<br />SIA Security Guarding licence experience</p>
           </div>
         </div>
       </div>
@@ -66,10 +59,10 @@ const shots = [
   { file: "workforce-rostering.png", title: "Workforce rostering" },
   { file: "officer-app.png", title: "Officer mobile app" },
   { file: "incident-management.png", title: "Incident management" },
-  { file: "control-room.png", title: "Control room" },
-  { file: "hr-and-compliance.png", title: "HR and compliance" },
+  { file: "people-and-licences.png", title: "People and licences" },
   { file: "communications.png", title: "Communications" },
-  { file: "client-portal.png", title: "Client portal" },
+  { file: "clients-and-sites.png", title: "Clients and sites" },
+  { file: "reports.png", title: "Reports" },
 ];
 
 export function ProductShowcase() {
@@ -115,7 +108,7 @@ export function SolutionsPreview() {
 const faqs = [
   { q: "Can we start with one product?", a: "Yes. Products are switched on according to your subscription, so you can start with the one you need most and add others later without a new integration." },
   { q: "Do officers need company phones?", a: "No. The officer app runs on the phones your officers already carry, and records are tied to their own account." },
-  { q: "Can our clients see their reports?", a: "Yes, with Vardren Client. You choose what is published to each client, and their requests are timed and tracked." },
+  { q: "Can our clients log in?", a: "Not yet. A separate client portal is planned for a later release, once its access controls and workflows have been tested." },
   { q: "Is Theo available?", a: "Not yet. Theo is in development, nothing in Vardren depends on it, and it will never make employment, disciplinary or vetting decisions." },
   { q: "Where is our data held?", a: "Each company’s records are kept separate from every other company’s. Full hosting and data location details are still being prepared, and we will share them with you in writing before you rely on Vardren." },
   { q: "Which countries does Vardren support?", a: "Today Vardren is built for security companies in the United Kingdom, with SIA and Approved Contractor Scheme details." },

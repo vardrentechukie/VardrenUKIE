@@ -12,21 +12,20 @@ Source: Kyle Robb's brand brief, December 2026. This file is the working referen
 - Market: United Kingdom only for now (SIA, Approved Contractor Scheme). The Our story vision still says "United Kingdom and Ireland" as an ambition; do not describe Irish support as available until it is built.
 - Personality: professional, modern, confident, practical, approachable. Vardren is a security software company, not a security contractor.
 
-## Products (one platform, not separate systems)
+## Modules (six launch modules, one platform)
 | Name | Purpose | Website colour |
 |---|---|---|
-| Vardren Workforce | Scheduling and attendance (also payroll review and export) | Lavender |
-| Vardren Operations | Operational reporting (incidents, occurrence book, evidence, intelligence, forms, assets) | Peach |
-| Vardren Command | Control room management | Yellow |
-| Vardren People | Human resources | Mint |
-| Vardren Connect | Internal communications | Ice blue |
-| Vardren Compliance | Licensing, vetting and training | Mint |
-| Vardren Client | Customer portal | Light grey |
-| Vardren Insights | Reporting and analytics | Lilac |
-| Theo | Integrated AI assistant (in development) | Lilac |
+| Vardren Workforce | Scheduling, attendance, timesheets and payroll preparation (no statutory payroll) | Lavender |
+| Vardren People | Employees, leave, licences, vetting and training | Mint |
+| Vardren Operations | Incidents, occurrence book, notebook, patrols, live board, handovers | Peach |
+| Vardren Clients & Sites | Clients, contracts, sites, assignment instructions, site documents | Light grey |
+| Vardren Communications | Messaging, announcements, briefings | Ice blue |
+| Vardren Reports | Operational, workforce and compliance reporting | Lilac |
 
-Brief gave colours for Workforce, Operations, People/HR, Communications and Analytics/Theo only. Command, Compliance and Client were chosen on the website and can change.
-The signed-in app maps colours differently (`brand.colours.modules`: workforce lavender, incidents peach, HR mint, scheduling ice, Theo lilac, command black). The website follows the brief; the app is unchanged pending a decision.
+Home and Settings are supporting workspaces inside the app.
+The website lists only what exists today under "What is inside" and keeps everything else under "Planned or still being tested". Deferred for later and shown only as "Planned for later releases": Intelligence, advanced command and control, recruitment and careers, advanced assets, client portal, custom report builder, Theo. Do not move an item into "What is inside" until it is built and verified.
+Headline: "Your workforce. Your operations. One platform." Supporting line: "Built from frontline experience." Calls to action: Book a demo, Explore the platform, Sign in. No public sign-up.
+Founder: describe as having SIA Security Guarding licence experience (retail loss prevention, football match security, static guarding). Development began in 2026.
 
 ## Use
 Security officers, frontline teams, connected operations, workforce management, officer welfare, operational efficiency, service delivery. British English throughout.
@@ -41,7 +40,7 @@ Manrope for headlines and marketing (`--font-brand`). Inter for the application,
 Authentic only: frontline officers, control rooms, retail, football stadiums and events, corporate and industrial sites, operations managers using technology. No padlocks, shields, hackers, military imagery or stock-looking visuals. Slots needed: home hero visual, Our story, founder section (portrait), and one image per product page header.
 
 ## Website structure (Dec 2026 refinement)
-Navigation: Product (dropdown of the nine products) | Solutions (dropdown of seven) | Pricing | About | Resources | Contact, with Sign in and Request a demo on the right.
+Navigation: Product (dropdown of the six modules) | Solutions (dropdown of seven) | Pricing | About | Resources | Contact, with Sign in and Book a demo on the right.
 Solutions pages are in `src/components/marketing/solutions.ts`; every bullet there must describe something the product does today.
 `/resources` lists trust documents with an honest status. Only mark an item "Available" when the content exists and is true. Do not publish privacy, terms or data processing text until it has been properly written and reviewed.
-Product screenshots: drop real screenshots (fictional demo data only) into `public/product/` as `workforce-rostering.png`, `officer-app.png`, `incident-management.png`, `control-room.png`, `hr-and-compliance.png`, `communications.png`, `client-portal.png`. The homepage "See the software itself" section appears automatically for each file that exists.
+Product screenshots: drop real screenshots (fictional demo data only) into `public/product/` as `workforce-rostering.png`, `officer-app.png`, `incident-management.png`, `people-and-licences.png`, `communications.png`, `clients-and-sites.png`, `reports.png`. The homepage "See the software itself" section appears automatically for each file that exists.

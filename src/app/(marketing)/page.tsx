@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CalendarClock, ClipboardCheck, FileLock2, Fingerprint, KeyRound, Layers3, Lock, Radio, ScrollText, ShieldCheck, Split, UsersRound, WifiOff } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarClock, ClipboardCheck, FileLock2, Fingerprint, KeyRound, Layers3, Lock, Radio, ScrollText, ShieldCheck, Smartphone, Split, UsersRound } from "lucide-react";
 import { ButtonLink, Container, Eyebrow, Heading, Highlight, Lead, Section, SectionIntro } from "@/components/marketing/ui";
 import { HeroVisual } from "@/components/marketing/hero-visual";
 import { modules, tintClass } from "@/components/marketing/modules";
 import { CtaBand, ModuleGroups } from "@/components/marketing/sections";
-import { Faq, FounderSection, ProductShowcase, SolutionsPreview, TheoPreview } from "@/components/marketing/home-sections";
+import { Faq, FounderSection, PlannedLater, ProductShowcase, SolutionsPreview } from "@/components/marketing/home-sections";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -28,15 +28,15 @@ const fragments = [
 const steps = [
   { n: "01", title: "Plan", body: "Build rosters from people who are licensed, vetted and trained for the site, with assignment instructions and risk assessments attached." },
   { n: "02", title: "Deploy", body: "Officers clock in on their own device, see their post and patrols, and receive briefings and broadcasts that must be acknowledged." },
-  { n: "03", title: "Respond", body: "Incidents, occurrences and welfare checks reach control as they happen. Dispatch, escalate and hand over from one live board." },
-  { n: "04", title: "Prove", body: "Timesheets flow to payroll, records stay locked and auditable, and clients see the service you delivered through their own portal." },
+  { n: "03", title: "Respond", body: "Incidents and occurrence entries reach supervisors as they happen, and shifts hand over with the record intact." },
+  { n: "04", title: "Prove", body: "Timesheets flow to payroll preparation, finalised records stay locked, and the evidence of the service you delivered is in one place." },
 ];
 
 const frontline = [
   { icon: Split, title: "Operations and workforce in one record", body: "The officer on the roster is the officer who clocks in, files the incident and appears on the client report. No re-keying between systems." },
-  { icon: Radio, title: "Command and control built in", body: "A live board, dispatch with escalation timers, welfare checks and controller handover sit alongside rostering, not in a separate product." },
+  { icon: Radio, title: "Live oversight built in", body: "A live board, patrols and shift handovers sit alongside rostering, not in a separate product." },
   { icon: ScrollText, title: "Evidence you can stand behind", body: "Locked notebook entries, a tamper-evident occurrence book and hashed evidence with a chain of custody, organised so you can respond to a client, an insurer or the police." },
-  { icon: WifiOff, title: "Works where the signal doesn't", body: "Records are encrypted and queued on the device in plant rooms and basements, then sent when the connection returns. Nothing is overwritten silently." },
+  { icon: Smartphone, title: "Fast reporting on the phone officers already carry", body: "Incidents, occurrence entries and notebook entries are recorded on the officer's own phone. Finalised records are locked and corrections sit alongside the original." },
 ];
 
 const controls = [
@@ -52,7 +52,6 @@ const compliance = [
   "SIA licence records and expiry dates for every officer",
   "Vetting, right to work and qualifications in one matrix",
   "Training records, site inductions and competency",
-  "Audit preparation views for inspections and tenders",
 ];
 
 const structuredData = {
@@ -73,10 +72,10 @@ export default function Home() {
         <Container className="relative">
           <div className="mk-rise mx-auto max-w-5xl text-center">
             <Eyebrow>Built from frontline experience.</Eyebrow>
-            <Heading as="h1" className="mt-7"><span id="hero-title">Built for the people who <Highlight>keep us safe.</Highlight></span></Heading>
+            <Heading as="h1" className="mt-7"><span id="hero-title">Your workforce. Your operations. <Highlight>One platform.</Highlight></span></Heading>
             <Lead className="mx-auto mt-7 max-w-2xl">One connected platform for managing security workforces, frontline operations, communications and compliance.</Lead>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <ButtonLink href="/contact" arrow>Request a demo</ButtonLink>
+              <ButtonLink href="/contact" arrow>Book a demo</ButtonLink>
               <ButtonLink href="/platform" variant="secondaryLight">Explore the platform</ButtonLink>
             </div>
           </div>
@@ -90,7 +89,7 @@ export default function Home() {
       <ProductShowcase />
 
       {/* Module marquee */}
-      <section aria-label="The connected capabilities of Vardren" className="border-y border-white bg-white/50 py-6">
+      <section aria-label="The six Vardren modules" className="border-y border-white bg-white/50 py-6">
         <div className="mk-marquee overflow-hidden">
           <ul className="mk-marquee-track flex w-max gap-3">
             {[...modules, ...modules].map((m, i) => (
@@ -134,7 +133,7 @@ export default function Home() {
 
       {/* Modules */}
       <Section id="modules" labelledBy="modules-title" className="scroll-mt-24">
-        <SectionIntro id="modules-title" eyebrow="One platform" title="Everything a security operation runs on." lead="Eight connected capabilities, and Theo. They are parts of one product, so they share the same people, sites and records and adding the next never means another integration." />
+        <SectionIntro id="modules-title" eyebrow="Six modules, one platform" title="Everything a security operation runs on." lead="Six connected modules. They are parts of one product, so they share the same people, sites and records and adding the next never means another integration." />
         <div className="mt-14"><ModuleGroups /></div>
       </Section>
 
@@ -181,7 +180,7 @@ export default function Home() {
           <div className="mk-glass rounded-[32px] p-8 sm:p-10">
             <Eyebrow><ShieldCheck className="size-3.5" aria-hidden />Security</Eyebrow>
             <h2 id="trust-title" className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-4xl">You decide who sees what.</h2>
-            <p className="mt-4 max-w-lg text-lg leading-relaxed">Incident records, intelligence and personnel files are sensitive. Vardren protects them with controls your organisation sets.</p>
+            <p className="mt-4 max-w-lg text-lg leading-relaxed">Incident records and personnel files are sensitive. Vardren protects them with controls your organisation sets.</p>
             <ul className="mt-8 grid gap-2 sm:grid-cols-2">
               {controls.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex gap-3 rounded-2xl bg-white/80 p-4 text-[15px] leading-snug text-(--mk-ink-soft)"><Icon className="mt-0.5 size-5 shrink-0 text-(--mk-signal)" aria-hidden />{text}</li>
@@ -202,7 +201,7 @@ export default function Home() {
         </div>
       </Section>
 
-      <TheoPreview />
+      <PlannedLater />
 
       <Faq />
 
