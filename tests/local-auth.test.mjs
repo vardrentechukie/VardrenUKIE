@@ -42,7 +42,8 @@ async function fixture() {
     method: "POST", headers: { "Content-Type": "application/json", Origin: origin, Cookie: cookie }, body: JSON.stringify(body),
   }));
   // Public sign-up over HTTP is closed. Fixtures create accounts the way Vardren's own invitation step does: by calling the API from the server.
-  const signUp = (body) => instance.auth.api.signUpEmail({ body, asResponse: true });
+  // A refusal raised by a Vardren hook (for example the breached-password check) is thrown on this path, so turn it back into the response an HTTP caller would see.
+  const signUp = async (body) => { try { return await instance.auth.api.signUpEmail({ body, asResponse: true }); } catch (error) { if (typeof error?.statusCode === "number") return new Response(JSON.stringify(error.body ?? {}), { status: error.statusCode }); throw error; } };
   const close = async () => { await instance.database.run('DELETE FROM "user" WHERE email LIKE ?', ["%@example.invalid"]); };
   return { ...instance, call, signUp, close };
 }
