@@ -114,10 +114,25 @@ function ModeSwitch({ mode, onMode, block }: { mode: Mode; onMode: (mode: Mode) 
 }
 
 /** Wide screens: the yellow brand panel with the tagline, the four module cards and how access is protected. */
+/** The top-left corner of the yellow panel is cut out in white and holds the large logo, with curved inner corners. */
+function CornerLogo() {
+  const curve = "pointer-events-none absolute size-8 bg-white";
+  return (
+    <div className="absolute left-0 top-0 z-10 rounded-br-[32px] bg-white pb-5 pr-9 xl:pr-10">
+      <Link href="/" aria-label="Vardren home" className="relative inline-flex items-center rounded-full px-9 pt-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black xl:px-10 xl:pt-9">
+        <Wordmark height={52} priority />
+      </Link>
+      <span aria-hidden className={cn(curve, "left-full top-0 [mask-image:radial-gradient(circle_at_100%_100%,transparent_2rem,#000_calc(2rem+0.5px))]")} />
+      <span aria-hidden className={cn(curve, "left-0 top-full [mask-image:radial-gradient(circle_at_100%_100%,transparent_2rem,#000_calc(2rem+0.5px))]")} />
+    </div>
+  );
+}
+
 function BrandPanel() {
   return (
-    <aside aria-label="About Vardren" className="hidden min-w-0 flex-col justify-between gap-8 rounded-[32px] bg-(--mk-yellow) p-9 lg:flex xl:p-10">
-      <LogoChip height={26} href="/" />
+    <aside aria-label="About Vardren" className="hidden relative min-w-0 flex-col justify-between gap-8 overflow-hidden rounded-[32px] bg-(--mk-yellow) p-9 lg:flex xl:p-10">
+      <CornerLogo />
+      <div aria-hidden className="h-14 xl:h-16" />
       <div className="grid gap-8">
         <div className="grid gap-5">
           <Tagline className="max-w-2xl text-[2.8rem] leading-[1.04] xl:text-[3.5rem]" />

@@ -188,3 +188,6 @@ Schedule board restyled to the new frame: white rounded board, black day pill fo
 
 ## Today rebuilt (claude/redesign-today)
 Desktop Today is a new layout: a large Electric Yellow hero (greeting, one-line summary of decisions and who is off, black "Review decisions" plus shortcut pills), Who is off beside it, a row of pastel stat cards, then Needs you as soft rows and Coming up as dated cards with Onboarding. The phone Today is unchanged.
+
+## Sign-in panel logo (claude/auth-big-logo)
+The small white wordmark chip on the yellow panel is gone. The top-left corner of the panel is cut out in white with curved inner corners and holds the large logo (52px high).
