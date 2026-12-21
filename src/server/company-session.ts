@@ -20,11 +20,11 @@ export type CompanyLoad =
  * Loads the signed-in company workspace on the server, once per request, for layouts and pages alike.
  * Authentication, organisation membership, MFA, device lock and role entitlement all come from `context()`; nothing here trusts the browser.
  */
-export const loadCompany = cache(async (): Promise<CompanyLoad> => {
+const loader = (area: "/company" | "/officer") => cache(async (): Promise<CompanyLoad> => {
   const [requestHeaders, jar] = await Promise.all([headers(), cookies()]);
   const hint = jar.get(ORGANISATION_COOKIE)?.value;
-  const requested = requestHeaders.get("x-vardren-path") ?? "/company";
-  const next = encodeURIComponent(/^\/company(\/|\?|$)/.test(requested) && !requested.includes("//") ? requested : "/company");
+  const requested = requestHeaders.get("x-vardren-path") ?? area;
+  const next = encodeURIComponent(new RegExp(`^${area}(/|\\?|$)`).test(requested) && !requested.includes("//") ? requested : area);
   try {
     const ctx = await context(requestHeaders, hint && /^[0-9a-f-]{36}$/i.test(hint) ? hint : undefined);
     const data = (await suiteAction(ctx, "suite.apps", null)) as SuiteApps;
@@ -41,3 +41,8 @@ export const loadCompany = cache(async (): Promise<CompanyLoad> => {
     return { status: "error", message: "The workspace could not be loaded. Please try again." };
   }
 });
+
+/** The company workspace on a desktop. */
+export const loadCompany = loader("/company");
+/** The officer application: the same session, organisation and device checks, with return links under /officer. */
+export const loadOfficer = loader("/officer");

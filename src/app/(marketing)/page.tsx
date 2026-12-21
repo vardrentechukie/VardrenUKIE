@@ -5,24 +5,24 @@ import { ButtonLink, Container, Eyebrow, Heading, Highlight, Lead, Section, Sect
 import { HeroVisual } from "@/components/marketing/hero-visual";
 import { modules, tintClass } from "@/components/marketing/modules";
 import { CtaBand, ModuleGroups } from "@/components/marketing/sections";
-import { InsideEveryModule, TheoPreview, WhoItIsFor } from "@/components/marketing/home-sections";
+import { FounderSection, InsideEveryModule, TheoPreview, WhoItIsFor } from "@/components/marketing/home-sections";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: { absolute: "Vardren · Security workforce and operations software for the UK" },
-  description: "Rostering, HR, time and attendance, compliance, security operations, command and control and client reporting in one platform. Built for security providers and in-house security teams across the UK.",
+  title: { absolute: "Vardren · Workforce and operations software for security companies" },
+  description: "The complete workforce and operations platform for security companies. One connected platform for scheduling, frontline operations, communications, HR and compliance. Built from frontline experience.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Vardren · Your workforce. Your operations. One platform.",
-    description: "One platform for security workforce management, frontline operations and command and control, across the UK.",
+    title: "Vardren · Built from frontline experience.",
+    description: "Workforce and operations management for security companies. Less administration, better-connected teams, more time for security.",
     url: "/",
   },
 };
 
 const fragments = [
-  { icon: CalendarClock, title: "Rotas in one system", body: "Shifts, availability and timesheets live in a workforce tool that never sees what happened on site." },
-  { icon: ScrollText, title: "Incidents in another", body: "Occurrence books, notebooks and statements sit on paper, in spreadsheets or in personal chat threads." },
-  { icon: Radio, title: "Control on the phone", body: "Supervisors chase updates by call and text, so nobody can prove who was told what, and when." },
+  { icon: CalendarClock, title: "Rotas in spreadsheets", body: "Shifts, availability and timesheets live in files that never see what happened on site." },
+  { icon: ScrollText, title: "Reports on paper", body: "Occurrence books, notebooks and statements sit on paper, in documents or in personal chat threads, and take time to write up." },
+  { icon: Radio, title: "Updates in messaging apps", body: "Supervisors chase updates by call and text, so nobody can prove who was told what, and when." },
 ];
 
 const steps = [
@@ -35,7 +35,7 @@ const steps = [
 const frontline = [
   { icon: Split, title: "Operations and workforce in one record", body: "The officer on the roster is the officer who clocks in, files the incident and appears on the client report. No re-keying between systems." },
   { icon: Radio, title: "Command and control built in", body: "A live board, dispatch with escalation timers, welfare checks and controller handover sit alongside rostering, not in a separate product." },
-  { icon: ScrollText, title: "Evidence you can stand behind", body: "Locked notebook entries, a tamper-evident occurrence book and hashed evidence with a chain of custody, ready for a client, an insurer or a court." },
+  { icon: ScrollText, title: "Evidence you can stand behind", body: "Locked notebook entries, a tamper-evident occurrence book and hashed evidence with a chain of custody, organised so you can respond to a client, an insurer or the police." },
   { icon: WifiOff, title: "Works where the signal doesn't", body: "Records are encrypted and queued on the device in plant rooms and basements, then sent when the connection returns. Nothing is overwritten silently." },
 ];
 
@@ -60,8 +60,8 @@ const nations = ["England", "Scotland", "Wales", "Northern Ireland"];
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", name: "Vardren Technologies", brand: "Vardren", slogan: "Your workforce. Your operations. One platform.", areaServed: ["GB"] },
-    { "@type": "SoftwareApplication", name: "Vardren", applicationCategory: "BusinessApplication", operatingSystem: "Web browser", description: "Security workforce and operations management software for security providers and in-house security teams across the UK.", featureList: modules.map((m) => m.name).join(", ") },
+    { "@type": "Organization", name: "Vardren Technologies", brand: "Vardren", slogan: "Built from frontline experience.", areaServed: ["GB", "IE"], founder: { "@type": "Person", name: "Kyle Robb", jobTitle: "Founder" } },
+    { "@type": "SoftwareApplication", name: "Vardren", applicationCategory: "BusinessApplication", operatingSystem: "Web browser", description: "The complete workforce and operations platform for security companies.", featureList: modules.map((m) => m.name).join(", ") },
   ],
 };
 
@@ -74,12 +74,12 @@ export default function Home() {
         <div aria-hidden className="mk-grid pointer-events-none absolute inset-0" />
         <Container className="relative">
           <div className="mk-rise mx-auto max-w-5xl text-center">
-            <Eyebrow>Security workforce and operations software · UK</Eyebrow>
-            <Heading as="h1" className="mt-7"><span id="hero-title">Your workforce. Your operations. <Highlight>One platform.</Highlight></span></Heading>
-            <Lead className="mx-auto mt-7 max-w-2xl">Vardren brings rostering, HR, compliance, frontline security operations and command and control together, so the people you deploy and the work they do live in one record.</Lead>
+            <Eyebrow>Built from frontline experience.</Eyebrow>
+            <Heading as="h1" className="mt-7"><span id="hero-title">Built for the people who <Highlight>keep us safe.</Highlight></span></Heading>
+            <Lead className="mx-auto mt-7 max-w-2xl">One connected platform for managing security workforces, frontline operations, communications and compliance.</Lead>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               <ButtonLink href="/contact" arrow>Request a demo</ButtonLink>
-              <ButtonLink href="#modules" variant="secondaryLight">Explore the modules</ButtonLink>
+              <ButtonLink href="/platform" variant="secondaryLight">Explore the platform</ButtonLink>
             </div>
           </div>
           <div className="mk-rise mt-16 sm:mt-20" style={{ animationDelay: "150ms" }}>
@@ -90,7 +90,7 @@ export default function Home() {
       </section>
 
       {/* Module marquee */}
-      <section aria-label="The ten Vardren modules" className="border-y border-white bg-white/50 py-6">
+      <section aria-label="The connected capabilities of Vardren" className="border-y border-white bg-white/50 py-6">
         <div className="mk-marquee overflow-hidden">
           <ul className="mk-marquee-track flex w-max gap-3">
             {[...modules, ...modules].map((m, i) => (
@@ -106,8 +106,8 @@ export default function Home() {
       {/* Problem */}
       <Section labelledBy="problem-title">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-end">
-          <SectionIntro id="problem-title" eyebrow="The problem" title={<>Security runs on three systems. <span className="text-(--mk-subtle)">The record lives in none of them.</span></>} />
-          <Lead className="lg:pb-2">Most security providers stitch together a rostering tool, paper or spreadsheet records and a phone. It works until a client, an auditor or the police asks for the full story of a shift.</Lead>
+          <SectionIntro id="problem-title" eyebrow="Why Vardren" title={<>Security is complicated enough. <span className="text-(--mk-subtle)">Your software shouldn’t be.</span></>} />
+          <Lead className="lg:pb-2">Bring your people, operations and business together without relying on disconnected spreadsheets, paperwork and messaging apps.</Lead>
         </div>
         <ol className="mt-14 grid gap-4 md:grid-cols-3">
           {fragments.map(({ icon: Icon, title, body }, i) => (
@@ -124,7 +124,7 @@ export default function Home() {
         <div className="mt-4 flex flex-col items-start justify-between gap-6 rounded-(--mk-radius) bg-(--mk-ink) p-7 text-white sm:flex-row sm:items-center sm:p-8">
           <div className="flex items-center gap-4">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-(--mk-ink)"><Layers3 className="size-5" aria-hidden /></span>
-            <p className="font-brand text-xl font-semibold tracking-tight sm:text-2xl">Vardren replaces the handoffs with one platform.</p>
+            <p className="font-brand text-xl font-semibold tracking-tight sm:text-2xl">One connected platform instead of the handoffs.</p>
           </div>
           <ButtonLink href="/platform" variant="light" arrow>See the platform</ButtonLink>
         </div>
@@ -132,7 +132,7 @@ export default function Home() {
 
       {/* Modules */}
       <Section id="modules" labelledBy="modules-title" className="scroll-mt-24">
-        <SectionIntro id="modules-title" eyebrow="Ten modules, one platform" title="Everything a security operation runs on." lead="Start with the modules you need. Each one shares the same people, sites and records, so adding the next one never means another integration." />
+        <SectionIntro id="modules-title" eyebrow="One platform" title="Everything a security operation runs on." lead="Eight connected capabilities, and Theo. They are parts of one product, so they share the same people, sites and records and adding the next never means another integration." />
         <div className="mt-14"><ModuleGroups /></div>
       </Section>
 
@@ -161,7 +161,7 @@ export default function Home() {
 
       {/* Frontline difference */}
       <Section labelledBy="diff-title">
-        <SectionIntro id="diff-title" align="center" eyebrow="Built for the frontline" title={<>Not another rostering tool with <Highlight>incidents bolted on.</Highlight></>} lead="Vardren was designed around what officers, supervisors and control rooms actually do on shift, with workforce management built in from the start." />
+        <SectionIntro id="diff-title" align="center" eyebrow="Built from frontline experience" title={<>Not another rostering tool with <Highlight>incidents bolted on.</Highlight></>} lead="Vardren is designed around what officers, supervisors and control rooms actually do on shift, with workforce management built in from the start." />
         <ul className="mt-14 grid gap-4 md:grid-cols-2">
           {frontline.map(({ icon: Icon, title, body }, i) => (
             <li key={title} className={cn("rounded-(--mk-radius) p-8", i === 0 ? "bg-(--mk-lavender)" : i === 1 ? "bg-(--mk-blush)" : i === 2 ? "bg-(--mk-mint)" : "bg-(--mk-sky)")}>
@@ -172,6 +172,8 @@ export default function Home() {
           ))}
         </ul>
       </Section>
+
+      <FounderSection />
 
       {/* Security and compliance */}
       <Section labelledBy="trust-title" className="pt-0 sm:pt-0">
@@ -208,9 +210,9 @@ export default function Home() {
       <Section labelledBy="region-title" className="pt-0 sm:pt-0">
         <div className="mk-glass grid gap-10 overflow-hidden rounded-[32px] p-8 sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
-            <Eyebrow>Made for the UK</Eyebrow>
+            <Eyebrow>Made for UK and Irish security</Eyebrow>
             <h2 id="region-title" className="mt-6 font-brand text-3xl font-semibold tracking-tight text-(--mk-ink) sm:text-5xl">Built around how security works here.</h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed">Vardren is set up for the right regulator from the first day: SIA licensing and Approved Contractor Scheme details. Written in British English, in the language your officers already use.</p>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed">Vardren is built for security teams across the UK and Ireland, in British English and the language your officers already use. Today it is set up for UK regulation from the first day, with SIA licensing and Approved Contractor Scheme details.</p>
             <div className="mt-8 flex flex-wrap gap-2">
               {nations.map((n) => <span key={n} className="rounded-full bg-white px-4 py-2 text-[15px] font-medium text-(--mk-ink)">{n}</span>)}
             </div>

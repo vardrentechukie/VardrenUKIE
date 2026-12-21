@@ -42,6 +42,8 @@ test("each application's entry section exists, and folded sections resolve to a 
 test("sign-in only returns to a path inside the company workspace", () => {
   assert.equal(safeCompanyNext("/company"), "/company");
   assert.equal(safeCompanyNext("/company/workforce/open"), "/company/workforce/open");
+  assert.equal(safeCompanyNext("/officer/shifts"), "/officer/shifts");
+  assert.equal(safeCompanyNext("/officerx"), null);
   for (const bad of [null, undefined, "", "https://example.com", "//example.com", "/\\example.com", "/company/../admin", "/company//x", "/companyx", "/company/a/b/c", "/login", "javascript:alert(1)", `/company/${"a".repeat(200)}`]) assert.equal(safeCompanyNext(bad), null, String(bad));
 });
 
@@ -56,7 +58,8 @@ test("the company layout decides access on the server and never trusts the brows
   const session = readFileSync(join(root, "src/server/company-session.ts"), "utf8");
   assert.match(session, /await context\(/);
   assert.match(session, /status: "redirect"/);
-  assert.match(session, /\^\\\/company/, "the return path must be restricted to /company");
+  assert.match(session, /\^\$\{area\}/, "the return path must be restricted to the area being loaded");
+  assert.match(session, /area: "\/company" \| "\/officer"/, "only the company workspace and the officer application load a session this way");
   const route = readFileSync(join(root, "src/app/api/session/organisation/route.ts"), "utf8");
   assert.match(route, /verifySameOrigin\(request\)/);
   assert.match(route, /available\.some\(\(item\) => item\.id === organizationId\)/);
@@ -68,4 +71,18 @@ test("pages do not read the browser's storage or an organisation id from the add
     const text = readFileSync(join(root, file), "utf8");
     assert.doesNotMatch(text, /sessionStorage|localStorage|searchParams/, file);
   }
+});
+
+test("the officer application checks access on the server and installs on its own scope", () => {
+  const layout = readFileSync(join(root, "src/app/officer/layout.tsx"), "utf8");
+  assert.match(layout, /await loadOfficer\(\)/);
+  assert.match(layout, /redirect\(result\.to\)/);
+  assert.match(layout, /robots: \{ index: false/);
+  const manifest = readFileSync(join(root, "src/app/officer/manifest.ts"), "utf8");
+  assert.match(manifest, /scope: "\/officer\/"/);
+  assert.match(manifest, /start_url: "\/officer\/home"/);
+  const shell = readFileSync(join(root, "src/components/officer/shell.tsx"), "utf8");
+  for (const tab of ["Home", "Shifts", "Operations", "Chat", "Profile"]) assert.match(shell, new RegExp(`label: "${tab}"`));
+  const proxy = readFileSync(join(root, "src/proxy.ts"), "utf8");
+  assert.match(proxy, /"\/officer\/:path\*"/, "deep links under /officer must carry their path so sign-in can return to them");
 });

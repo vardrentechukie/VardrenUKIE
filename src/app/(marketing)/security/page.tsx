@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Security",
-  description: "How Vardren protects security operations data: authentication, access control, company data separation, communications integrity, audit history and retention.",
+  description: "How Vardren, built from frontline experience, protects security operations data: authentication, access control, company data separation, communications integrity, audit history and retention.",
   alternates: { canonical: "/security" },
 };
 

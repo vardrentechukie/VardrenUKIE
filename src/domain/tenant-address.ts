@@ -6,7 +6,7 @@ import { topLevelSegments } from "../config/routes.ts";
 export const reservedAddresses = new Set([
   // Every top-level area of the single-domain routing structure (see src/config/routes.ts), so no company can take one.
   ...topLevelSegments,
-  "api", "auth", "client", "company", "invite", "design-system", "prototype", "statement", "contact", "platform", "console", "security", "app", "admin", "login", "signin", "sign-in",
+  "api", "auth", "client", "company", "invite", "design-system", "prototype", "statement", "contact", "platform", "console", "security", "app", "admin", "officer", "login", "signin", "sign-in",
   "modules", "signup", "sign-up", "logout", "www", "help", "support", "status", "docs", "blog", "pricing", "about", "legal", "privacy", "terms", "static", "assets", "_next", "o", "vardren",
 ]);
 const pattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

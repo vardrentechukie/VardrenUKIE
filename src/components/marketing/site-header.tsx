@@ -4,9 +4,10 @@ import { Wordmark } from "@/components/brand/wordmark";
 import { ButtonLink } from "./ui";
 
 export const navLinks = [
-  { href: "/modules", label: "Modules" },
+  { href: "/modules", label: "Products" },
   { href: "/pricing", label: "Pricing" },
   { href: "/platform", label: "Platform" },
+  { href: "/our-story", label: "Our story" },
   { href: "/security", label: "Security" },
   { href: "/contact", label: "Contact" },
 ];
@@ -15,7 +16,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
       <div className="mk-glass mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 rounded-full pl-5 pr-2 sm:pl-6">
-        <Link href="/" aria-label="Vardren home" className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--mk-signal)"><Wordmark tone="default" height={34} priority /></Link>
+        <Link href="/" aria-label="vardren. home" className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--mk-signal)"><Wordmark tone="default" height={34} priority /></Link>
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {navLinks.map((link) => (
             <Link key={link.href} href={link.href} className="rounded-full px-4 py-2 text-[15px] font-medium text-(--mk-ink-soft) transition-colors hover:bg-(--mk-canvas) hover:text-(--mk-ink)">{link.label}</Link>

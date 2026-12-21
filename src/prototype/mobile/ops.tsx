@@ -314,12 +314,12 @@ export function Safety() {
 
 /* ---------- Communications ---------- */
 export function Comms() {
-  return <Messaging compact />;
+  return <Messaging compact mobile />;
 }
 
 export function Chat() {
   const s = useVardren();
-  return <Messaging compact initialId={s.screen.params?.id} initialIncident={s.screen.params?.incident} onExit={() => s.nav.pop()} />;
+  return <Messaging compact mobile initialId={s.screen.params?.id} initialIncident={s.screen.params?.incident} onExit={() => s.nav.pop()} />;
 }
 
 /* ---------- Occurrence book / event control log ---------- */

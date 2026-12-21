@@ -4,7 +4,7 @@ A step-by-step checklist. Everything here is done in the Railway and Supabase da
 
 ## Before you start
 
-- The database is the Supabase project **Opero** (`evvohjojhiskocopejhv`, London). As of 15 December 2026 it already has every migration applied, the private `vardren-evidence` storage bucket and the scheduled retention jobs. It has no organisations yet, so the first person to sign up creates the company.
+- *Update, 21 December 2026:* production is the Supabase project `nltzkjredsydkajckila`. The project named below, **Opero** (`evvohjojhiskocopejhv`, London), was the original target: as of 15 December 2026 it had every migration, the private `vardren-evidence` bucket and the retention jobs, but no organisations. Check which project you are pointing at before applying anything, and do not touch Opero without Kyle's go-ahead ([ADR 0005](architecture/adr/0005-database-migration-policy.md)).
 - Railway builds from the `main` branch. Merge any pull request you want live before deploying.
 
 ## 1. Create the service

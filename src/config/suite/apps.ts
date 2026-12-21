@@ -138,6 +138,7 @@ export const apps: App[] = [
   ] },
   { id: "workplace", name: "My Workplace", group: "people", icon: "Briefcase", description: "Your shifts, leave, absence, payslips, training, documents and HR requests.", needs: [], nav: [
     v("shifts", "My calendar", "my-calendar"),
+    v("claim", "Open shifts", "claim-shifts"),
     v("home", "Home", "dashboard"),
     c("leave", "Request leave", "leave-requests"),
     c("absence", "Report absence", "absences"),
@@ -234,7 +235,7 @@ const navLayouts: Partial<Record<AppId, Layout>> = {
   workforce: [["Plan", ["roster", "open", "coverage", "shifts", "templates", "availability"]], ["Time", ["today", "attendance", "exceptions", "working-time"]], ["Approvals", ["timesheets", "overtime", "swaps"]], ["Insight", ["overview", "costs"]]],
   compliance: [[null, ["overview"]], ["Checks", ["matrix", "licences", "vetting", "rtw"]], ["Training", ["training", "qualifications", "courses", "learning", "competency"]], ["Sites", ["inductions"]], ["Audit", ["audit"]]],
   recruitment: [[null, ["overview", "pipeline"]], ["Hiring", ["vacancies", "applicants", "plans", "interviews", "offers", "pool", "retention"]]],
-  workplace: [[null, ["home", "shifts"]], ["Time off", ["leave", "absence"]], ["Time and pay", ["timesheets", "attendance", "swaps", "payslips", "oldpay", "expenses"]], ["Records", ["training", "licences", "policies", "read", "reviews", "requests", "profile"]]],
+  workplace: [[null, ["home", "shifts", "claim"]], ["Time off", ["leave", "absence"]], ["Time and pay", ["timesheets", "attendance", "swaps", "payslips", "oldpay", "expenses"]], ["Records", ["training", "licences", "policies", "read", "reviews", "requests", "profile"]]],
   payroll: [[null, ["overview"]], ["Run", ["periods", "runs", "review", "exports"]], ["Inputs", ["timesheets", "overtime", "expenses", "rates", "allowances", "deductions"]], ["Output", ["payslips", "costs"]], ["Setup", ["layouts", "payset"]]],
   clients: [[null, ["overview"]], ["Clients", ["clients", "contacts", "contracts", "performance"]], ["Sites", ["sites", "instructions", "risk", "emergency"]]],
   assets: [[null, ["overview", "register"]], ["Care", ["inspections", "maintenance"]]],

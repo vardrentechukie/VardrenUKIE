@@ -10,4 +10,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.next({ request: { headers } });
 }
 
-export const config = { matcher: ["/company", "/company/:path*", "/admin", "/admin/:path*"] };
+export const config = { matcher: ["/company", "/company/:path*", "/officer", "/officer/:path*", "/admin", "/admin/:path*"] };
