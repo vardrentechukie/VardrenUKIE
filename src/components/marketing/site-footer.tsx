@@ -7,7 +7,7 @@ import { solutions } from "./solutions";
 const columns = [
   { title: "Product", links: modules.map((m) => [m.name, `/modules/${m.slug}`] as const) },
   { title: "Solutions", links: solutions.map((s) => [s.name, `/solutions/${s.slug}`] as const) },
-  { title: "Company", links: [["Platform", "/platform"], ["Our story", "/our-story"], ["Pricing", "/pricing"], ["Security", "/security"], ["Resources", "/resources"], ["Request a demo", "/contact"], ["Sign in", "/login"]] as const },
+  { title: "Company", links: [["Platform", "/platform"], ["Our story", "/our-story"], ["Pricing", "/pricing"], ["Security", "/security"], ["Resources", "/resources"], ["Request a demo", "/contact?reason=demo"], ["Contact sales", "/contact?reason=sales"], ["Sign in", "/login"]] as const },
 ];
 
 export function SiteFooter() {

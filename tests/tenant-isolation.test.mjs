@@ -89,7 +89,7 @@ test("a company's address decides its workspace; nothing remembered by the brows
   const folders = readdirSync(join(root, "src/app")).filter((name) => statSync(join(root, "src/app", name)).isDirectory() && !/^[(\[_]/.test(name));
   for (const folder of folders) assert.match(address, new RegExp(`"${folder}"`), `route /${folder} is not reserved`);
 });
-test("new organisations cannot take a reserved or invalid company address", () => { assert.match(readFileSync(join(root, "src/server/workspace.ts"), "utf8"), /isCompanyAddress\(body\.slug\)/); });
+test("new organisations cannot take a reserved or invalid company address", () => { assert.match(readFileSync(join(root, "src/server/platform.ts"), "utf8"), /isCompanyAddress\(body\.slug\)/); });
 
 test("the Platform Console is narrow: admin-only, step-up on every change, audited, counts only, and suspension is enforced", () => {
   const platform = readFileSync(join(root, "src/server/platform.ts"), "utf8");

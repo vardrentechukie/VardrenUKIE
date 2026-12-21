@@ -15,15 +15,23 @@ const promises = [
   { icon: MessagesSquare, title: "No pressure", body: "No obligation, and no sales pressure." },
 ];
 
-export default function ContactPage() {
+const reasons = {
+  demo: { eyebrow: "Request a demo", lead: "Tell us a little about your company and what you’d like to improve. We’ll be in touch to arrange a walkthrough." },
+  sales: { eyebrow: "Contact sales", lead: "Tell us about your operation and what you need. Our team will reply about plans, modules and how your company would be set up on Vardren." },
+  support: { eyebrow: "Contact support", lead: "Already a Vardren customer? Your company administrator is your first contact. If you cannot reach them, tell us who you are and what you need and we will reply." },
+} as const;
+
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ reason?: string | string[] }> }) {
+  const { reason } = await searchParams;
+  const view = reasons[(typeof reason === "string" && reason in reasons ? reason : "demo") as keyof typeof reasons];
   return (
     <section aria-labelledby="contact-title" className="mk-wash relative -mt-[76px] overflow-hidden pb-20 pt-[136px] sm:-mt-[80px] sm:pb-28 sm:pt-[168px]">
       <div aria-hidden className="mk-grid pointer-events-none absolute inset-0" />
       <div className="relative mx-auto grid w-full max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <div className="mk-rise">
-          <Eyebrow>Request a demo</Eyebrow>
+          <Eyebrow>{view.eyebrow}</Eyebrow>
           <Heading as="h1" className="mt-6 lg:text-[4.25rem]"><span id="contact-title">Let’s talk about <Highlight>your operation.</Highlight></span></Heading>
-          <Lead className="mt-6">Tell us a little about your company and what you’d like to improve. We’ll be in touch to arrange a walkthrough.</Lead>
+          <Lead className="mt-6">{view.lead}</Lead>
           <ul className="mt-10 grid gap-3">
             {promises.map(({ icon: Icon, title, body }) => (
               <li key={title} className="flex gap-4 rounded-[22px] bg-white/60 p-4">

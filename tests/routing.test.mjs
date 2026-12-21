@@ -53,7 +53,8 @@ test("addresses round-trip through locate", () => {
 
 test("planned routes are not reported as live, and signed-in areas are marked private", () => {
   assert.equal(isLiveRoute("/theo/chat"), false);
-  assert.equal(isLiveRoute("/officer/shifts"), false);
+  assert.equal(isLiveRoute("/officer/shifts"), true);
+  assert.equal(isLiveRoute("/officer/availability"), false);
   assert.equal(isLiveRoute("/company/people/employees"), true);
   assert.equal(isLiveRoute("/company/overview"), false);
   assert.equal(isLiveRoute("/login"), true);

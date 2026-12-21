@@ -25,7 +25,7 @@ const target: Record<RouteArea, string> = {
 };
 
 /** Routes that have a page today. Everything else in `target` is planned. */
-const live = new Set(["/", "/admin", "/admin/organisations", "/admin/organisations/[id]", "/admin/organisations/[id]/entitlements", "/admin/users", "/admin/announcements", "/admin/security", "/admin/theo/usage", "/admin/support", "/admin/system/health", "/admin/system/jobs", "/admin/audit", "/client", "/company", "/console", "/contact", "/invite", "/login", "/modules", "/modules/[slug]", "/platform", "/pricing", "/security", "/statement/approve", "/support"]);
+const live = new Set(["/", "/admin", "/admin/organisations", "/admin/organisations/[id]", "/admin/organisations/[id]/entitlements", "/admin/users", "/admin/announcements", "/admin/security", "/admin/theo/usage", "/admin/support", "/admin/system/health", "/admin/system/jobs", "/admin/audit", "/client", "/company", "/console", "/contact", "/invite", "/login", "/modules", "/modules/[slug]", "/officer", "/officer/home", "/officer/shifts", "/officer/operations", "/officer/chat", "/officer/profile", "/platform", "/pricing", "/security", "/statement/approve", "/support"]);
 /** Company workspace pages are live under /company/<application>/<section> once the workspace resolves them (see workspaceSegments). */
 const liveWorkspace = (path: string) => { if (path === "/company") return true; const [, base, segment, section, extra] = path.split("/"); return base === "company" && !!appIdForSegment(segment) && !extra && (section === undefined || /^[a-z0-9-]{1,40}$/.test(section)); };
 
