@@ -49,7 +49,7 @@ test("no organisation is created from code a company user can reach", () => {
   // The one way a company is created is the platform console's database function, behind the platform administrator gate.
   const platform = readFileSync(new URL("../src/server/platform.ts", import.meta.url), "utf8");
   assert.equal((platform.match(/platform_create_company/g) ?? []).length, 1);
-  assert.match(readFileSync(new URL("../supabase/migrations/20261221010000_company_accounts.sql", import.meta.url), "utf8"), /revoke all on function public\.platform_create_company[^;]*from public, anon, authenticated/);
+  assert.match(readFileSync(new URL("../supabase/migrations/20261221011000_company_accounts.sql", import.meta.url), "utf8"), /revoke all on function public\.platform_create_company[^;]*from public, anon, authenticated/);
 });
 
 test("no browser code can call sign-up or create an organisation", () => {

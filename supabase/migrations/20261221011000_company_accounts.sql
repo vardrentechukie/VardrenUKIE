@@ -2,7 +2,7 @@
 -- Additive only: one new table, three columns on organization_invites, one function. Existing companies are untouched
 -- (they simply have no account record until a platform administrator records one).
 -- Reached only through the service role, like the other platform tables.
--- Reverse with supabase/migrations-down/20261221010000_company_accounts.down.sql.
+-- Reverse with supabase/migrations-down/20261221011000_company_accounts.down.sql.
 create table public.organization_accounts (
  organization_id uuid primary key references public.organizations(id) on delete cascade,
  registered_name text not null check (length(btrim(registered_name)) between 2 and 200),

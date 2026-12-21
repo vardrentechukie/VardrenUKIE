@@ -103,7 +103,7 @@ test("accepting an owner invitation activates the company, and only an owner inv
 });
 
 test("the migration is additive and keeps the table out of browsers' reach", () => {
-  const sql = read("supabase/migrations/20261221010000_company_accounts.sql");
+  const sql = read("supabase/migrations/20261221011000_company_accounts.sql");
   assert.doesNotMatch(sql, /\bdrop\b|\btruncate\b|\bdelete from\b/i);
   assert.match(sql, /enable row level security/);
   assert.match(sql, /revoke all on public\.organization_accounts from public, anon, authenticated/);
